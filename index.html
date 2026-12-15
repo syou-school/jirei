@@ -4443,7 +4443,7 @@ let room=null,nr=null,ON=null,roomTried=false,ON_MADE=null;
 const roomNo=s=>/^\d{6}$/.test(s)?s.slice(0,3)+' '+s.slice(3):s;
 function renderOnline(){
  const el=$('#onl');if(!el)return;
- if(!room){el.innerHTML=`<p class="muted">${roomTried?(window.FBCONF?'オンライン対戦に つながりません。インターネットに つながっているか 確かめてね。':'オンライン対戦は アプリ版で 使えるよ。クラスの ともだちとは「ともだちコード対戦」でも 遊べるよ。'):'つながるか 確かめているよ…'}</p>`;return}
+ if(!room){el.innerHTML=`<p class="muted">${roomTried?(window.FBCONF?'オンライン対戦に つながりません。インターネットに つながっているか 確かめてね。':'オンライン対戦は 専用ページ（アプリ版）で 使えるよ。'):'つながるか 確かめているよ…'}</p>`;return}
  if(!nr){el.innerHTML=`<div class="onCh"><div><b>🏠 部屋を つくる</b><p class="muted">番号が 出るので、あいてに 伝えてね</p><button class="pri" id="omk">部屋を つくる</button></div>
   <div><b>🚪 部屋に 入る</b><p class="muted">あいてから 聞いた 番号を 入れてね</p><div class="row" style="flex-wrap:nowrap"><input id="oc" maxlength="7" inputmode="numeric" placeholder="123 456" style="width:7em;font-size:18px;min-width:0;letter-spacing:.05em"><button class="sec" id="oj">入る</button></div></div></div>
   <p class="muted" style="font-size:12px">⚠️ 番号は 対戦する あいてにだけ 教えてね。送られるのは ニックネーム・字霊・答えの 結果だけだよ。</p>`;
