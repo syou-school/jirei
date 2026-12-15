@@ -2087,8 +2087,8 @@ const field=new THREE.Scene();field.background=new THREE.Color('#8fd3ff');field.
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o));
 const mesh=(g,m,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o};
 function lights(sc){
- sc.add(new THREE.HemisphereLight('#ffffff','#7a6a55',.55));
- const d=new THREE.DirectionalLight('#fff3dd',.9);d.position.set(30,50,20);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
+ sc.add(new THREE.HemisphereLight('#f4f8ff','#6a5a48',.48));
+ const d=new THREE.DirectionalLight('#fff0d6',1.12);d.position.set(30,50,20);d.castShadow=true;d.shadow.mapSize.set(2048,2048);
  const sc2=d.shadow.camera;sc2.left=-40;sc2.right=40;sc2.top=40;sc2.bottom=-40;sc2.far=150;sc.add(d);return d;
 }
 const sun=lights(field);
@@ -2676,7 +2676,7 @@ function legGone(w,how){
 }
 /* ===== アバター モデル ===== */
 function avParts(eq){const o={};for(const[c]of AVCAT)o[c]=(AV[eq[c]]||AV[AVDEF.x[c]]).v;return o}
-function makeAvatar(eq){
+function makeAvatar(eq,raw){
  const v=avParts(eq),G=new THREE.Group(),skin=M(v.skin,{roughness:.6}),hairM=M(v.hc,{roughness:.7});
  const [tk,tc]=String(v.top).split(':'),[bk,bc]=String(v.bot).split(':'),[hk,hcol,hp]=String(v.hat).split(':');
  const add=(g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(g,m,x,y,z);o.rotation.set(rx,ry,rz);G.add(o);return o};
@@ -2728,7 +2728,7 @@ function makeAvatar(eq){
  const topCol={tee:tc,stripe:'#ffffff',hood:tc,gym:'#ffffff',sailor:'#ffffff',gakuran:'#1d1d2a',yukata:'#2b3f8a',ninja:'#2b2d3e',robe:'#5a3a9a',knight:'#c8d0dc',samurai:'#b8322a',spacesuit:'#f4f4f4',prince:'#2f5fd0',legend:'#fffaf0'}[tk]||'#2f7de1';
  const metal=tk==='knight'||tk==='samurai';
  const topM=M(topCol,metal?{metalness:.5,roughness:.35}:{roughness:.7});
- if(tk==='robe')add(cyl(.32,.55,1.05,16),topM,0,.62,0);else{add(cyl(.33,.39,.72,20),topM,0,.92,0);add(sph(.33,20,10),topM,0,1.24,0).scale.set(1.02,.32,1)}
+ if(tk==='robe'){add(cyl(.32,.55,1.05,16),topM,0,.62,0);add(sph(.33,20,10),topM,0,1.2,0).scale.set(1.02,.4,1)}else{add(cyl(.33,.39,.72,20),topM,0,.92,0);add(sph(.33,20,10),topM,0,1.24,0).scale.set(1.02,.32,1)}
  add(cyl(.1,.11,.14,10),skin,0,1.34,0);
  for(const sx of[-1,1]){const sleeve=tk==='tee'||tk==='gym';const arm=new THREE.Group();arm.position.set(sx*.4,1.18,0);arm.rotation.z=sx*.25;arm.userData.arm=1;G.add(arm);
   const ua=mesh(cyl(.095,.085,.32,10),sleeve?skin:topM,0,-.2,0);arm.add(ua);const la=mesh(cyl(.085,.08,.3,10),sleeve?skin:topM,0,-.46,0);arm.add(la);la.userData.sleeveM=1;
@@ -2765,24 +2765,35 @@ function makeAvatar(eq){
  if(tk==='prince'){add(cyl(.34,.34,.06,16),M('#e8c25a',{metalness:.6}),0,1.26,0);add(new THREE.PlaneGeometry(.8,1),M('#c9283a',{side:THREE.DoubleSide}),0,.85,-.42,.12)}
  if(tk==='legend'){add(cyl(.405,.405,.08,16),M('#e8c25a',{metalness:.6}),0,.72,0);const g=mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:gTex('字','#c98a12'),transparent:true}),0,1,.375,false);G.add(g);add(new THREE.PlaneGeometry(.9,1.1),M('#ffffff',{side:THREE.DoubleSide,emissive:'#ffe9a8',emissiveIntensity:.3}),0,.8,-.42,.12)}
  /* 頭 */
+ const HD0=G.children.length;
  add(sph(.42,26,20),skin,0,1.62,0);
  for(const sx of[-1,1]){const ey=mesh(sph(.065,12,10),M('#1d1a2e',{roughness:.2}),sx*.15,1.63,.375,false);ey.scale.set(.85,1.15,.6);G.add(ey);G.add(mesh(sph(.022,6,4),new THREE.MeshBasicMaterial({color:'#fff'}),sx*.15+.022,1.66,.41,false));G.add(mesh(sph(.012,6,4),new THREE.MeshBasicMaterial({color:'#fff'}),sx*.15-.02,1.605,.41,false));
   const br=mesh(box(.11,.022,.02),hairM,sx*.15,1.735,.385,false);br.rotation.z=sx*-.12;G.add(br);const ear=mesh(sph(.08,10,8),skin,sx*.41,1.6,0,false);ear.scale.set(.5,1,.8);G.add(ear);G.add(mesh(sph(.06,8,6),M('#ff9a9a',{transparent:true,opacity:.6}),sx*.26,1.53,.33,false))}
  {const mo=mesh(new THREE.TorusGeometry(.06,.015,6,10,Math.PI),M('#7a3030'),0,1.5,.39,false);mo.rotation.z=Math.PI;G.add(mo);G.add(mesh(sph(.025,6,4),M('#f0b8a0'),0,1.56,.415,false))}
  /* 髪 */
- const capH=()=>{const h=add(new THREE.SphereGeometry(.45,18,12,0,Math.PI*2,0,Math.PI/2.1),hairM,0,1.64,-.03);return h};
- const COVER=['cap','capb','knit','straw','witch','silk','kabuto','dragon','space'].includes(hk),hide=COVER&&['spiky','mohawk','mage','bun'].includes(v.hair),AF=v.hair==='afro';
- if(v.hair!=='mohawk'&&v.hair!=='afro'||hide)capH();
- if(v.hair==='short'){add(box(.6,.12,.2),hairM,0,COVER?1.8:1.92,COVER?.34:.3,.3)}
- if(v.hair==='long'){add(box(.82,.85,.25),hairM,0,1.4,-.25);for(const sx of[-1,1])add(box(.12,.6,.25),hairM,sx*.4,1.45,0)}
- if(v.hair==='bob'){const bg=new THREE.CylinderGeometry(.48,.5,.46,20,1,true,Math.PI*.3,Math.PI*1.4);const bm=add(bg,hairM,0,1.6,-.04);bm.material=bm.material.clone();bm.material.side=THREE.DoubleSide;add(box(.62,.12,.2),hairM,0,COVER?1.8:1.9,COVER?.34:.3,.3)}
- if(v.hair==='spiky'&&!hide)for(let i=0;i<7;i++){const a=i/7*Math.PI*2;add(new THREE.ConeGeometry(.12,.35,6),hairM,Math.cos(a)*.3,1.98,Math.sin(a)*.3-.05,Math.sin(a)*.6,0,-Math.cos(a)*.6)}
- if(v.hair==='pony')add(cyl(.09,.04,.6,8),hairM,0,1.55,-.5,.5);
- if(v.hair==='twin')for(const sx of[-1,1])add(sph(.17,10,8),hairM,sx*.5,1.6,-.1).scale.set(.8,1.5,.8);
- if(v.hair==='bun'&&!hide)add(sph(.18,10,8),hairM,0,2.12,-.1);
- if(AF){if(COVER)add(sph(.62,16,12),hairM,0,1.62,-.3).scale.set(1.08,.5,.8);else add(sph(.62,16,12),hairM,0,1.9,-.2).scale.set(1,1,.9)}
- if(v.hair==='mage'&&!hide){add(cyl(.05,.05,.35,6),hairM,0,2.1,-.05,Math.PI/2)}
- if(v.hair==='mohawk'&&!hide){for(let i=0;i<5;i++)add(new THREE.ConeGeometry(.08,.35,6),hairM,0,2.0+(i===2?.04:0),.25-i*.14,-.3+i*.15)}
+ const hairD=hairM.clone();hairD.side=THREE.DoubleSide;
+ const COVER=['cap','capb','knit','straw','witch','silk','kabuto','dragon','space'].includes(hk),hide=COVER&&['spiky','mohawk','mage','bun'].includes(v.hair),AF=v.hair==='afro',HR=v.hair;
+ /* 頭の 上（ぼうしを かぶると かくれる） */
+ const capH=()=>add(new THREE.SphereGeometry(.452,22,12,0,Math.PI*2,0,Math.PI/2.05),hairM,0,1.64,-.02);
+ /* 後ろ頭〜えりあし（はげて 見えないように いつも つける） */
+ const backH=(r=.448,lo=.8,y=1.64,z=-.025,up=.28)=>add(new THREE.SphereGeometry(r,22,10,Math.PI,Math.PI,Math.PI/2-up,Math.PI*(lo-.5)+up),hairD,0,y,z);
+ const sideH=(len=.2)=>{for(const sx of[-1,1])add(new THREE.SphereGeometry(.452,12,8,sx>0?Math.PI*.94:-Math.PI*.5,Math.PI*.56,Math.PI/2-.28,len+.28),hairD,0,1.64,-.02)};
+ const FULL=['cap','capb','knit','kabuto','dragon'].includes(hk);
+ if(HR!=='mohawk'){if(!FULL&&!AF)capH();if(!AF)backH(.448,['long','bob','twin','pony'].includes(HR)?.84:.76);sideH(HR==='long'||HR==='bob'?.45:.28)}
+ else if(COVER){backH(.448,.72);sideH(.28)}
+ if(!COVER){
+  if(HR==='short')add(box(.6,.12,.2),hairM,0,1.92,.3,.3);
+  if(HR==='bob')add(box(.62,.12,.2),hairM,0,1.9,.3,.3);
+  if(HR==='spiky')for(let i=0;i<7;i++){const a=i/7*Math.PI*2;add(new THREE.ConeGeometry(.12,.35,6),hairM,Math.cos(a)*.3,1.98,Math.sin(a)*.3-.05,Math.sin(a)*.6,0,-Math.cos(a)*.6)}
+  if(HR==='bun')add(sph(.18,10,8),hairM,0,2.12,-.1);
+  if(HR==='mage')add(cyl(.05,.05,.35,6),hairM,0,2.1,-.05,Math.PI/2);
+  if(HR==='mohawk')for(let i=0;i<5;i++)add(new THREE.ConeGeometry(.08,.35,6),hairM,0,2.0+(i===2?.04:0),.25-i*.14,-.3+i*.15);
+  if(AF)add(sph(.62,16,12),hairM,0,1.9,-.2).scale.set(1,1,.9);
+ }else if(AF){backH(.5,.8,1.6,-.06,.4);sideH(.3);for(const sx of[-1,1])add(sph(.17,10,8),hairM,sx*.43,1.52,-.12).scale.set(.8,1.1,1)}
+ if(HR==='long'){const lg=add(new THREE.CylinderGeometry(.44,.5,.62,22,1,true,Math.PI/2+.25,Math.PI-.5),hairD,0,1.12,-.04);add(new THREE.CylinderGeometry(.5,.5,.02,22,1,false,Math.PI/2+.25,Math.PI-.5),hairM,0,.81,-.04)}
+ if(HR==='bob'){const bg=new THREE.CylinderGeometry(.465,.49,.3,28,1,true,Math.PI*.3,Math.PI*1.4);add(bg,hairD,0,1.5,-.03)}
+ if(HR==='pony')add(cyl(.09,.04,.6,8),hairM,0,1.5,-.52,.5);
+ if(HR==='twin')for(const sx of[-1,1])add(sph(.17,10,8),hairM,sx*.5,1.55,-.1).scale.set(.8,1.5,.8);
  /* 帽子 */
  const hy=AF&&!COVER?2.34:v.hair==='bun'&&!hide?2.1:1.98;
  if(hk==='capb'){add(new THREE.SphereGeometry(.47,18,10,0,Math.PI*2,0,Math.PI/2),M(hcol),0,1.72,0);add(cyl(.25,.25,.04,16),M(hcol),0,1.76,-.42);add(sph(.05,8,6),M('#ffffff'),0,2.19,0);add(box(.16,.1,.02),M('#ffffff'),0,1.92,.44)}
@@ -2807,6 +2818,7 @@ function makeAvatar(eq){
  if(hk==='crown'){add(cyl(.33,.33,.2,16,1,true),M('#e8c25a',{metalness:.7,roughness:.3,side:THREE.DoubleSide}),0,hy+.05,0);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(new THREE.ConeGeometry(.06,.18,6),M('#e8c25a',{metalness:.7}),Math.cos(a)*.31,hy+.22,Math.sin(a)*.31)}add(sph(.06,8,6),M('#e2412c'),0,hy+.05,.33)}
  if(hk==='halo')add(new THREE.TorusGeometry(.32,.04,8,24),M('#ffe066',{emissive:'#ffcc00',emissiveIntensity:1}),0,hy+.35,0,Math.PI/2);
  /* アクセ */
+ const HD1=G.children.length;
  const a=v.acc;
  if(a==='glasses')for(const sx of[-1,1])G.add(mesh(new THREE.TorusGeometry(.1,.02,6,16),M('#333'),sx*.15,1.64,.4,false));
  if(a==='sun')add(box(.5,.12,.05),M('#111122',{roughness:.2}),0,1.65,.4);
@@ -2820,12 +2832,30 @@ function makeAvatar(eq){
  if(a==='wand'){add(cyl(.025,.025,.6,6),M('#7a4a2a'),.58,.8,.15);add(new THREE.OctahedronGeometry(.1),M('#ffd23f',{emissive:'#ffcc00',emissiveIntensity:1}),.58,1.13,.15)}
  if(a==='angel'||a==='dwing')for(const sx of[-1,1]){const w=add(a==='angel'?sph(.4,12,8):new THREE.ConeGeometry(.35,.9,4),M(a==='angel'?'#ffffff':'#8a1f2a',a==='angel'?{emissive:'#ffffff',emissiveIntensity:.2}:{}),sx*.42,1.15,-.42,0,0,sx*(a==='angel'?.3:1.1));if(a==='angel')w.scale.set(.5,1,.2);else w.scale.set(1,1,.25)}
  if(a==='medal'){add(cyl(.11,.11,.03,16),M('#e8c25a',{metalness:.7,roughness:.3}),0,1.05,.4,Math.PI/2);add(box(.05,.25,.02),M('#e2412c'),0,1.22,.38)}
+ G.children.slice(HD0,HD1).forEach(c=>c.userData.hd=1);G.children.slice(HD1).forEach(c=>{if(c.position.y>1.38)c.userData.hd=1});
  /* 歩く 足：腰を じくに */
- const legs=[];for(const sx of[-1,1]){const lg=new THREE.Group();lg.position.set(sx*.15,.62,0);G.add(lg);legs.push(lg)}
+ const legs=[];for(const sx of[-1,1]){const lg=new THREE.Group();lg.position.set(sx*.15,.62,0);lg.userData.leg=1;G.add(lg);legs.push(lg)}
  G.children.slice().forEach(c=>{if(c.userData.arm||legs.includes(c)||c.isGroup||SKS.has(c))return;const p=c.position;if(p.y<.62&&Math.abs(p.x)>.06&&Math.abs(p.x)<.36){const lg=legs[p.x<0?0:1];G.remove(c);c.position.set(p.x-lg.position.x,p.y-lg.position.y,p.z);lg.add(c)}});
  G.userData.legs=legs;G.userData.arms=G.children.filter(c=>c.userData.arm);
- G.userData.h=2.3;return G;
+ G.userData.h=2.3;if(!raw)realBody(G);return G;
 }
+/* 等身を 上げる：ちびキャラの 部品を そのまま、足・胴を のばし 頭を 小さく する */
+const RBP={KL:2.4,KT:1.35,SH:.6,XW:.9,U:.89,KA:1.22};
+function rbY(y){const{KL,KT}=RBP,H1=.2+.42*KL;return y<=.2?y:y<=.62?.2+(y-.2)*KL:H1+(y-.62)*KT}
+function realBody(G){if(G.userData.real)return G;G.userData.real=1;const{SH,XW,U,KA}=RBP,H2=rbY(1.36),bb=new THREE.Box3(),inv=new THREE.Matrix4();
+ G.updateMatrixWorld(true);inv.copy(G.matrixWorld).invert();
+ const yr=o=>{if(!o.geometry){bb.makeEmpty();o.traverse(m=>{if(m.geometry){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b2=m.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));bb.union(b2)}});return[bb.min.y,bb.max.y]}
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b2=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));return[b2.min.y,b2.max.y]};
+ const body=(o,wy0)=>{const[a,b]=yr(o);const y0=wy0;let r=1;if(b-a>.002){r=(rbY(b)-rbY(a))/(b-a)}const ny=rbY(a)+(y0-a)*r;o.scale.y*=r;o.scale.x*=XW;o.scale.z*=XW;return ny};
+ const legs=G.userData.legs||[],arms=G.userData.arms||[];
+ G.children.slice().forEach(c=>{
+  if(legs.includes(c)){const gy=c.position.y;c.children.forEach(k=>{const ny=body(k,gy+k.position.y);k.position.x*=XW;k.position.z*=XW;k.userData._ny=ny});const H1=rbY(gy);c.position.y=H1;c.children.forEach(k=>{k.position.y=k.userData._ny-H1;delete k.userData._ny});c.position.x*=XW;return}
+  if(arms.includes(c)){c.position.y=rbY(c.position.y);c.position.x*=XW;c.scale.set(XW,KA,XW);c.traverse(m=>{if(m.userData.handM)m.scale.y/=KA});return}
+  if(c.userData.hd){c.position.set(c.position.x*SH,H2+(c.position.y-1.36)*SH,c.position.z*SH);c.scale.multiplyScalar(SH);return}
+  const ny=body(c,c.position.y);c.position.y=ny;c.position.x*=XW;c.position.z*=XW});
+ /* 全体を U 倍（高さを 前と 同じくらいに） */
+ G.children.forEach(c=>{c.position.multiplyScalar(U);c.scale.multiplyScalar(U)});
+ G.userData.h=2.35;return G}
 function avWalk(G,tt,mv,ride){
  const L=G.userData.legs,A=G.userData.arms;if(!L)return;
  const k=G.userData.wk=(G.userData.wk||0)+((mv?1:0)-(G.userData.wk||0))*.2,s=Math.sin(tt*12)*.6*k;
@@ -2963,7 +2993,7 @@ function jit(g,a,rnd=Math.random){const p=g.attributes.position,map={};for(let i
 const angOf=(x,z)=>{let a=Math.atan2(-z,x);if(a<0)a+=Math.PI*2;return a};
 const sectorOf=(x,z)=>Math.floor(angOf(x,z)/(Math.PI*2/5))%5;
 const posAt=(a,r)=>[Math.cos(a)*r,-Math.sin(a)*r];
-const GROUND={木:'#7cc46a',火:'#d98455',土:'#c9a46a',人:'#e6c2d4',水:'#7fc0c8'};
+let GROUNDM=null;const GROUND={木:'#7cc46a',火:'#d98455',土:'#c9a46a',人:'#e6c2d4',水:'#7fc0c8'};
 /* 建物用の質感（キャンバスで1回だけ作る） */
 const BT={};
 function btex(key,w,h,draw,rx=1,ry=1){const k=key+rx+'x'+ry;if(BT[k])return BT[k];let base=BT['_'+key];if(!base){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);base=BT['_'+key]=c}
@@ -2993,18 +3023,38 @@ function crate(G,x,z,s=.4,rot=0){const c=mesh(new THREE.BoxGeometry(s,s,s),new T
 function barrel(G,x,z){const b=mesh(new THREE.CylinderGeometry(.24,.24,.55,14),new THREE.MeshStandardMaterial({map:TX.wood(2,.5),roughness:.85}),x,.28,z);G.add(b);for(const y of[.1,.46])G.add(mesh(new THREE.TorusGeometry(.245,.018,4,16),bm('hoop','#2b2420'),x,y,z,false).rotateX(Math.PI/2))}
 function stepsT(G,z,w,n=2,hs=.15,mat){for(let i=0;i<n;i++)G.add(mesh(new THREE.BoxGeometry(w,hs*(n-i),.35),mat,0,hs*(n-i)/2,z+i*.35))}
 {
- const sea=mesh(new THREE.CircleGeometry(220,64),M('#3b8fc8',{roughness:.3,metalness:.1}),0,-.6,0,false);sea.rotation.x=-Math.PI/2;field.add(sea);
+ const sea=mesh(new THREE.RingGeometry(ISL-3,220,128,40),M('#2f86c4',{roughness:.22,metalness:.15}),0,-.6,0,false);sea.rotation.x=-Math.PI/2;field.add(sea);
+ {const U={value:0};sea.userData.U=U;sea.material.onBeforeCompile=sh=>{sh.uniforms.uT=U;
+  sh.vertexShader='uniform float uT;varying float vR;varying vec2 vXY;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=length(position.xy);vXY=position.xy;float wv=sin(position.x*.18+uT*1.1)*.09+sin(position.y*.23-uT*.8)*.07+sin((position.x+position.y)*.41+uT*1.7)*.03;transformed.z+=wv*smoothstep('+(ISL+.5).toFixed(1)+','+(ISL+6).toFixed(1)+',vR);');
+  sh.fragmentShader='uniform float uT;varying float vR;varying vec2 vXY;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat sh0=1.-smoothstep('+(ISL).toFixed(1)+','+(ISL+14).toFixed(1)+',vR);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.78,.86),sh0*.75);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.36,.62),smoothstep(60.,180.,vR)*.6);float sp=sin(vXY.x*.9+uT*2.)*sin(vXY.y*.8-uT*1.6);diffuseColor.rgb+=vec3(.12)*smoothstep(.85,1.,sp)*(1.-smoothstep(40.,120.,vR));')};
+  const fc=document.createElement('canvas');fc.width=8;fc.height=64;const fx=fc.getContext('2d'),gr=fx.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.35,'rgba(255,255,255,.85)');gr.addColorStop(.55,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');fx.fillStyle=gr;fx.fillRect(0,0,8,64);
+  const ft=new THREE.CanvasTexture(fc);const fg=new THREE.RingGeometry(ISL-.2,ISL+2.6,128,1);{const p=fg.attributes.position,uv=fg.attributes.uv;for(let q=0;q<p.count;q++){const r=Math.hypot(p.getX(q),p.getY(q));uv.setXY(q,.5,(r-(ISL-.2))/2.8)}}
+  const foam=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,opacity:.8}));foam.rotation.x=-Math.PI/2;foam.position.y=-.42;field.add(foam);sea.userData.foam=foam;window.SEAW=sea}
+
  const cliff=mesh(new THREE.CylinderGeometry(ISL+.5,ISL-2,4,64),M('#b89a6e'),0,-2.1,0,false);field.add(cliff);
- ELS.forEach((e,i)=>{const g=new THREE.CircleGeometry(ISL,24,i*Math.PI*2/5,Math.PI*2/5);const m=mesh(g,M(GROUND[e]),0,0,0,false);m.rotation.x=-Math.PI/2;field.add(m);
+ /* 地面：属性の 色を なめらかに つなぎ、ふちは 砂浜 */
+ {const RS=[],NA=200;for(let r=0;r<=ISL;r+=r<VIL?VIL:2.5)RS.push(Math.min(r,ISL));if(RS[RS.length-1]!==ISL)RS.push(ISL);
+  const pos=[],col=[],idx=[],cs=ELS.map(e=>new THREE.Color(GROUND[e])),sand=new THREE.Color('#e6d3a3'),tmp=new THREE.Color(),SEC=Math.PI*2/5;
+  RS.forEach((r,ri)=>{for(let k=0;k<NA;k++){const a=k/NA*Math.PI*2,x=Math.cos(a)*r,z=-Math.sin(a)*r;pos.push(x,0,z);
+   const i=Math.floor(a/SEC)%5,f=a/SEC-Math.floor(a/SEC),w=Math.min(.35,7/Math.max(r,1))/SEC;let c=cs[i].clone();
+   if(f<w){const t=.5+.5*(f/w);c=cs[(i+4)%5].clone().lerp(cs[i],t*t*(3-2*t))}else if(f>1-w){const t=.5+.5*((1-f)/w);c=cs[(i+1)%5].clone().lerp(cs[i],t*t*(3-2*t))}
+   const n=(Math.sin(x*.23)+Math.sin(z*.19+x*.07)+Math.sin((x+z)*.11+1.3))/3;c.multiplyScalar(1+n*.07);
+   if(r>ISL-5)c.lerp(sand,Math.min(1,(r-(ISL-5))/3.2));col.push(c.r,c.g,c.b)}});
+  for(let ri=0;ri<RS.length-1;ri++)for(let k=0;k<NA;k++){const a=ri*NA+k,b=ri*NA+(k+1)%NA,c2=(ri+1)*NA+k,d=(ri+1)*NA+(k+1)%NA;idx.push(a,c2,b,b,c2,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const base=new Float32Array(col);g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const uv=[];for(let q=0;q<pos.length;q+=3)uv.push(pos[q]/ISL*.5+.5,pos[q+2]/ISL*.5+.5);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const gm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});const m=new THREE.Mesh(g,gm);m.receiveShadow=true;field.add(m);GROUNDM=m;
+  m.userData.season=s=>{const ca=g.attributes.color,tg=s==='winter'?new THREE.Color('#f4f8fb'):s==='autumn'?new THREE.Color('#d9a35a'):null,k=s==='winter'?.55:.2;for(let q=0;q<ca.count;q++){tmp.setRGB(base[q*3],base[q*3+1],base[q*3+2]);if(tg)tmp.lerp(tg,k);ca.setXYZ(q,tmp.r,tmp.g,tmp.b)}ca.needsUpdate=true}}
+ ELS.forEach((e,i)=>{
   const a=(i+.5)*Math.PI*2/5,[x,z]=posAt(a,VIL+7);const sp=labelSprite(e+'族の地',ELC[e],3.4);sp.position.set(x,4.5,z);field.add(sp)});
  const vil=mesh(new THREE.CylinderGeometry(VIL,VIL,.2,48),M('#d9c9a8'),0,.02,0,false);field.add(vil);
  const path=M('#d8c8a8');for(let i=0;i<5;i++){const a=(i+.5)*Math.PI*2/5,[x,z]=posAt(a,VIL+5);const p=mesh(new THREE.BoxGeometry(10,.12,2.6),path,x,.03,z,false);p.rotation.y=a;field.add(p)}
  const rr=mulberry(7);
- const TRUNK=M('#6e4a2c',{roughness:.95,flatShading:true}),FOLM=['#3e9a4a','#4fb85a','#5bb35a','#2f8a3e'].map(c=>M(c,{flatShading:true,roughness:.8})),ROCKM=[M('#9b8f80',{flatShading:true,roughness:.85}),M('#857a6c',{flatShading:true,roughness:.9})],MOSS=M('#6fae4a',{flatShading:true,roughness:1});
+ const TRUNK=M('#6e4a2c',{roughness:.95,flatShading:true}),FOLM=['#3e9a4a','#4fb85a','#5bb35a','#2f8a3e'].map(c=>M(c,{roughness:.75})),ROCKM=[M('#9b8f80',{flatShading:true,roughness:.85}),M('#857a6c',{flatShading:true,roughness:.9})],MOSS=M('#6fae4a',{flatShading:true,roughness:1});
  const props={
   木:(x,z)=>{const t=new THREE.Group(),pine=rr()<.3;const tr=mesh(jit(new THREE.CylinderGeometry(.18,.38,pine?2.4:2.2,7,3),.06,rr),TRUNK,0,pine?1.2:1.1,0);t.add(tr);
    if(pine){for(let j=0;j<4;j++)t.add(mesh(jit(new THREE.ConeGeometry(1.5-j*.3,1.5,8,1),.12,rr),FOLM[(j+1)%2],0,2+j*.9,0))}
-   else{const n=3+Math.floor(rr()*3);for(let j=0;j<n;j++){const r=.75+rr()*.6,a=j/n*6.28+rr();t.add(mesh(jit(new THREE.IcosahedronGeometry(r,1),.16,rr),FOLM[Math.floor(rr()*4)],Math.cos(a)*.65*(j?1:0),2.5+rr()*.9+(j?0:.5),Math.sin(a)*.65*(j?1:0)))}
+   else{const n=3+Math.floor(rr()*3);for(let j=0;j<n;j++){const r=.75+rr()*.6,a=j/n*6.28+rr();t.add(mesh(jit(new THREE.SphereGeometry(r,12,9),.12,rr),FOLM[Math.floor(rr()*4)],Math.cos(a)*.65*(j?1:0),2.5+rr()*.9+(j?0:.5),Math.sin(a)*.65*(j?1:0)))}
     if(rr()<.5){const b=mesh(new THREE.CylinderGeometry(.06,.1,1,5),TRUNK,.35,2.2,0);b.rotation.z=-.7;t.add(b)}}
    t.position.set(x,0,z);t.rotation.y=rr()*6;t.scale.setScalar(.8+rr()*.6);return t},
   火:(x,z)=>{const g=new THREE.Group();g.add(mesh(jit(new THREE.ConeGeometry(1+rr(),2.5+rr()*2,7,3),.22,rr),M('#8f3a2a',{flatShading:true,roughness:.85}),0,1.3,0));g.add(mesh(jit(new THREE.DodecahedronGeometry(.5+rr()*.4,0),.1,rr),M('#5a2a22',{flatShading:true}),1.1,.3,.4));if(rr()<.5)g.add(mesh(new THREE.SphereGeometry(.35,10,8),M('#ffb21e',{emissive:'#ff6a00',emissiveIntensity:1}),0,3.2,0,false));g.position.set(x,0,z);return g},
@@ -3349,7 +3399,7 @@ function applySeason(){
  if(!SEA)seaInit();const s=curSeason(),e=curEvent();
  const sp={spring:i=>i%2?'#f7b6c8':'#ffd1dc',summer:(i,h)=>'#'+h,autumn:i=>['#e8742a','#d9452b','#f2b134','#c9552b'][i%4],winter:i=>i%3?'#eef4f7':'#d8e6ea'}[s];
  FOL.forEach(([m,h,i])=>m.color.set(s==='spring'&&i%3===2?'#7fd36a':sp(i,h)));
- GRD.forEach(([m,h])=>{m.color.set('#'+h);if(s==='winter')m.color.lerp(new THREE.Color('#f4f8fb'),.55);if(s==='autumn')m.color.lerp(new THREE.Color('#d9a35a'),.2)});
+ GRD.forEach(([m,h])=>{m.color.set('#'+h);if(s==='winter')m.color.lerp(new THREE.Color('#f4f8fb'),.55);if(s==='autumn')m.color.lerp(new THREE.Color('#d9a35a'),.2)});if(GROUNDM)GROUNDM.userData.season(s);
  field.background.set(s==='winter'?'#cfe3f0':s==='autumn'?'#a8d4f0':'#8fd3ff');field.fog.color.set(s==='winter'?'#e4eef5':'#bfe3f5');gfxSeason();
  const n=CFG.lite?90:240;SEA_SPD=s==='winter'?1.6:1.1;
  seaPoints(s==='winter'?'#ffffff':s==='spring'?'#ffb7d0':s==='autumn'?'#e8742a':null,s==='winter'?.32:.38,n);
@@ -3422,7 +3472,7 @@ function noiseTex(kind,rep){const c=document.createElement('canvas');c.width=c.h
   if(kind==='grass'){x.save();x.translate(px,py);x.rotate((rr()-.5)*.6);x.fillRect(0,0,1.6,3+rr()*5);x.restore()}else{x.beginPath();x.arc(px,py,.8+rr()*2.6,0,7);x.fill()}}
  for(let i=0;i<40;i++){const px=rr()*256,py=rr()*256,g=x.createRadialGradient(px,py,0,px,py,20+rr()*30);g.addColorStop(0,`rgba(${kind==='grass'?'170,170,170':'190,190,190'},.35)`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;return t}
-const TEXG=noiseTex('grass',26),TEXD=noiseTex('dirt',8);
+const TEXG=noiseTex('grass',26),TEXD=noiseTex('dirt',8);if(GROUNDM){const tg=noiseTex('grass',26);tg.repeat.set(26,26);GROUNDM.material.map=tg;GROUNDM.material.needsUpdate=true}
 {const gc=Object.values(GROUND).map(c=>new THREE.Color(c).getHexString());field.children.forEach(o=>{if(!o.isMesh||!o.material||!o.material.color)return;const h=o.material.color.getHexString();
  if(o.geometry.type==='CircleGeometry'&&gc.includes(h)){o.material.map=TEXG;o.material.roughness=.95;o.material.needsUpdate=true}
  else if(h==='d9c9a8'||h==='d8c8a8'||h==='b89a6e'){o.material.map=TEXD;o.material.needsUpdate=true}})}
@@ -3477,7 +3527,7 @@ field.fog.near=60;field.fog.far=150;
 }
 // バトルに プレイヤーも 立つ
 let bAv=null;
-function battleAvatar(){if(bAv){bsc.remove(bAv);bAv=null}try{if(typeof player==='undefined'||!player)return;bAv=player.clone(true);bAv.position.set(-4.3,0,.9);bAv.rotation.set(0,Math.atan2(6.9,-2.5),0);bAv.scale.copy(player.scale);bAv.traverse(o=>{if(o.isSprite)o.visible=false});bsc.add(bAv)}catch(e){bAv=null}}
+function battleAvatar(){if(bAv){bsc.remove(bAv);bAv=null}try{if(typeof player==='undefined'||!player)return;bAv=player.clone(true);bAv.position.set(-4.3,0,.9);bAv.rotation.set(0,Math.atan2(6.9,-2.5),0);bAv.scale.copy(player.scale);bAv.traverse(o=>{if(o.isSprite)o.visible=false;if(o.userData.arm||o.userData.leg)o.rotation.x=0});bsc.add(bAv)}catch(e){bAv=null}}
 // バトルの カメラ（プレイヤーの 後ろから）
 let BCROT=-.45;const BC={p:new THREE.Vector3(),l:new THREE.Vector3(.2,1.1,-.2)};
 function bcamPose(dt,tt){const port=cv.clientWidth<cv.clientHeight,k=port?1.35:1;
@@ -3485,7 +3535,7 @@ function bcamPose(dt,tt){const port=cv.clientWidth<cv.clientHeight,k=port?1.35:1
  if(shake>0){bcam.position.x+=rnd(-.15,.15)*Math.min(1,shake*3);bcam.position.y+=rnd(-.08,.08)*Math.min(1,shake*3);shake-=dt}
  if(port)bcam.lookAt(BC.l.x-1.3,BC.l.y,BC.l.z+.4);else bcam.lookAt(BC.l);{const w=cv.clientWidth,h=cv.clientHeight,oy=port?Math.round(h*.2):0,key=w+'|'+h+'|'+oy;if(BC.vo!==key){BC.vo=key;if(oy)bcam.setViewOffset(w,h,0,oy,w,h);else bcam.clearViewOffset();bcam.updateProjectionMatrix()}}if(typeof bMst!=='undefined'&&bMst){bMst.scale.y=1.15*(1+Math.sin(tt*1.6)*.012)}if(bAv){bAv.position.y=Math.abs(Math.sin(tt*2))*.02}}
 // 毎フレーム
-function gfxTick(dt,tt,c){GFX.t+=dt;GFX.grass.forEach(g=>g.U.value=GFX.t);GFX.sky.forEach(o=>o.position.copy(c.position));
+function gfxTick(dt,tt,c){GFX.t+=dt;if(window.SEAW){SEAW.userData.U.value=GFX.t;const f=SEAW.userData.foam;f.material.opacity=.55+Math.sin(GFX.t*1.3)*.25;f.scale.setScalar(1+Math.sin(GFX.t*.9)*.006)}GFX.grass.forEach(g=>g.U.value=GFX.t);GFX.sky.forEach(o=>o.position.copy(c.position));
  const lite=!!CFG.lite;GFX.grass.forEach(g=>g.im.visible=!lite);GFX.clouds.forEach((s,i)=>{if(lite&&i%2){s.visible=false;return}s.visible=true;s.position.x+=s.userData.v*dt;if(s.position.x>130)s.position.x=-130})}
 // 影は プレイヤーの まわりだけ（くっきり）
 function sunFollow(){if(!sun||typeof player==='undefined'||!player)return;sun.position.set(player.position.x+30,50,player.position.z+20);sun.target.position.set(player.position.x,0,player.position.z);sun.target.updateMatrixWorld();const c=sun.shadow.camera;if(c.right!==30){c.left=c.bottom=-30;c.right=c.top=30;c.updateProjectionMatrix()}}
@@ -3509,7 +3559,39 @@ function envApply(){const on=!CFG.lite&&ENVT;GLM.forEach(a=>{const v=on?ENVT:nul
 // 字霊は つやつや、服は しっとり
 function glossify(o,k=1){o.traverse(m=>{const a=m.material;if(!a||Array.isArray(a)||!a.isMeshStandardMaterial||a.userData.gl)return;a.userData.gl=1;
  if(a.roughness>=.3&&!a.flatShading)a.roughness=Math.max(.22,a.roughness*(.55*k+.2));a.envMapIntensity=.75;if(!CFG.lite&&ENVT)a.envMap=ENVT;GLM.add(a);a.needsUpdate=true})}
-{const _mm=makeMon;makeMon=function(sp,lv){const o=_mm(sp,lv);glossify(o);return o}}
+/* レベルが 高いほど 大きく・強そうに（伝説は さらに 細かく 大きく） */
+const LVT=lv=>lv>=45?3:lv>=30?2:lv>=15?1:0;
+function lvDress(o,sp,lv){
+ const s=SPX(sp);if(!s)return o;lv=Math.max(1,Math.min(LV_MAX,lv||1));
+ o.updateMatrixWorld(true);const bb=new THREE.Box3(),src=(o.userData&&o.userData.B)||o;src.traverse(m=>{if(!m.isMesh||!m.visible||(m.material&&(m.material.transparent||Array.isArray(m.material))))return;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))});if(bb.isEmpty())bb.setFromObject(o);const H=Math.max(.6,bb.max.y-bb.min.y),W=Math.max(.5,(bb.max.x-bb.min.x)/2),D=Math.max(.4,(bb.max.z-bb.min.z)/2);
+ const T=s.leg?3:Math.min(CFG.lite?1:3,LVT(lv)),B=(o.userData&&o.userData.B)||o,c=new THREE.Color(ELC[s.e]),dk=c.clone().multiplyScalar(.55),gold='#e8c25a';
+ const mt=(col,o2={})=>M(col,Object.assign({roughness:.4,metalness:.35},o2)),glow=(col,i=.9)=>M(col,{emissive:col,emissiveIntensity:i,roughness:.4});
+ B.updateMatrixWorld(true);const bs=new THREE.Vector3();B.getWorldScale(bs);const add=(g,m,x,y,z,rx=0,ry=0,rz=0)=>{const p=B.worldToLocal(new THREE.Vector3(x,y,z));const k=mesh(g,m,p.x,p.y,p.z);k.rotation.set(rx,ry,rz);k.scale.set(1/bs.x,1/bs.y,1/bs.z);B.add(k);return k};
+ const u=Math.max(.2,Math.min(.6,H*.28));let zf=D*.15,top=bb.max.y;
+ {const ms=[];src.traverse(m=>{if(m.isMesh&&m.visible&&m.material&&!m.material.transparent&&!Array.isArray(m.material))ms.push(m)});const rc=new THREE.Raycaster();let best=null;
+  let hi=null;for(let k=0;k<10;k++){const z=bb.max.z-u*.35-k*D*.18;let mn=1e9;for(const x of[-u*.3,0,u*.3]){rc.set(new THREE.Vector3(x,bb.max.y+2,z),new THREE.Vector3(0,-1,0));const h=rc.intersectObjects(ms,false)[0];mn=h?Math.min(mn,h.point.y):-1e9}if(mn<-1e8||mn>1e8)continue;if(!hi||mn>hi.y)hi={y:mn,z};if(!best&&mn>=bb.min.y+H*.72)best={y:mn,z}}best=best||hi;
+  if(best){top=best.y-u*.08;zf=best.z}}
+ if(T>=1){/* 1段目：属性の かざり（頭の 上） */
+  if(s.e==='木')for(let i=0;i<3;i++){const a=(i-1)*.55;const lf=add(new THREE.SphereGeometry(u*.32,10,8),mt('#5fc04a',{metalness:0}),Math.sin(a)*u*.45,top+u*.18,zf,0,0,-a);lf.scale.multiply(new THREE.Vector3(.45,1.25,.3))}
+  if(s.e==='火')for(let i=0;i<3;i++){const a=(i-1)*.5;add(new THREE.ConeGeometry(u*(i===1?.2:.15),u*(i===1?.75:.55),8),glow(i===1?'#ffd23f':'#ff7a1a',1),Math.sin(a)*u*.45,top+u*.2,zf,0,0,-a*.7)}
+  if(s.e==='土')for(const sx of[-1,1]){const r=add(new THREE.DodecahedronGeometry(u*.28,0),mt('#8f7a5e',{metalness:.1,flatShading:true}),sx*u*.45,top+u*.05,zf-u*.1);r.scale.y*=.75}
+  if(s.e==='人'){add(new THREE.TorusGeometry(u*.36,u*.06,6,20),mt(gold,{metalness:.7}),0,top+u*.02,zf,Math.PI/2);for(let i=0;i<3;i++)add(new THREE.ConeGeometry(u*.08,u*.28,6),mt(gold,{metalness:.7}),(i-1)*u*.28,top+u*.18,zf+u*.3-Math.abs(i-1)*u*.08)}
+  if(s.e==='水'){const f=add(new THREE.ConeGeometry(u*.25,u*.8,4),mt('#7fd8ff',{metalness:.2}),0,top+u*.25,zf-u*.15,-.35,0,0);f.scale.x*=.25}
+ }
+ if(T>=2){/* 2段目：胸の 宝石と 肩の とげ */
+  add(new THREE.OctahedronGeometry(u*.2),glow(c.getStyle(),1.1),0,bb.min.y+H*.45,bb.max.z+.02);
+  for(const sx of[-1,1])add(new THREE.ConeGeometry(u*.1,u*.45,8),mt(gold,{metalness:.7}),sx*(W*.72),bb.min.y+H*.62,0,0,0,-sx*1.15);
+ }
+ if(T>=3){/* 3段目：せなかの とげ と 足もとの オーラ */
+  for(let i=0;i<3;i++)add(new THREE.ConeGeometry(u*.11,u*(.5-i*.1),6),mt(dk.getStyle(),{metalness:.4}),0,bb.min.y+H*(.72-i*.14),bb.min.z+u*.1,-1.0,0,0);
+  const R=Math.min(Math.max(W,D),H*.8)*1.05;const ring=mesh(new THREE.RingGeometry(R,R+.1,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}),0,.04,0,false);ring.rotation.x=-Math.PI/2;o.add(ring);o.userData.lvRing=ring;
+ }
+ if(s.leg){/* 伝説：胸の 紋章と 浮かぶ 石 */
+  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4;const sh=add(new THREE.OctahedronGeometry(u*.16),glow(i%2?gold:c.getStyle(),1),Math.cos(a)*Math.max(W,D)*1.05,bb.min.y+H*(.55+(i%2)*.18),Math.sin(a)*Math.max(W,D)*1.05);sh.scale.y*=1.7}
+  o.scale.multiplyScalar(1.2);
+ }else o.scale.multiplyScalar(1+(lv-1)/(LV_MAX-1)*.4);
+ o.userData.lvT=T;return o}
+{const _mm=makeMon;makeMon=function(sp,lv){const o=_mm(sp,lv);try{lvDress(o,sp,lv)}catch(e){console.warn(e)}glossify(o);return o}}
 {const _ma=makeAvatar;makeAvatar=function(eq){const o=_ma(eq);glossify(o,1.25);return o}}
 envApply();
 /* ===== 道場・字聖 ===== */
@@ -4348,7 +4430,7 @@ const SEI_EQ=[
  {hair:'hs9',hc:'hc9',hat:'h14',top:'t18',bot:'b8',shoe:'sh9',acc:'a6'}
 ];
 function makeMaster(eq){
- const o=makeAvatar(Object.assign({skin:'sk1',pet:'p0'},eq));let sleeve=null,skinM=null;
+ const o=makeAvatar(Object.assign({skin:'sk1',pet:'p0'},eq),true);let sleeve=null,skinM=null;
  o.children.slice().forEach(c=>{if(c.userData.arm){c.traverse(m=>{if(m.userData.sleeveM&&!sleeve)sleeve=m.material;if(m.userData.handM)skinM=m.material});c.visible=false;return}const p=c.position,t=c.geometry&&c.geometry.type;if(Math.abs(p.x)>=.38&&p.y>.55&&p.y<1.16&&(t==='CylinderGeometry'||t==='SphereGeometry')){if(t==='CylinderGeometry'&&!sleeve)sleeve=c.material;if(t==='SphereGeometry')skinM=c.material;c.visible=false}});
  sleeve=sleeve||M('#555');skinM=skinM||M('#ffe0c4');
  const cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,8);
@@ -4356,8 +4438,8 @@ function makeMaster(eq){
   const f=mesh(cy(.095,.09,.62),sleeve,sx*.02,.98,.36);f.rotation.set(0,sx*.25,Math.PI/2+sx*.22);o.add(f);
   o.add(mesh(new THREE.SphereGeometry(.1,8,6),skinM,-sx*.3,sx>0?1.03:.93,.38))}
  // きりっとした まゆ
- for(const sx of[-1,1]){const b=mesh(new THREE.BoxGeometry(.13,.03,.02),M('#2b2222'),sx*.15,1.74,.39,false);b.rotation.z=sx*.3;o.add(b)}
- o.scale.setScalar(1.15);return o}
+ for(const sx of[-1,1]){const b=mesh(new THREE.BoxGeometry(.13,.03,.02),M('#2b2222'),sx*.15,1.74,.39,false);b.rotation.z=sx*.3;b.userData.hd=1;o.add(b)}
+ realBody(o);o.scale.setScalar(1.15);return o}
 let MPR=null;const MPC={};
 function previewMaster(key,eq){if(MPC[key])return MPC[key];try{
  if(!MPR){MPR={r:new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,.8,.1,60)};MPR.r.setSize(160,200);MPR.r.outputEncoding=THREE.sRGBEncoding;MPR.sc.add(new THREE.HemisphereLight('#ffffff','#8a7a66',.9));const d=new THREE.DirectionalLight('#ffffff',.7);d.position.set(2,4,5);MPR.sc.add(d);MPR.cam.position.set(0,1.5,7.2);MPR.cam.lookAt(0,1.25,0)}
