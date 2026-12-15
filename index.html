@@ -1325,7 +1325,7 @@ const cloudPath=()=>'data/users/'+uid+'/game/save'+(SLOT?SLOT+1:'');
 function save(){
  if(!S)return;S.t=Date.now();
  try{localStorage.setItem(KEYS[SLOT],JSON.stringify(S))}catch(e){}
- clearTimeout(saveT);saveT=setTimeout(()=>{if(dbRef&&uid)dbRef.doc(cloudPath()).set({json:JSON.stringify(S),t:S.t}).catch(()=>{})},4000);
+ if(typeof csMark==='function')csMark();clearTimeout(saveT);saveT=setTimeout(()=>{if(dbRef&&uid)dbRef.doc(cloudPath()).set({json:JSON.stringify(S),t:S.t}).catch(()=>{})},4000);
 }
 function fix(s){
  if(!s||s.v!==1)return null;if(s.easy===undefined)s.easy=(s.year||6)<=2?1:0;if(!s.kz)s.kz={c:{},s:{}};if(!s.year)s.year={'10':1,'9':2,'8':3,'7':4,'6':5}[s.grade]||6;if(!GRADES.includes(s.grade))s.grade=s.grade==='p2'?'3':'7';
@@ -3085,7 +3085,8 @@ function mergeStatic(root){root.updateMatrixWorld(true);const inv=new THREE.Matr
  while(root.children.length)root.remove(root.children[0]);
  out.forEach(([o,me])=>{if(me)root.add(me);else{const mt=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);o.matrix.copy(mt);o.matrix.decompose(o.position,o.quaternion,o.scale);root.add(o)}});
  kept.forEach(([o,mt])=>{mt.decompose(o.position,o.quaternion,o.scale);root.add(o)});return root}
-function spot(name,x,z,fn,obj,lab){obj.position.set(x,0,z);field.add(obj);mergeStatic(obj);obj.updateMatrixWorld(true);const top=new THREE.Box3().setFromObject(obj).max.y;const u=SPSUB[name];
+const OCCB=[];/* 建物の 箱：カメラと 主人公の あいだに あれば カメラを 上げる */
+function spot(name,x,z,fn,obj,lab){obj.position.set(x,0,z);field.add(obj);mergeStatic(obj);obj.updateMatrixWorld(true);const bx3=new THREE.Box3().setFromObject(obj);OCCB.push(bx3);const top=bx3.max.y;const u=SPSUB[name];
  const s=labelSprite(lab||name,'#2b2d6e',2.6);s.position.set(x,top+(u?1.75:1.05),z);s.renderOrder=5;field.add(s);
  if(u){const b=labelSprite(u[0],u[1],1.8);b.position.set(x,top+.62,z);b.renderOrder=5;field.add(b)}SPOTS.push({name,x,z,fn})}
 {
@@ -3111,13 +3112,13 @@ function spot(name,x,z,fn,obj,lab){obj.position.set(x,0,z);field.add(obj);mergeS
   arena.add(mesh(new THREE.BoxGeometry(5.2,.12,5.2),ST(4,.2),0,.06,0));
   const ring=mesh(new THREE.TorusGeometry(1.75,.1,6,40),new THREE.MeshStandardMaterial({map:TX.straw(8,1),roughness:1}),0,.58,0);ring.rotation.x=Math.PI/2;arena.add(ring);
   for(const sx of[-1,1])arena.add(mesh(new THREE.BoxGeometry(.5,.03,.08),bm('wl','#f4f0e6'),sx*.5,.57,0,false));
-  [['#2f8a3e',-1,-1],['#c9483a',1,-1],['#f2ece0',1,1],['#26262e',-1,1]].forEach(([c,sx,sz])=>{arena.add(mesh(new THREE.CylinderGeometry(.13,.13,3.4,10),bm('ap'+c,c,{roughness:.6}),sx*2.3,1.7,sz*2.3));arena.add(mesh(new THREE.SphereGeometry(.2,10,8),bm('ap'+c,c),sx*2.3,2.8,sz*2.3,false))});
-  for(const s of[-1,1]){arena.add(mesh(new THREE.BoxGeometry(5,.2,.2),W(3,.2),0,3.35,s*2.3));arena.add(mesh(new THREE.BoxGeometry(.2,.2,5),W(.2,3),s*2.3,3.35,0))}
-  roofSet(arena,5.4,5.4,1.4,3.45,'#3d4456',{});
-  for(let i=0;i<4;i++){const a=i*Math.PI/2;const f=mesh(new THREE.PlaneGeometry(1.6,.5),bm('mk','#6a2a7a',{side:THREE.DoubleSide}),Math.sin(a)*2.95,3.2,Math.cos(a)*2.95,false);f.rotation.y=a;arena.add(f)}
+  [['#2f8a3e',-1,-1],['#c9483a',1,-1],['#f2ece0',1,1],['#26262e',-1,1]].forEach(([c,sx,sz])=>{arena.add(mesh(new THREE.CylinderGeometry(.13,.13,3.9,10),bm('ap'+c,c,{roughness:.6}),sx*2.3,1.95,sz*2.3));arena.add(mesh(new THREE.SphereGeometry(.2,10,8),bm('ap'+c,c),sx*2.3,3.25,sz*2.3,false))});
+  for(const s of[-1,1]){arena.add(mesh(new THREE.BoxGeometry(5,.2,.2),W(3,.2),0,3.85,s*2.3));arena.add(mesh(new THREE.BoxGeometry(.2,.2,5),W(.2,3),s*2.3,3.85,0))}
+  roofSet(arena,5.2,5.2,1.3,3.95,'#3d4456',{});
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;const f=mesh(new THREE.PlaneGeometry(1.6,.5),bm('mk','#6a2a7a',{side:THREE.DoubleSide}),Math.sin(a)*2.85,3.7,Math.cos(a)*2.85,false);f.rotation.y=a;arena.add(f)}
   for(const sx of[-1,1])arena.add(mesh(new THREE.BoxGeometry(.8,.28,.5),ST(.6,.2),sx*.9,.14,2.75))
  }
- spot('闘技場',-8,2,()=>openArena(),arena);
+ spot('闘技場',-6,-7,()=>openArena(),arena);
  /* 試験の塔：五重塔 */
  const tower=new THREE.Group();{
   tower.add(mesh(new THREE.BoxGeometry(3.4,.45,3.4),ST(3,.4),0,.22,0));stepsT(tower,1.85,1.2,2,.15,ST(1,.2));
@@ -3163,7 +3164,7 @@ function spot(name,x,z,fn,obj,lab){obj.position.set(x,0,z);field.add(obj);mergeS
   roofSet(hk,1.9,1.8,.8,1.5,'#3d4456',{});hk.add(mesh(new THREE.BoxGeometry(.5,.08,.4),bm('gold','#e8b923'),0,2.32,0,false));
   stepsT(hk,.95,.6,2,.12,ST(.5,.2));hk.position.set(0,0,-1.1);torii.add(hk);
   toro(torii,-1.3,-.2,.9);toro(torii,1.3,-.2,.9)}
- spot('復習の祠',-6,-7,()=>openReview(),torii);
+ spot('復習の祠',-8,2,()=>openReview(),torii);
  /* ショップ：二階建ての 町家 */
  const shop=new THREE.Group();{
   shop.add(mesh(new THREE.BoxGeometry(4.4,.25,3.4),ST(3.5,.3),0,.12,0));
@@ -3297,6 +3298,7 @@ function perfTick(now,slow){
  if(f<45&&PQ.lv<3){PQ.lv++;PQ.good=0;dqApply()}
  else if(f>=57&&PQ.lv>0&&PQ.ups<3){if(++PQ.good>=4){PQ.lv--;PQ.ups++;PQ.good=0;dqApply()}}else PQ.good=0;
 }
+const CAMO={r:new THREE.Ray(),v:new THREE.Vector3(),p:new THREE.Vector3(),k:0};
 function loop(now){
  // 問題や 画面を 開いている 間は 3Dを ほとんど 止めて、手書きを かるくする
  if(!EVO&&($('#qz').style.display==='flex'||$('#ov').style.display==='flex'||$('#lock').style.display==='flex')){perfTick(now,true);if(now-(loop.lr||0)<400){requestAnimationFrame(loop);return}loop.lr=now}else perfTick(now,false);
@@ -3314,7 +3316,9 @@ function loop(now){
   if(!(dx||dz)&&tgt){const vx=tgt[0]-player.position.x,vz=tgt[1]-player.position.z,l=Math.hypot(vx,vz);if(l<.3)tgt=null;else{dx=vx/l;dz=vz/l}}
   const l=Math.hypot(dx,dz);
   if(l>0){dx/=l;dz/=l;const sp=9*(RIDE&&mountObj?1.3:1)*dt;let nx=player.position.x+dx*sp,nz=player.position.z+dz*sp;const r=Math.hypot(nx,nz);if(r>ISL-1.5){nx*=(ISL-1.5)/r;nz*=(ISL-1.5)/r}player.position.x=nx;player.position.z=nz;player.rotation.y=Math.atan2(dx,dz);player.position.y=Math.abs(Math.sin(tt*12))*.15}else player.position.y=0;
-  cam.position.lerp(new THREE.Vector3(player.position.x,player.position.y+(PORT?17:14),player.position.z+(PORT?18:15)),.1);cam.lookAt(player.position.x,1,player.position.z);
+  {const lo=PORT?12:9,lz=PORT?18:14.5;CAMO.r.origin.set(player.position.x,1.3,player.position.z);CAMO.v.set(0,lo-1.3,lz).normalize();CAMO.r.direction.copy(CAMO.v);let hit=false;const L2=Math.hypot(lo-1.3,lz);for(const b of OCCB){if(b.distanceToPoint(CAMO.r.origin)>L2)continue;if(CAMO.r.intersectBox(b,CAMO.p)&&CAMO.p.distanceTo(CAMO.r.origin)<L2){hit=true;break}}
+  CAMO.k+=((hit?1:0)-CAMO.k)*Math.min(1,dt*3);const hy=lo+(PORT?6:6)*CAMO.k,hz=lz+.5*CAMO.k;
+  cam.position.lerp(new THREE.Vector3(player.position.x,player.position.y+hy,player.position.z+hz),.1);}cam.lookAt(player.position.x,1.4,player.position.z);
   sun.position.set(player.position.x+30,50,player.position.z+20);sun.target.position.copy(player.position);sun.target.updateMatrixWorld();
   cool-=dt;
   for(const w of wild){
@@ -4085,7 +4089,7 @@ function openSettings(){
  <h3>ふりがな</h3><div class="row"><select id="sF" ${S.easy?'disabled':''}>${FURI_OPT.map(([v,l])=>`<option value="${v}" ${v===S.furi?'selected':''}>${l}</option>`).join('')}</select><span class="muted">問題の 答えの字には ふりがなは つかないよ</span></div>
  <h3>音・画面</h3><div class="row"><button class="${CFG.bgm?'pri':'ghost'}" id="sBgm">BGM ${CFG.bgm?'オン':'オフ'}</button><button class="${CFG.se?'pri':'ghost'}" id="sSe">効果音 ${CFG.se?'オン':'オフ'}</button><button class="${CFG.lite?'pri':'ghost'}" id="sLite">軽量化モード ${CFG.lite?'オン':'オフ'}</button><button class="${CFG.fps?'pri':'ghost'}" id="sFps">fps表示 ${CFG.fps?'オン':'オフ'}</button></div><p class="muted">動きが 重い時は 軽量化モードを オンにしてね（かげ・画質・字霊の数を へらす）。</p>
  <h3>遊び方</h3><p class="ezOnly" style="font-size:16px">① 島を あるいて 字霊に さわる<br>② わざを えらぶ<br>③ 漢字の 問題に こたえる<br>④ 正解すると こうげき！<br>⑤ 弱らせて「仲間にする」</p><p class="ezHide" style="font-size:14px">島を 歩いて、字霊に さわると バトル！ わざを 選ぶと 漢字の 問題が 出るよ。正解すると 攻撃。6秒 いないなら 会心の 一撃！ まちがえると 相手の 攻撃が かならず 当たるよ。「守りのたて」は 次の ダメージを 半分に、3問 正解で たまる ゲージで「必殺わざ」。弱らせて「仲間にする」で 仲間に。村の「漢字八道場」で 字印を 集めよう。</p>
- <h3>データ</h3><p class="muted">セーブ ${SLOT+1}番に 保存しています（このブラウザ${dbRef?'とアカウント':''}）。</p><div class="row"><button class="ghost" id="sTitle">タイトルに もどる</button><button class="ghost" id="sProm">📜 やくそくを 読む</button></div><p class="muted" style="font-size:11px">セーブを 消す時は おうちの人に たのんでね。</p><div class="muted nf" style="font-size:10px;margin-top:24px;line-height:1.6">「漢検」「漢字検定」は 公益財団法人 日本漢字能力検定協会の 登録商標です。このゲームは 協会とは 関係の ない 個人の 学習用ゲームで、問題は すべて オリジナルです。<br>書き順データ：KanjiVG（© Ulrich Apel、CC BY-SA 3.0、https://kanjivg.tagaini.net/）を もとに 形を 変えて 作成。書き順データ部分は CC BY-SA 3.0（https://creativecommons.org/licenses/by-sa/3.0/）で 利用できます。<br>3D表示：three.js（© three.js authors、MIT License）。フォント：Zen Maru Gothic・しっぽり明朝 B1（SIL Open Font License）。読みの基準：常用漢字表（文化庁）。</div><div style="text-align:right;margin-top:16px"><a href="#" id="sAdm" class="adm">管理</a></div>`);
+ <h3>データ</h3><p class="muted">セーブ ${SLOT+1}番に 保存しています（このブラウザ${dbRef?'とアカウント':''}${typeof csOn==='function'&&csOn()?'＋クラウド':''}）。</p><div class="row"><button class="ghost" id="sTitle">タイトルに もどる</button><button class="ghost" id="sProm">📜 やくそくを 読む</button></div><p class="muted" style="font-size:11px">セーブを 消す時は おうちの人に たのんでね。</p><div class="muted nf" style="font-size:10px;margin-top:24px;line-height:1.6">「漢検」「漢字検定」は 公益財団法人 日本漢字能力検定協会の 登録商標です。このゲームは 協会とは 関係の ない 個人の 学習用ゲームで、問題は すべて オリジナルです。<br>書き順データ：KanjiVG（© Ulrich Apel、CC BY-SA 3.0、https://kanjivg.tagaini.net/）を もとに 形を 変えて 作成。書き順データ部分は CC BY-SA 3.0（https://creativecommons.org/licenses/by-sa/3.0/）で 利用できます。<br>3D表示：three.js（© three.js authors、MIT License）。フォント：Zen Maru Gothic・しっぽり明朝 B1（SIL Open Font License）。読みの基準：常用漢字表（文化庁）。</div><div style="text-align:right;margin-top:16px"><a href="#" id="sAdm" class="adm">管理</a></div>`);
  $('#sSave').onclick=()=>{S.name=$('#sN').value.trim().slice(0,10)||'旅人';const ny=+$('#sY').value;if(ny!==S.year){S.year=ny;S.grade=YG[ny];S.easy=ny<=2?1:0;furiRefresh()}else S.grade=$('#sG').value;save();openSettings();hud();toast('保存しました')};
  $('#sEz').onclick=()=>{S.easy=S.easy?0:1;save();hud();furiRefresh();openSettings()};
  $('#sGoal').onclick=()=>{S.goalOff=S.goalOff?0:1;save();hud();openSettings()};$('#sNx').onclick=()=>{S.nxOff=S.nxOff?0:1;if(!S.nxOff)S.nxAsk={};save();openSettings()};
@@ -4148,15 +4152,16 @@ function openAdmin(){
  <h3>全クリアの ゴールの 級</h3><div class="row"><select id="adG"><option value="" ${!a.goal?'selected':''}>学年に 合わせる（小1=10級 … 小6=5級）</option>${GRADES.map(g=>`<option value="${g}" ${a.goal===g?'selected':''}>${GN[g]}</option>`).join('')}</select><span class="muted">この級で 島の字王＋本番模試 合格 → 全クリア</span></div>
  <h3>ごほうびの量</h3><div class="row"><select id="adW">${[[.5,'少なめ（0.5倍）'],[1,'ふつう（1倍）'],[1.5,'多め（1.5倍）']].map(([v,l])=>`<option value="${v}" ${(a.rw||1)===v?'selected':''}>${l}</option>`).join('')}</select><span class="muted">バトルや クエストで もらえる お金の量</span></div>
  <h3>セーブデータ・学習レポート</h3>${KEYS.map((k,i)=>{const sv=i===SLOT&&S?S:loadSlot(i);return`<div class="q-l"><div><b>セーブ${i+1}</b><p>${sv?`${esc(sv.name)}　${GN[sv.grade]}　仲間${sv.mons.length}体　正解${sv.st.total}問`:'データなし'}</p></div>${sv?`<div class="row" style="gap:4px"><button class="sec" data-rep="${i}">学習レポート</button><button class="ghost" data-del="${i}">消す</button></div>`:''}</div>`}).join('')}
+ ${csAdminHTML()}
  <h3>セーブデータの 数</h3><div class="row"><select id="adSl">${[1,2,3].map(v=>`<option value="${v}" ${(a.slots||1)===v?'selected':''}>${v}つ${v===1?'（1人1台の とき）':'（タブレットを 何人かで 使う とき）'}</option>`).join('')}</select><span class="muted">へらしても、データが ある セーブは 消えずに 表示されます。</span></div>
  <h3>やくそく</h3><div class="row"><span class="muted">${CFG.agreeV===PROM_V?'この 端末で やくそく済み（'+new Date(CFG.agreeT||0).toLocaleDateString('ja-JP')+'）':'まだ やくそく していません'}</span><button class="ghost" id="adProm">次の 起動で もう一度 出す</button></div>
  <p><button class="pri" id="adSave" style="width:100%">保存して とじる</button></p>`);
- $('#adProm').onclick=()=>{CFG.agreeV=0;saveCfg();toast('次に ひらいた とき、やくそくの 画面が 出ます');openAdmin()};
+ csBind();$('#adProm').onclick=()=>{CFG.agreeV=0;saveCfg();toast('次に ひらいた とき、やくそくの 画面が 出ます');openAdmin()};
  $('#adR').onclick=()=>{CFG.pt={d:today(),s:0,x:0};saveCfg();toast('今日の 時間を 0に しました');openAdmin()};
  $('#adX').onclick=()=>{if(!CFG.pt||CFG.pt.d!==today())CFG.pt={d:today(),s:0,x:0};CFG.pt.x=(CFG.pt.x||0)+30;saveCfg();toast('30分 のばしました')};
  $('#pb').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openReport(+b.dataset.rep));
- $('#pb').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当に 消す？';b.className='pri';return}const i=+b.dataset.del;try{localStorage.removeItem(KEYS[i])}catch(e){}const left0=KEYS.some((k,j)=>j!==i&&loadSlot(j));if(dbRef&&uid&&left0&&!(i===SLOT&&S))dbRef.doc('data/users/'+uid+'/game/save'+(i?i+1:'')).delete().catch(()=>{});const left=KEYS.some((k,j)=>j!==i&&loadSlot(j));if((i===SLOT&&S)||!left){clearTimeout(saveT);S=null;toast('消しました。タイトルに もどります');const go=()=>goTitle(true);const p=dbRef&&uid?dbRef.doc('data/users/'+uid+'/game/save'+(i?i+1:'')).delete():null;Promise.race([p||Promise.resolve(),sleep(3000)]).catch(()=>{}).then(()=>setTimeout(go,600));return}toast('消しました');openAdmin()});
- $('#adSave').onclick=()=>{a.slots=+$('#adSl').value;a.goal=$('#adG').value;a.lim=+$('#adL').value;a.night=$('#adN').checked?1:0;a.ns=+$('#adNs').value;a.ne=+$('#adNe').value;a.vs=a.vs;a.online=$('#adO').checked?1:0;a.shop=$('#adS').checked?1:0;a.ev=$('#adE').checked?1:0;a.rw=+$('#adW').value;saveCfg();if(S&&typeof applySeason==='function')applySeason();toast('保存しました');closePanel();if(S)hud()};
+ $('#pb').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当に 消す？';b.className='pri';return}const i=+b.dataset.del;const cdel=csDelete(csSv(i),i);try{localStorage.removeItem(KEYS[i])}catch(e){}const left0=KEYS.some((k,j)=>j!==i&&loadSlot(j));if(dbRef&&uid&&left0&&!(i===SLOT&&S))dbRef.doc('data/users/'+uid+'/game/save'+(i?i+1:'')).delete().catch(()=>{});const left=KEYS.some((k,j)=>j!==i&&loadSlot(j));if((i===SLOT&&S)||!left){clearTimeout(saveT);S=null;toast('消しました。タイトルに もどります');const go=()=>goTitle(true);const p=dbRef&&uid?dbRef.doc('data/users/'+uid+'/game/save'+(i?i+1:'')).delete():null;Promise.race([Promise.all([p||0,cdel||0]),sleep(3000)]).catch(()=>{}).then(()=>setTimeout(go,600));return}toast('消しました');openAdmin()});
+ $('#adSave').onclick=()=>{a.slots=+$('#adSl').value;a.goal=$('#adG').value;a.lim=+$('#adL').value;a.night=$('#adN').checked?1:0;a.ns=+$('#adNs').value;a.ne=+$('#adNe').value;a.vs=a.vs;a.online=$('#adO').checked?1:0;a.shop=$('#adS').checked?1:0;a.ev=$('#adE').checked?1:0;a.rw=+$('#adW').value;if($('#adC'))a.cloud=$('#adC').checked?1:0;saveCfg();if(S&&typeof applySeason==='function')applySeason();toast('保存しました');closePanel();if(S)hud()};
 }
 function applyLite(){
  try{envApply()}catch(e){}
@@ -4786,7 +4791,7 @@ async function fbInit(){
  try{
   const V='https://www.gstatic.com/firebasejs/10.12.2/';
   if(!window.firebase){await loadJS(V+'firebase-app-compat.js');await loadJS(V+'firebase-auth-compat.js');await loadJS(V+'firebase-database-compat.js');}
-  firebase.initializeApp(window.FBCONF);const cred=await firebase.auth().signInAnonymously();const me=cred.user.uid,dbx=firebase.database();
+  firebase.initializeApp(window.FBCONF);const cred=await firebase.auth().signInAnonymously();const me=cred.user.uid,dbx=firebase.database();FBX={db:dbx,me};setTimeout(()=>csSyncAll().catch(()=>{}),3000);
   room={join:async name=>{
    const code=name.replace(/^kk-/,'');const base=dbx.ref('rooms/'+code+'/p'),mine=base.child(me);let peers={},cbs=[];
    await mine.onDisconnect().remove();
@@ -4798,6 +4803,85 @@ async function fbInit(){
    return api}};
  }catch(e){room=null}
  roomTried=true;renderOnlineIfOpen();
+}
+/* ===== クラウドセーブ（アプリ版・Firebase）＋ 引き継ぎ番号 =====
+   sv/<番号12けた> に { j: セーブ, m:{ d:最後に書いた端末, w:書きこみID, t:時刻 } } を 保存。
+   番号を 知っている 人だけが 読み書きできる（一覧は 見られない）。番号は 先生の 管理画面にだけ 出す。 */
+const CSA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let FBX=null;const CSX={tm:0,first:0,st:{},q:Promise.resolve()};
+function csCode(){const a=new Uint32Array(12);crypto.getRandomValues(a);return Array.from(a,x=>CSA[x%CSA.length]).join('')}
+function csWid(){const a=new Uint32Array(2);crypto.getRandomValues(a);return a[0].toString(36)+a[1].toString(36)}
+const csFmt=c=>c?c.replace(/(.{4})(?=.)/g,'$1-'):'';
+const csNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const csOk=c=>/^[A-HJKMNP-Z2-9]{12}$/.test(c);
+const csOn=()=>!!(FBX&&ADM().cloud!==0);
+const csSv=i=>i===SLOT&&S?S:loadSlot(i);
+const csPut=(i,sv)=>{try{localStorage.setItem(KEYS[i],JSON.stringify(sv))}catch(e){}};
+const csMoved=(i,sv)=>!!(sv&&sv.cc&&CFG.csMv&&CFG.csMv[i]===sv.cc);
+/* セーブの たびに よばれる：15秒 まとめて（最長 60秒）クラウドへ */
+function csMark(){if(!csOn()||!S)return;const now=Date.now();if(!CSX.first)CSX.first=now;clearTimeout(CSX.tm);const i=SLOT;CSX.tm=setTimeout(()=>{CSX.tm=0;csPush(i)},Math.max(0,Math.min(15000,CSX.first+60000-now)))}
+function csFlush(){if(CSX.tm){clearTimeout(CSX.tm);CSX.tm=0;csPush(SLOT)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')csFlush()});
+function csPush(i,force){const p=CSX.q.then(()=>csPush0(i,force));CSX.q=p.catch(()=>{});return p}
+async function csPush0(i,force){
+ CSX.first=0;if(!FBX||(!force&&!csOn()))return false;const sv=csSv(i);if(!sv)return false;
+ if(!force&&csMoved(i,sv)){CSX.st[i]='moved';return false}
+ if(!sv.cc||!csOk(sv.cc)){sv.cc=csCode();delete sv.cw;csPut(i,sv)}
+ const ref=FBX.db.ref('sv/'+sv.cc);
+ try{
+  if(!force&&sv.cw){const m=(await ref.child('m').get()).val();
+   if(m&&m.d!==FBX.me&&m.w!==sv.cw){(CFG.csMv=CFG.csMv||{})[i]=sv.cc;saveCfg();CSX.st[i]='moved';if(i===SLOT&&S)toast('☁ この セーブは べつの タブレットに 引っこしました。ここでの 記録は クラウドに 保存されません');return false}}
+  const w=csWid();sv.cw=w;csPut(i,sv);
+  await ref.set({j:JSON.stringify(sv),m:{d:FBX.me,w,t:firebase.database.ServerValue.TIMESTAMP}});
+  CSX.st[i]='ok';(CFG.csT=CFG.csT||{})[i]=Date.now();saveCfg();return true;
+ }catch(e){CSX.st[i]='err';return false}
+}
+/* 起動したら、まだ クラウドに ない／新しくなった セーブを 送る */
+async function csSyncAll(){if(!csOn())return;for(let i=0;i<KEYS.length;i++){const sv=loadSlot(i);if(sv&&!csMoved(i,sv)&&(!sv.cc||!sv.cw||!(CFG.csT&&CFG.csT[i]>=sv.t)))await csPush(i)}}
+async function csFetch(code){const v=(await FBX.db.ref('sv/'+code).get()).val();if(!v||!v.j)return null;let sv=null;try{sv=fix(JSON.parse(v.j))}catch(e){}if(!sv)return null;sv.cc=code;return{sv,t:v.m&&v.m.t}}
+async function csRestore(i,sv){if(CFG.csMv)delete CFG.csMv[i];saveCfg();delete sv.cw;csPut(i,sv);return csPush(i,true)}
+function csDelete(sv,i){if(!FBX||!sv||!sv.cc||csMoved(i,sv))return null;return FBX.db.ref('sv/'+sv.cc).remove().catch(()=>{})}
+/* 管理者画面の 部分 */
+function csAdminHTML(){
+ const a=ADM();
+ if(!FBX)return`<h3>クラウドセーブ（タブレットの 引っこし）</h3><p class="muted">${window.FBCONF?'サーバーに つながっていません。インターネットに つながっているか 確かめてください。':'アプリ版（syou-school.github.io/jirei）で 使えます。'}</p>`;
+ const rows=KEYS.map((k,i)=>{const sv=csSv(i);if(!sv)return'';const st=csMoved(i,sv)?'<b style="color:#c33">べつの タブレットに 引っこし済み</b>':CSX.st[i]==='err'?'<b style="color:#c33">保存に 失敗（通信を 確かめてね）</b>':(CFG.csT&&CFG.csT[i])?'最後に 保存：'+new Date(CFG.csT[i]).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ 保存していません';
+  return`<div class="q-l"><div><b>セーブ${i+1}　${esc(sv.name)}</b><p>引き継ぎ番号：<b class="csno">${sv.cc&&sv.cw?csFmt(sv.cc):'（まだ ありません）'}</b><br><span class="muted">${st}</span></p></div><button class="ghost" data-csp="${i}">今すぐ 保存</button></div>`}).join('');
+ return`<h3>クラウドセーブ（タブレットの 引っこし）</h3>
+ <div class="row"><label><input type="checkbox" id="adC" ${a.cloud!==0?'checked':''}> クラウドセーブを 使う</label></div>
+ <p class="muted">タブレットが こわれたり 新しく なったり しても、引き継ぎ番号で 続きから 遊べます。サーバーに 送るのは ゲームの データ（ニックネーム・仲間・成績）だけです。<b>番号を 知っている 人は そのセーブを 読みこめるので、子どもには 見せず、先生が 保管してください。</b></p>
+ ${rows||'<p class="muted">セーブデータが ありません。</p>'}
+ <div class="row"><button class="sec" id="csPr">引き継ぎ番号を 印刷する</button></div>
+ <h3>引き継ぎ番号で 読みこむ（新しい タブレット）</h3>
+ <div class="row"><input id="csIn" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="width:12em;font-family:monospace"><select id="csSl">${KEYS.map((k,i)=>`<option value="${i}">セーブ${i+1}に 入れる${csSv(i)?'（上書き）':''}</option>`).join('')}</select><button class="sec" id="csGo">さがす</button></div><div id="csRes"></div>`;
+}
+function csBind(){
+ const pb=$('#pb');if(!pb)return;
+ pb.querySelectorAll('[data-csp]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='保存中…';const ok=await csPush(+b.dataset.csp);toast(ok?'☁ 保存しました':(CSX.st[+b.dataset.csp]==='moved'?'べつの タブレットに 引っこし済みです':'保存できませんでした'));openAdmin()});
+ const pr=$('#csPr');if(pr)pr.onclick=csPrint;
+ const go=$('#csGo');if(!go)return;
+ go.onclick=async()=>{const c=csNorm($('#csIn').value),i=+$('#csSl').value,res=$('#csRes');
+  if(!csOk(c)){res.innerHTML='<p style="color:#c33">番号は 12けたです（0・1・I・L・O は 使いません）。</p>';return}
+  go.disabled=true;res.innerHTML='<p class="muted">さがしています…</p>';let r=null;
+  try{r=await Promise.race([csFetch(c),sleep(10000).then(()=>{throw 0})])}catch(e){res.innerHTML='<p style="color:#c33">サーバーに つながりません。</p>';go.disabled=false;return}
+  go.disabled=false;if(!r){res.innerHTML='<p style="color:#c33">その 番号の セーブは 見つかりません。</p>';return}
+  const sv=r.sv,old=csSv(i);
+  res.innerHTML=`<div class="card" style="padding:8px"><b>${esc(sv.name)}</b>　${GN[sv.grade]}　仲間${sv.mons.length}体　正解${sv.st.total}問<br><span class="muted">クラウドに 保存した 日時：${r.t?new Date(r.t).toLocaleString('ja-JP'):'－'}</span>${old?`<p style="color:#c33">セーブ${i+1}の「${esc(old.name)}」は 上書きされて 消えます。</p>`:''}<div class="row"><button class="pri" id="csOk">セーブ${i+1}に 読みこむ</button></div></div>`;
+  $('#csOk').onclick=async()=>{const b=$('#csOk');b.disabled=true;b.textContent='読みこみ中…';
+   const live=i===SLOT&&S;if(live){clearTimeout(saveT);clearTimeout(CSX.tm);CSX.tm=0;S=null}
+   const ok=await csRestore(i,sv);toast(ok?`セーブ${i+1}に 読みこみました`:'読みこみましたが、クラウドへの 保存に 失敗しました');
+   if(live){setTimeout(()=>goTitle(true),600)}else openAdmin()}};
+}
+function csPrint(){
+ const list=KEYS.map((k,i)=>[i,csSv(i)]).filter(([i,sv])=>sv&&sv.cc&&sv.cw&&!csMoved(i,sv));
+ if(!list.length){toast('印刷できる 番号が ありません（先に「今すぐ 保存」）');return}
+ const d=new Date();
+ $('#printArea').innerHTML=`<div class="pp"><div class="ph"><b>字霊の島　引き継ぎ番号</b><span>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日</span></div>
+ <p class="pi">タブレットが こわれた・新しく なった ときは、新しい タブレットで 管理者画面 →「引き継ぎ番号で 読みこむ」に 入力します。<br>この 番号を 知っている 人は セーブを 読みこめます。先生が 保管してください。</p>
+ <table class="wk" style="width:100%;font-size:18px"><tr><th>セーブ</th><th>ニックネーム</th><th>引き継ぎ番号</th></tr>${list.map(([i,sv])=>`<tr><td>${i+1}</td><td>${esc(sv.name)}</td><td style="font-family:monospace;font-size:22px;letter-spacing:2px"><b>${csFmt(sv.cc)}</b></td></tr>`).join('')}</table></div>`;
+ document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');$('#printArea').innerHTML='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ setTimeout(()=>{try{window.print()}catch(e){}setTimeout(()=>{if(document.body.classList.contains('printing'))$('#printBar').style.display='flex'},800)},300);
 }
 /* ===== メニュー ===== */
 $('#mParty').onclick=openParty;$('#mMap').onclick=()=>openMap();$('#mDex').onclick=()=>openDex();$('#mBag').onclick=openBag;$('#mHome').onclick=goHome;$('#mQuest').onclick=openQuests;$('#mTitle').onclick=openTitles;$('#mStudy').onclick=openStudy;$('#who').onclick=()=>{if(S&&!inBattle&&!busy())openDress()};$('#mSet').onclick=openSettings;
@@ -4867,7 +4951,7 @@ function agoTxt(t){if(!t)return'';const d=Math.round((dayStart()-dayStart(t))/86
 function slotCard(sv,i){
  if(!sv)return`<button class="svc empty" data-n="${i}"><span class="svno" style="--c:#8aa">セーブ${i+1}</span><span class="svplus">＋</span>　新しく 冒険を 始める</button>`;
  const pm=(sv.party||[]).map(u=>sv.mons.find(m=>m.u===u)).filter(Boolean).slice(0,4),bd=(sv.bd&&sv.bd[sv.grade]||[]).length,c='#f0a818';
- const tags=(sv.bsave?'<span class="svtag bt">⚔️ バトルを 中断中 ― 続きから 再開できるよ</span>':'')+(sv.exam?'<span class="svtag">📝 模試の とちゅう</span>':'');
+ const tags=(csMoved(i,sv)?'<span class="svtag">☁ べつの タブレットに 引っこし済み</span>':'')+(sv.bsave?'<span class="svtag bt">⚔️ バトルを 中断中 ― 続きから 再開できるよ</span>':'')+(sv.exam?'<span class="svtag">📝 模試の とちゅう</span>':'');
  let av='';try{av=previewAvatar(sv.av.eq)}catch(e){}
  return`<div class="svc${sv.bsave?' susp':''}" style="--c:${c}"><span class="svno">セーブ${i+1}</span>${sv.bsave?'<span class="svsusp">⏸ バトル中断中</span>':''}<img class="svf" src="${av}" alt="">
  <div class="svm"><div class="svn"><b>${esc(sv.name)}</b>${titleBadge(sv.title,1)}</div>
@@ -4946,7 +5030,7 @@ function goHome(){
  if(!S||inBattle||EVO||busy())return;
  FOLLOW=null;ARRIVE=null;tgt=null;try{walkMark(false)}catch(e){}
  const d=Math.hypot(player.position.x,player.position.z);if(d<VIL){toast('もう 村に いるよ');return}
- player.position.set(0,0,4);player.rotation.y=Math.PI;cam.position.set(0,PORT?17:14,4+(PORT?18:15));cool=2;
+ player.position.set(0,0,4);player.rotation.y=Math.PI;cam.position.set(0,PORT?12:9,4+(PORT?18:14.5));cool=2;
  try{sfx('heal')}catch(e){}toast('🏠 村に もどったよ');if(innerWidth<700){CFG.menu=0;saveCfg();applyMenu()}
 }
 boot();
