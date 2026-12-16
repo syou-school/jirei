@@ -37,6 +37,15 @@ input,select{font:inherit;font-size:14px;min-height:38px;border:2px solid var(--
 .coin{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#f2b705 55%,#b87d00);box-shadow:inset 0 0 0 2px #d99a00;vertical-align:-.15em;margin-right:3px}
 #mapBox{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#mini{border-radius:14px;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18);background:#3b8fc8}#mini.s{width:150px;height:150px}#mini.l{width:220px;height:220px}#mini.h{display:none}
 #mapBtn{font-size:11px;min-height:26px;padding:1px 8px;background:#fff}
+#bigMap{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,20,40,.55)}
+#bigMap .bmIn{position:relative;background:#fff;border-radius:18px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:96vw;max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:6px}
+#bigMap canvas{display:block;border-radius:12px;background:#3b8fc8;touch-action:none;cursor:pointer}
+#bigMap .bmT{font-weight:800;font-size:16px;align-self:flex-start;padding:2px 50px 0 6px}
+#bigMap .bmX{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:24px;line-height:1;background:#e2412c;color:#fff;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.25);z-index:2}
+#bigMap .bmL{font-size:12px;color:#445;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center}
+#bigMap .bmL i{display:inline-block;width:10px;height:10px;margin-right:3px;vertical-align:-1px}
+#mapAll{font-size:11px;min-height:26px;padding:1px 8px;background:#fff}
+
 #menu button{box-shadow:0 4px 0 rgba(0,0,0,.18);font-size:13px;padding:3px 10px 3px 6px;min-height:34px;width:122px;text-align:left;border:2px solid #fff;background:#ffd23f;position:relative}
 #menu button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ver);margin-left:4px;vertical-align:middle}
 #pmini{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;pointer-events:none}
@@ -316,7 +325,7 @@ body.portrait #act{bottom:auto;top:auto;bottom:calc(22px + 120px + 34px + env(sa
   <button id="mHome"><span class="mi">🏠</span>村へ もどる</button><button id="mMap"><span class="mi">🗺️</span>地図</button><button id="mParty"><span class="mi">🐾</span>仲間</button><button id="mDex"><span class="mi">📖</span>図鑑</button><button id="mBag"><span class="mi">🎒</span>バッグ</button><button id="mQuest"><span class="mi">📜</span>クエスト</button><button id="mTitle"><span class="mi">🏅</span>称号</button><button id="mStudy"><span class="mi">✏️</span>勉強</button><button id="mSet"><span class="mi">⚙️</span>設定</button>
  </div></div>
  <div id="goal" role="button" tabindex="0"></div>
- <div id="mapBox"><canvas id="mini" width="220" height="220" aria-label="地図"></canvas><button id="mapBtn">地図：大</button></div>
+ <div id="mapBox"><canvas id="mini" width="220" height="220" aria-label="地図"></canvas><div class="row" style="gap:4px"><button id="mapAll">🗺️ 全体</button><button id="mapBtn">地図：大</button></div></div>
 </div>
 <div id="pmini"></div>
 <button id="act"></button>
@@ -3248,7 +3257,7 @@ function spawnWild(){
 }
 /* 入力 */
 const keys={};let tgt=null,inBattle=false,cool=0,near=null,FOLLOW=null,ARRIVE=null;
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if((e.key==='e'||e.key===' '||e.key==='Enter')&&near&&!busy()){e.preventDefault();near.fn()}});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Escape'&&typeof bigMapOpen==='function'&&bigMapOpen()){closeBigMap();return}if(e.key.toLowerCase()==='m'&&typeof openBigMap==='function'&&!busy()&&S&&!inBattle&&document.activeElement.tagName!=='INPUT'){openBigMap();return}if((e.key==='e'||e.key===' '||e.key==='Enter')&&near&&!busy()){e.preventDefault();near.fn()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),gp=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 cv.addEventListener('pointerdown',e=>{if(inBattle||busy())return;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);const p=new THREE.Vector3();if(ray.ray.intersectPlane(gp,p)){tgt=[p.x,p.z];FOLLOW=ARRIVE=null;walkMark(false)}});
@@ -3258,7 +3267,7 @@ function goWalk(go){
  if(go==='wild'||go==='wildNew'){let best=null,bd=1e9;for(const w of wild){const n=isK(w.sp)?!S.kz.c[w.sp]:!S.dex.c[w.sp];const d=Math.hypot(w.o.position.x-player.position.x,w.o.position.z-player.position.z)-(go==='wildNew'&&n?30:0);if(d<bd){bd=d;best=w}}if(!best)return false;FOLLOW=best;ARRIVE=null;cool=Math.min(cool,0);walkMark(true,'近くの 字霊に むかうよ（さわると バトル）');return true}
  const s=SPOTS.find(x=>x.name===go);if(!s)return false;FOLLOW=null;ARRIVE=s;tgt=[s.x,s.z+3];walkMark(true,s.name+'に むかうよ');return true}
 let EVO=null;
-const busy=()=>!!EVO||$('#lock').style.display==='flex'||$('#ov').style.display==='flex'||$('#qz').style.display==='flex'||$('#start').style.display!=='none';
+const busy=()=>!!EVO||(typeof bigMapOpen==='function'&&bigMapOpen())||$('#lock').style.display==='flex'||$('#ov').style.display==='flex'||$('#qz').style.display==='flex'||$('#start').style.display!=='none';
 let actN=null,actT=0;{const a=$('#act');a.addEventListener('pointerdown',e=>{e.stopPropagation();actN=near||actN;actT=performance.now()});a.onclick=e=>{e.stopPropagation();const s=near||(performance.now()-actT<1500?actN:null);if(s&&!busy()){actN=null;tgt=null;s.fn()}}}
 
 /* バトル用シーン */
@@ -3698,6 +3707,7 @@ async function pick(si,k){
   return subMenu('どの道具を 使う？',list,()=>humanTurn(si));
  }
  if(k==='seal'){
+  if(B.mode!=='wild'){toast('仲間に できるのは 野生の 字霊だけだよ');return humanTurn(si)}
   const tiers=['f1','f2','f3','f4'].filter(invN);
   if(tiers.length>1)return subMenu('どの札を 投げる？',tiers.map(id=>({l:`${itemIcon(id)} ${IT[id].n}×${invN(id)}`,s:IT[id].d.slice(0,22),f:()=>doSeal(si,id)})),()=>humanTurn(si));
   return doSeal(si,tiers[0]);
@@ -3712,6 +3722,7 @@ async function pick(si,k){
 }
 async function tryRun(){if(Math.random()<.8){sfx('run');blog('うまく にげられた！');await sleep(700);exitBattle()}else{blog('にげられなかった！');await sleep(800);nextTurn(0,true)}}
 async function doSeal(si,id){
+ if(!B||B.mode!=='wild'||si!==0)return;/* 仲間にできるのは 野生だけ */
  if(B.over||B.sealing)return;B.sealing=true;try{return await doSeal2(si,id)}finally{if(B)B.sealing=false}
 }
 async function doSeal2(si,id){
@@ -3776,7 +3787,7 @@ async function nextTurn(si,swapped,forceHit){
  await attack(1,k,ok,ok&&Math.random()<.3?3000:9000);
  if(!B.over)humanTurn(0);
 }
-async function caught(e){
+async function caught(e){if(!B||B.mode!=='wild')return;
  if(B.over||B.gotMon)return;B.over=true;B.gotMon=1;const u=S.uid++;
  S.mons.push({u,sp:e.sp,lv:e.lv,xp:0,hp:Math.max(1,Math.round(e.hp))});const wasOpen=hiddenOpen(),isNew=isK(e.sp)?!S.kz.c[e.sp]:!S.dex.c[e.sp];
  if(isK(e.sp))S.kz.c[e.sp]=1;else S.dex.c[e.sp]=1;if(isNew&&!S.newDex.includes(String(e.sp)))S.newDex.push(String(e.sp));
@@ -4475,11 +4486,11 @@ function openMap(){
   ['かくし図鑑（中学）',Object.keys(S.kz.c).filter(k=>KJ[KI[k]]&&KJ[KI[k]].g===7).length+' / 1110'],
   ['進化する字霊',EVO_IDS.filter(i=>S.dex.c[i]).length+' / '+EVO_IDS.length],
   ['伝説の字霊',LEG_IDS.filter(i=>S.dex.c[i]).length+' / '+LEG_IDS.length]];
- openPanel('🗺️ ぼうけんの 地図',`<p style="text-align:center"><b>ゴール：${GN[g]}で 島の字王になって、字霊杯に 合格！</b>${here?'':`<br><small class="muted">いまは ${GN[S.grade]}で 遊んでいるよ（ゴールの 級は ${GN[g]}）</small>`}</p>
+ openPanel('🗺️ ぼうけんの 地図',`<p style="text-align:center"><button class="pri" id="amBig">🗺️ 島の 全体地図を 見る</button></p><p style="text-align:center"><b>ゴール：${GN[g]}で 島の字王になって、字霊杯に 合格！</b>${here?'':`<br><small class="muted">いまは ${GN[S.grade]}で 遊んでいるよ（ゴールの 級は ${GN[g]}）</small>`}</p>
  <div class="amap">${steps.map((x,i)=>`<div class="ams ${x.ok?'ok':''} ${i===cur?'cur':''}"><span class="ami">${x.ok?'✅':x.ic}</span><b>${esc(x.t)}</b><small>${x.s}</small></div>`).join('<i class="amar"></i>')}</div>
  ${S.allClear?`<p style="text-align:center;font-weight:800;color:#bf8f00">🏆 ${S.allClear.d} に 全クリア！ ここからは おまけの 目標に ちょうせん！</p>`:''}
  <h3>おまけの 目標（やりこみ）</h3><div class="q-l" style="display:block">${extra.map(([a,b])=>`<div class="row" style="justify-content:space-between"><span>⭐ ${a}</span><b>${b}</b></div>`).join('')}</div>
- <h3>右上の 地図の マーク</h3><div class="mlg"><span><i style="background:#2f9e4f;border-radius:50%"></i>字霊（色＝属性）</span><span><i style="background:#ff3fa4;transform:rotate(45deg) scale(.85)"></i>イベント字霊</span><span><i style="background:#ffd23f;border:1.5px solid #7a5200"></i>まぼろしの字霊</span><span><b style="color:#ffd23f;-webkit-text-stroke:1px #7a5200;font-size:17px">★</b>伝説の字霊</span><span><b style="color:#e2412c;font-size:14px">▼</b>じぶん（矢じるし）</span></div>`);
+ <h3>右上の 地図の マーク</h3><div class="mlg"><span><i style="background:#2f9e4f;border-radius:50%"></i>字霊（色＝属性）</span><span><i style="background:#ff3fa4;transform:rotate(45deg) scale(.85)"></i>イベント字霊</span><span><i style="background:#ffd23f;border:1.5px solid #7a5200"></i>まぼろしの字霊</span><span><b style="color:#ffd23f;-webkit-text-stroke:1px #7a5200;font-size:17px">★</b>伝説の字霊</span><span><b style="color:#e2412c;font-size:14px">▼</b>じぶん（矢じるし）</span></div>`);{const b=$('#amBig');if(b)b.onclick=()=>{closePanel();openBigMap()}}
 }
 /* 四大字聖クリアの 演出 */
 function kingShow(g,done){
@@ -4892,7 +4903,7 @@ $('#mTog').onclick=()=>{const on=CFG.menu===undefined?innerWidth>700:CFG.menu!==
 /* 簡易地図（主人公が まん中） */
 const MAPN={l:'大',s:'小',h:'非表示'};
 function applyMap(){const m=CFG.map||'s';$('#mini').className=m;if(m!=='h')$('#mini').width=$('#mini').height=m==='l'?220:150;$('#mapBtn').textContent='地図：'+MAPN[m]}
-$('#mapBtn').onclick=()=>{CFG.map={l:'s',s:'h',h:'l'}[CFG.map||'s'];saveCfg();applyMap();drawMini()};applyMap();
+$('#mapAll').onclick=()=>openBigMap();$('#mini').onclick=()=>openBigMap();$('#mapBtn').onclick=()=>{CFG.map={l:'s',s:'h',h:'l'}[CFG.map||'s'];saveCfg();applyMap();drawMini()};applyMap();
 const SPOTCH={'クエスト掲示板':'ク','回復の泉':'泉','闘技場':'闘','試験の塔':'塔','字霊杯':'杯','復習の祠':'祠','ショップ':'店','漢字八道場':'道'};
 function drawMini(){
  const m=CFG.map||'s';if(m==='h'||!S)return;const c=$('#mini'),x=c.getContext('2d'),W=c.width,cx=W/2,cy=W/2;
@@ -4907,6 +4918,45 @@ function drawMini(){
  const EVK=new Set((()=>{try{const e=curEvent();return e?evKanji(e):[]}catch(_){return[]}})());for(const w of wild){const sx=X(w.o.position.x),sy=Y(w.o.position.z);if(sx<-5||sy<-5||sx>W+5||sy>W+5)continue;const sp=SPX(w.sp),isE=EVK.has(w.sp);x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();if(sp.rare){x.fillStyle='#ffd23f';x.strokeStyle='#7a5200';x.rect(sx-4.5,sy-4.5,9,9)}else if(isE){x.fillStyle='#ff3fa4';x.moveTo(sx,sy-6);x.lineTo(sx+5,sy);x.lineTo(sx,sy+6);x.lineTo(sx-5,sy);x.closePath()}else{x.fillStyle=ELC[sp.e];x.arc(sx,sy,3,0,7)}x.fill();x.stroke()}
  const r=player.rotation.y,dx=Math.sin(r),dz=Math.cos(r);x.save();x.translate(cx,cy);x.rotate(Math.atan2(dz,dx)-Math.PI/2);x.fillStyle='#e2412c';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,8);x.lineTo(5.5,-5);x.lineTo(0,-2);x.lineTo(-5.5,-5);x.closePath();x.fill();x.stroke();x.restore();
  x.fillStyle='rgba(255,255,255,.9)';x.font='700 10px sans-serif';x.fillText('北',W-10,11);
+}
+
+/* ===== 島の 全体地図（画面の まん中に 大きく） ===== */
+const BIGM={iv:0,sz:0,hit:[]};
+function openBigMap(){
+ if(!S||inBattle||EVO)return;
+ let el=$('#bigMap');
+ if(!el){el=document.createElement('div');el.id='bigMap';el.className='nf';el.innerHTML='<div class="bmIn"><div class="bmT">🗺️ 島の 全体地図</div><button class="bmX" aria-label="とじる">×</button><canvas></canvas><div class="bmL"><span><b style="color:#e2412c">▲</b>じぶん</span><span><i style="background:#2b2d6e;border-radius:50%"></i>建物（タップで そこへ 行く）</span><span><i style="background:#2f9e4f;border-radius:50%"></i>字霊</span><span><i style="background:#ffd23f;border:1px solid #7a5200"></i>まぼろし</span><span><b style="color:#d4a017">★</b>伝説</span><span><i style="background:#ff3fa4;transform:rotate(45deg) scale(.8)"></i>イベント</span></div></div>';document.body.appendChild(el);
+  el.querySelector('.bmX').onclick=closeBigMap;el.addEventListener('pointerdown',e=>{if(e.target===el)closeBigMap()});
+  el.querySelector('canvas').addEventListener('pointerup',e=>{const c=e.currentTarget,r=c.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*BIGM.sz,my=(e.clientY-r.top)/r.height*BIGM.sz;
+   let best=null,bd=1e9;for(const h of BIGM.hit){const d=Math.hypot(h.x-mx,h.y-my);if(d<h.r&&d<bd){bd=d;best=h}}if(best){closeBigMap();goWalk(best.name)}});}
+ el.style.display='flex';drawBigMap();clearInterval(BIGM.iv);BIGM.iv=setInterval(()=>{if(el.style.display==='flex')drawBigMap()},500);
+}
+function closeBigMap(){const el=$('#bigMap');if(el)el.style.display='none';clearInterval(BIGM.iv);BIGM.iv=0}
+const bigMapOpen=()=>{const el=$('#bigMap');return!!el&&el.style.display==='flex'};
+function drawBigMap(){
+ const el=$('#bigMap');if(!el||!S)return;const c=el.querySelector('canvas');
+ const css=Math.floor(Math.min(innerWidth*.92,innerHeight*.92-80,760)),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(css*dpr);
+ if(c.width!==W){c.width=c.height=W;c.style.width=c.style.height=css+'px'}BIGM.sz=W;
+ const x=c.getContext('2d'),cx=W/2,cy=W/2,R=W/2,RIN=17,u=W/600;BIGM.hit=[];
+ /* 村の まわりを 大きく 見せる（村＝半径の 42%） */
+ const MR=rr=>rr<=RIN?rr/RIN*R*.42:R*.42+(rr-RIN)/(ISL+4-RIN)*R*.58;
+ const PT=(wx,wz)=>{const rr=Math.hypot(wx,wz)||1e-6,m=MR(rr)/rr;return[cx+wx*m,cy+wz*m]};const X=wx=>0,Y=wz=>0;
+ x.fillStyle='#3b8fc8';x.fillRect(0,0,W,W);
+ x.fillStyle='#f3e3b5';x.beginPath();x.arc(cx,cy,MR(ISL+1),0,7);x.fill();
+ ELS.forEach((e,i)=>{const t1=i*Math.PI*2/5,t2=(i+1)*Math.PI*2/5;x.fillStyle=GROUND[e];x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,MR(ISL-1.5),-t2,-t1);x.closePath();x.fill()});
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2*u;ELS.forEach((e,i)=>{const t=i*Math.PI*2/5;x.beginPath();x.moveTo(cx+Math.cos(-t)*MR(VIL),cy+Math.sin(-t)*MR(VIL));x.lineTo(cx+Math.cos(-t)*MR(ISL-1.5),cy+Math.sin(-t)*MR(ISL-1.5));x.stroke()});
+ x.fillStyle='#efe4cf';x.beginPath();x.arc(cx,cy,MR(RIN-.5),0,7);x.fill();x.strokeStyle='#c9b48a';x.lineWidth=2*u;x.stroke();
+ x.textAlign='center';x.textBaseline='middle';
+ ELS.forEach((e,i)=>{const a=(i+.5)*Math.PI*2/5,[lx,lz]=posAt(a,ISL*.7);x.font=`800 ${Math.round(20*u)}px "Zen Maru Gothic",sans-serif`;x.lineWidth=5*u;x.strokeStyle='rgba(255,255,255,.9)';const[ex,ey]=PT(lx,lz);x.strokeText(e+'族の地',ex,ey);x.fillStyle=ELC[e];x.fillText(e+'族の地',ex,ey)});
+ x.font=`800 ${Math.round(13*u)}px "Zen Maru Gothic",sans-serif`;x.fillStyle='#7a6440';x.fillText('村',cx,cy-MR(RIN)+14*u);
+ const EVK=new Set((()=>{try{const e=curEvent();return e?evKanji(e):[]}catch(_){return[]}})());
+ for(const w of wild){const[sx,sy]=PT(w.o.position.x,w.o.position.z),sp=SPX(w.sp),isE=EVK.has(w.sp);x.lineWidth=1.5*u;x.strokeStyle='#fff';x.beginPath();
+  if(sp.rare){x.fillStyle='#ffd23f';x.strokeStyle='#7a5200';x.rect(sx-6*u,sy-6*u,12*u,12*u)}else if(isE){x.fillStyle='#ff3fa4';x.moveTo(sx,sy-8*u);x.lineTo(sx+6*u,sy);x.lineTo(sx,sy+8*u);x.lineTo(sx-6*u,sy);x.closePath()}else{x.fillStyle=ELC[sp.e];x.arc(sx,sy,4.5*u,0,7)}x.fill();x.stroke()}
+ for(const w of LEGW){const[sx,sy]=PT(w.o.position.x,w.o.position.z);x.fillStyle='#ffd23f';x.strokeStyle='#7a5200';x.lineWidth=2*u;x.beginPath();for(let j=0;j<10;j++){const r=(j%2?5:12)*u,a=j*Math.PI/5-Math.PI/2;x.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}x.closePath();x.fill();x.stroke()}
+ SPOTS.forEach(s=>{const[sx,sy]=PT(s.x,s.z),r=13*u;x.fillStyle='#2b2d6e';x.strokeStyle='#fff';x.lineWidth=2*u;x.beginPath();x.arc(sx,sy,r,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font=`800 ${Math.round(12*u)}px "Zen Maru Gothic",sans-serif`;x.fillText(SPOTCH[s.name]||s.name[0],sx,sy+.5*u);
+  x.font=`700 ${Math.round(12*u)}px "Zen Maru Gothic",sans-serif`;x.lineWidth=3.5*u;x.strokeStyle='rgba(255,255,255,.95)';x.strokeText(s.name,sx,sy+r+9*u);x.fillStyle='#2b2d6e';x.fillText(s.name,sx,sy+r+9*u);BIGM.hit.push({name:s.name,x:sx,y:sy,r:r*2.2})});
+ const[px,py]=PT(player.position.x,player.position.z),ro=player.rotation.y;x.save();x.translate(px,py);x.rotate(Math.atan2(Math.cos(ro),Math.sin(ro))-Math.PI/2);x.fillStyle='#e2412c';x.strokeStyle='#fff';x.lineWidth=2.5*u;x.beginPath();x.moveTo(0,13*u);x.lineTo(9*u,-8*u);x.lineTo(0,-3*u);x.lineTo(-9*u,-8*u);x.closePath();x.fill();x.stroke();x.restore();
+ x.fillStyle='rgba(255,255,255,.95)';x.font=`800 ${Math.round(14*u)}px sans-serif`;x.fillText('北',W-18*u,18*u);
 }
 
 /* ===== 起動 ===== */
