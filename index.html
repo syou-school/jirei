@@ -902,9 +902,14 @@ for(const g in QD){Q[g]={};for(const t in QD[g])Q[g][t]=QD[g][t].trim().split('\
 const RECENT={};
 const BUSHU_NAMES=[...new Set(Object.values(Q).flatMap(g=>g.bushu.filter(r=>r[2]).map(r=>r[2])))];
 
+/* 学校の 事前・事後テスト（4年）で あつかう 漢字：7級で 多めに 出す（同じ 文は 使わない） */
+const TK7=new Set(Array.from('不争付仲伝位低便信倉候借健側働億兆児冷初別利副加勇包卒協博印各唱器固変失好季孫完官察巣希席帯底府康建径徳必戦折改敗散料旗昨景最望末札束松果梅械極標機残氏民求治泣浅浴清満漁灯無焼照熱牧特的省祝種積笑管節約結給続置群芸芽英菜衣覚観試説課議貨辞達選郡録鏡関陸隊静順類飛飯養'));
+const rowK=r=>{const m=String(r[0]).match(/\[(.+?)\]/);return (m?m[1]:'')+(String(r[0]).length<=2?r[0]:'')+(/^[一-鿿々ぁ-ん]{1,6}$/.test(r[1]||'')?r[1]:'')};
+function tkIdx(grade,type){const pool=Q[grade][type];if(pool.tkN===pool.length)return pool.tk;pool.tk=[];pool.forEach((r,i)=>{if(Array.from(rowK(r)).some(c=>TK7.has(c)))pool.tk.push(i)});pool.tkN=pool.length;return pool.tk}
 function makeQ(grade,type,forceIdx){
  if(typeof genQ==='function'){genQ();genQ2()}
  const pool=Q[grade][type];let i=forceIdx;
+ if(i===undefined&&grade==='7'&&Math.random()<.45){const tk=tkIdx(grade,type);if(tk.length){const key=grade+'|'+type,rec=RECENT[key]||(RECENT[key]=[]);for(let t=0;t<10;t++){i=tk[ri(tk.length)];if(!rec.includes(i))break}rec.push(i);while(rec.length>40)rec.shift()}}
  if(i===undefined){
   const key=grade+'|'+type,rec=RECENT[key]||(RECENT[key]=[]),n0=pool.n0||pool.length,keep=Math.min(40,Math.floor(pool.length*.6));
   const n1=pool.n1===undefined?pool.length:pool.n1;for(let t=0;t<12;t++){const rr=Math.random();i=(n1<pool.length&&rr<.22)?n1+ri(pool.length-n1):(n1>n0&&rr<.62)?n0+ri(n1-n0):ri(n0);if(!rec.includes(i))break}
