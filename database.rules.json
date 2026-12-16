@@ -20,7 +20,7 @@
         ".write": "auth != null && $c.matches(/^[A-HJKMNP-Z2-9]{12}$/)",
         ".validate": "newData.hasChildren(['j','m'])",
         "j": {
-          ".validate": "newData.isString() && newData.val().length <= 400000"
+          ".validate": "newData.isString() && newData.val().length <= 2000000"
         },
         "m": {
           ".validate": "newData.hasChildren(['d','w','t'])",

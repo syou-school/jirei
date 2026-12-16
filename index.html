@@ -4095,7 +4095,7 @@ async function runReview(list,isDue){
 }
 const FURI_OPT=[[0,'なし'],[1,'小1より上の字'],[2,'小2より上の字'],[3,'小3より上の字'],[4,'小4より上の字'],[5,'小5より上の字'],[6,'小6より上の字'],[7,'すべての字']];
 function openSettings(){
- openPanel('設定',`<div class="row"><label for="sN">名前</label><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:8em"><label for="sY">学年</label><select id="sY">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===S.year?'selected':''}>小学${y}年生</option>`).join('')}</select><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
+ openPanel('設定',`<div class="row"><label for="sN">名前</label><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:8em"><label for="sY">学年</label><select id="sY">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===S.year?'selected':''}>小学${y}年生</option>`).join('')}</select><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}${g===S.grade?'（いま）':S.arc&&S.arc[g]?'（続きから）':'（新しく はじめる）'}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
  <h3>やさしい表示</h3><div class="row"><button class="${S.easy?'pri':'ghost'}" id="sEz">やさしい表示 ${S.easy?'オン':'オフ'}</button><span class="muted">ぜんぶの漢字に ふりがな・せつめいを みじかく・字を 大きく（1・2年生に おすすめ）</span></div>
  <h3>手書きの 問題</h3><div class="row"><select id="sHd">${[[0,'なし'],[.2,'すこし'],[.4,'ふつう'],[.7,'たくさん']].map(([v,l])=>`<option value="${v}" ${v===handRate()?'selected':''}>${l}</option>`).join('')}</select><button class="${S.hjun!==0?'pri':'ghost'}" id="sHj">書き順 ${S.hjun!==0?'きびしく':'ゆるく'}</button><span class="muted">「書き」の 問題で、指で 漢字を 書くよ。「ゆるく」は 書き順が ちがっても 形が 合えば OK</span></div>
  <h3>今 やること</h3><div class="row"><button class="${S.goalOff?'ghost':'pri'}" id="sGoal">今やること ${S.goalOff?'非表示':'表示'}</button><span class="muted">画面の 上に 次の 目標を 1つ 出すよ</span></div>
@@ -4105,7 +4105,7 @@ function openSettings(){
  <h3>音・画面</h3><div class="row"><button class="${CFG.bgm?'pri':'ghost'}" id="sBgm">BGM ${CFG.bgm?'オン':'オフ'}</button><button class="${CFG.se?'pri':'ghost'}" id="sSe">効果音 ${CFG.se?'オン':'オフ'}</button><button class="${CFG.lite?'pri':'ghost'}" id="sLite">軽量化モード ${CFG.lite?'オン':'オフ'}</button><button class="${CFG.fps?'pri':'ghost'}" id="sFps">fps表示 ${CFG.fps?'オン':'オフ'}</button></div><p class="muted">動きが 重い時は 軽量化モードを オンにしてね（かげ・画質・字霊の数を へらす）。</p>
  <h3>遊び方</h3><p class="ezOnly" style="font-size:16px">① 島を あるいて 字霊に さわる<br>② わざを えらぶ<br>③ 漢字の 問題に こたえる<br>④ 正解すると こうげき！<br>⑤ 弱らせて「仲間にする」</p><p class="ezHide" style="font-size:14px">島を 歩いて、字霊に さわると バトル！ わざを 選ぶと 漢字の 問題が 出るよ。正解すると 攻撃。6秒 いないなら 会心の 一撃！ まちがえると 相手の 攻撃が かならず 当たるよ。「守りのたて」は 次の ダメージを 半分に、3問 正解で たまる ゲージで「必殺わざ」。弱らせて「仲間にする」で 仲間に。村の「漢字八道場」で 字印を 集めよう。</p>
  <h3>データ</h3><p class="muted">セーブ ${SLOT+1}番に 保存しています（このブラウザ${dbRef?'とアカウント':''}${typeof csOn==='function'&&csOn()?'＋クラウド':''}）。</p><div class="row"><button class="ghost" id="sTitle">タイトルに もどる</button><button class="ghost" id="sProm">📜 やくそくを 読む</button></div><p class="muted" style="font-size:11px">セーブを 消す時は おうちの人に たのんでね。</p><div class="muted nf" style="font-size:10px;margin-top:24px;line-height:1.6">「漢検」「漢字検定」は 公益財団法人 日本漢字能力検定協会の 登録商標です。このゲームは 協会とは 関係の ない 個人の 学習用ゲームで、問題は すべて オリジナルです。<br>書き順データ：KanjiVG（© Ulrich Apel、CC BY-SA 3.0、https://kanjivg.tagaini.net/）を もとに 形を 変えて 作成。書き順データ部分は CC BY-SA 3.0（https://creativecommons.org/licenses/by-sa/3.0/）で 利用できます。<br>3D表示：three.js（© three.js authors、MIT License）。フォント：Zen Maru Gothic・しっぽり明朝 B1（SIL Open Font License）。読みの基準：常用漢字表（文化庁）。</div><div style="text-align:right;margin-top:16px"><a href="#" id="sAdm" class="adm">管理</a></div>`);
- $('#sSave').onclick=()=>{S.name=$('#sN').value.trim().slice(0,10)||'旅人';const ny=+$('#sY').value;if(ny!==S.year){S.year=ny;S.grade=YG[ny];S.easy=ny<=2?1:0;furiRefresh()}else S.grade=$('#sG').value;save();openSettings();hud();toast('保存しました')};
+ $('#sSave').onclick=()=>{S.name=$('#sN').value.trim().slice(0,10)||'旅人';const ny=+$('#sY').value;let ng=$('#sG').value;if(ny!==S.year){S.year=ny;ng=YG[ny];S.easy=ny<=2?1:0;furiRefresh()}save();hud();if(ng!==S.grade){switchGrade(ng,ok=>{if(!ok)openSettings()});return}openSettings();toast('保存しました')};
  $('#sEz').onclick=()=>{S.easy=S.easy?0:1;save();hud();furiRefresh();openSettings()};
  $('#sGoal').onclick=()=>{S.goalOff=S.goalOff?0:1;save();hud();openSettings()};$('#sNx').onclick=()=>{S.nxOff=S.nxOff?0:1;if(!S.nxOff)S.nxAsk={};save();openSettings()};
  $('#sHd').onchange=()=>{S.hand=+$('#sHd').value;save()};
@@ -4614,11 +4614,11 @@ function nextGradeCheck(){
  if(!nx||!(S.kingG&&S.kingG[g])||!passedG(g))return;S.nxAsk=S.nxAsk||{};if(S.nxAsk[g]===today())return;
  S.nxAsk[g]=today();save();
  openPanel('🎉 つぎの 級へ すすもう！',`<p style="text-align:center;font-size:16px"><b>${GN[g]}</b>の 島の字王になって、字霊杯にも 合格したよ！<br>つぎは <b style="color:#c4301c">${GN[nx]}</b>に ちょうせんしよう。</p>
- <p class="muted" style="text-align:center;font-size:12px">すすむと 問題が ${GN[nx]}に なるよ。字霊や 道具は そのまま。あとから 設定で 級を もどすことも できるよ。</p>
+ <p class="muted" style="text-align:center;font-size:12px">${GN[nx]}は 新しい ぼうけん（仲間・お金・道具は 0から）。${GN[g]}の データは のこるので、設定で 級を もどせば 続きから 遊べるよ。</p>
  <div class="row" style="justify-content:center;gap:10px"><button class="pri" id="nxGo">${GN[nx]}へ すすむ ▶</button><button class="ghost" id="nxLater">あとで</button></div>
  <p style="text-align:center"><label style="font-size:12px"><input type="checkbox" id="nxOff"> この お知らせを もう 出さない（設定で もどせるよ）</label></p>`);
  const off=()=>{if($('#nxOff').checked){S.nxOff=1;save()}};
- $('#nxGo').onclick=()=>{off();S.grade=nx;save();closePanel();hud();toast(`${GN[nx]}の ぼうけんが はじまった！`,true);try{relabel()}catch(e){}};
+ $('#nxGo').onclick=()=>{off();closePanel();switchGrade(nx)};
  $('#nxLater').onclick=()=>{off();closePanel()};
 }
 const encId=id=>(isK(id)?3000+KI[id]:+id).toString(36).padStart(3,'0');
@@ -4963,6 +4963,32 @@ function drawBigMap(){
  x.fillStyle='rgba(255,255,255,.95)';x.font=`800 ${Math.round(14*u)}px sans-serif`;x.fillText('北',W-18*u,18*u);
 }
 
+/* ===== 級ごとの 冒険（セーブの 中で 級ごとに 別の データ） =====
+   S.arc = { 級: その級の セーブ(JSON文字列) }。名前・学年・ふりがな などは 共通。 */
+const GPROF=['name','year','gender','furi','easy','hand','hjun','pd','goalOff','nxOff','maxT','cc','cw'];
+const gradeList=sv=>{const a=Object.keys(sv&&sv.arc||{});if(sv)a.push(sv.grade);return GRADES.filter(g=>a.includes(g))};
+function switchGrade(g,done){
+ if(!S||!GRADES.includes(g)||g===S.grade){done&&done(false);return}
+ if(inBattle||EVO){toast('バトル中は 級を かえられないよ');done&&done(false);return}
+ const go=sp=>{
+  const arc=S.arc||{};delete S.arc;S.pos=[+player.position.x.toFixed(1),+player.position.z.toFixed(1)];arc[S.grade]=JSON.stringify(S);
+  let ns=null;if(arc[g]){try{ns=fix(JSON.parse(arc[g]))}catch(e){}}
+  if(!ns)ns=fresh(S.name,g,sp,S.year,S.gender);
+  delete arc[g];for(const k of GPROF)if(S[k]!==undefined)ns[k]=S[k];else delete ns[k];ns.grade=g;ns.arc=arc;
+  closePanel();clearTimeout(saveT);S=ns;save();
+  for(const w of wild)field.remove(w.o);wild.length=0;try{for(const w of LEGW)field.remove(w.o);LEGW.length=0}catch(e){}
+  enterWorld();toast(`${GN[g]}の ぼうけん ${sp==null?'の 続きから':'が はじまった！'}`,true);done&&done(true);
+ };
+ const arc=S.arc||{};if(arc[g])return go(null);
+ let pick=baseOf('木');
+ const draw=()=>{openPanel(`${GN[g]}の 新しい ぼうけん`,`<p style="text-align:center">${GN[g]}は <b>新しい ぼうけん</b>だよ。仲間・お金・道具は 0から スタート。<br><small class="muted">${GN[S.grade]}の データは そのまま のこるので、級を もどせば 続きから 遊べるよ。</small></p>
+  <p style="text-align:center"><b>さいしょの 仲間を えらぼう</b></p><div class="stl nf" id="sgStl" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${ELS.map(e=>{const i=baseOf(e),s=SPX(i);return`<button data-i="${i}" class="${i===pick?'pri':'ghost'}" style="display:flex;flex-direction:column;align-items:center;width:92px;padding:6px"><img src="${preview(i)}" alt="" style="width:64px;height:64px"><span class="k" style="color:${ELC[s.e]};font-size:20px">${s.g}</span><small>${esc(s.n)}</small></button>`}).join('')}</div>
+  <div class="row" style="justify-content:center;gap:10px;margin-top:10px"><button class="pri" id="sgGo">${GN[g]}で はじめる ▶</button><button class="ghost" id="sgNo">やめる</button></div>`);
+  $('#sgStl').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pick=+b.dataset.i;draw()});
+  $('#sgGo').onclick=()=>go(pick);$('#sgNo').onclick=()=>{closePanel();done&&done(false)}};
+ draw();
+}
+
 /* ===== 起動 ===== */
 function enterWorld(){
  titleEnd();$('#start').style.display='none';player.position.set(S.pos[0]||0,0,S.pos[1]||5);cam.position.set(player.position.x,14,player.position.z+15);
@@ -5009,7 +5035,7 @@ function slotCard(sv,i){
  let av='';try{av=previewAvatar(sv.av.eq)}catch(e){}
  return`<div class="svc${sv.bsave?' susp':''}" style="--c:${c}"><span class="svno">セーブ${i+1}</span>${sv.bsave?'<span class="svsusp">⏸ バトル中断中</span>':''}<img class="svf" src="${av}" alt="">
  <div class="svm"><div class="svn"><b>${esc(sv.name)}</b>${titleBadge(sv.title,1)}</div>
- <div class="svs"><span>📘 <b>${GN[sv.grade]}</b></span><span class="svb">字印 ${[...Array(8)].map((_,k)=>`<i class="${k<bd?'on':''}"></i>`).join('')}</span><span>⭐ がんばり <b>${sv.pd&&sv.pd.n||0}</b>日</span><span>🕒 ${agoTxt(sv.t)}</span></div>
+ <div class="svs"><span>📘 <b>${GN[sv.grade]}</b></span><span class="svb">字印 ${[...Array(8)].map((_,k)=>`<i class="${k<bd?'on':''}"></i>`).join('')}</span><span>⭐ がんばり <b>${sv.pd&&sv.pd.n||0}</b>日</span><span>🕒 ${agoTxt(sv.t)}</span></div>${gradeList(sv).length>1?`<div class="muted" style="font-size:11px">ぼうけん中の 級：${gradeList(sv).map(x=>x===sv.grade?`<b>${GN[x]}</b>`:GN[x]).join('・')}</div>`:''}
  <div class="svp">${pm.map(m=>`<span class="svpm" style="--e:${ELC[SPX(m.sp).e]}"><img src="${preview(m.sp,m.lv)}" alt=""><b>Lv${m.lv}</b></span>`).join('')}<span class="muted" style="font-size:12px;margin-left:4px">仲間 ${sv.mons.length}体<br>正解 ${sv.st.total}問</span></div>${tags}</div>
  <button class="pri" data-c="${i}">${sv.bsave?'バトルの<br>続きから ▶':'続きから ▶'}</button></div>`}
 function titleScreen(){
