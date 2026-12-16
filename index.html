@@ -2470,7 +2470,7 @@ const LEG_DEF=[
 const LEG_FIRST=SP.length,LEG_IDS=[];
 LEG_DEF.forEach(L=>{LEG_IDS.push(SP.length);SP.push({n:L.n,g:L.g,e:L.e,hp:L.hp,at:L.at,df:L.df,leg:1,on:L.on,kun:L.kun,d:L.d,L})});
 const isLeg=sp=>!isK(sp)&&!!(SP[+sp]&&SP[+sp].leg);
-const LEG_BADGE=5,LEG_LV=46;
+const LEG_BADGE=8,LEG_LV=46;
 /* 目：するどく 光る */
 function legEyes(P,x,y,z,s,col,ry=0){
  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;P.add(g);
@@ -3332,7 +3332,7 @@ function loop(now){
   cool-=dt;
   for(const w of wild){
    wildMove(w,dt,tt);{const dd=Math.hypot(w.o.position.x-player.position.x,w.o.position.z-player.position.z);w.o.visible=dd<60}
-   if(cool<=0&&!busy()&&Math.hypot(w.o.position.x-player.position.x,w.o.position.z-player.position.z)<1.9){startWild(w);break}
+   if(cool<=0&&!busy()&&Math.hypot(player.position.x,player.position.z)>VIL+2.5&&Math.hypot(w.o.position.x-player.position.x,w.o.position.z-player.position.z)<1.9){startWild(w);break}
   }
   if(mountObj)mountObj.userData.tick(tt,l>0);
   if(avatarObj)avWalk(avatarObj,tt,l>0,!!mountObj);
@@ -3446,6 +3446,8 @@ function wildMove(w,dt,tt){
   by=Math.sin(Math.max(0,.55-w.t)/.55*Math.PI)*.6;if(w.t<=0){w.st='idle';w.t=rnd(1,3)}
  }
  const r=Math.hypot(o.position.x,o.position.z);if(r>ISL-2){o.position.x*=(ISL-2)/r;o.position.z*=(ISL-2)/r;w.st='idle';w.t=1}
+ /* 野生は 村（建物の あるところ）に 入らない */
+ if(r<VIL+4.5&&r>0){o.position.x*=(VIL+4.5)/r;o.position.z*=(VIL+4.5)/r;if(w.st==='walk'||w.st==='run'){w.st='idle';w.t=1}}
  if(Math.hypot(o.position.x-w.home[0],o.position.z-w.home[1])>9&&w.st!=='run'){w.tg=w.home.slice();w.st='walk';w.t=4}
  w.ph+=dt*(mv?mv*4:0);
  idleAnim(o,tt);
