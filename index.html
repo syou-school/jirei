@@ -3681,7 +3681,7 @@ function beginB(msg,first=0){enterBattle();setBMon(0,sideMon(B.sides[0]).sp,side
 function startWild(w){
  const P=partySide();P.act=P.mons.findIndex(m=>m.hp>0);
  if(P.act<0){toast('字霊たちが つかれているよ。回復の泉で 休もう');cool=3;return}
- B={mode:'wild',w,sides:[P,{name:'野生',grade:S.grade,gauge:0,shield:false,act:0,mons:[mkB(w.sp,w.lv)],ai:{acc:.75}}],turn:0};
+ B={mode:'wild',w,sides:[P,{name:'野生',grade:S.grade,gauge:0,shield:false,act:0,mons:[legB(mkB(w.sp,w.lv))],ai:{acc:SPX(w.sp).leg?LEG_ACC:.75}}],turn:0};
  beginB(`野生の ${SPX(w.sp).n}が あらわれた！`);
 }
 const aiSide=(name,grade,list,lv,acc)=>({name,grade,gauge:0,shield:false,act:0,mons:list.map(s=>mkB(s,lv)),ai:{acc}});
@@ -3768,6 +3768,9 @@ async function doSeal2(si,id){
  }else{blog('札が はじかれた！');await sleep(900)}
  nextTurn(si,false,!r.ok);
 }
+/* 伝説（野生）だけ：攻撃×2・命中90%・HP×0.55 */
+const LEG_ATK=2,LEG_ACC=.9,LEG_HP=.55;
+function legB(m){if(SPX(m.sp).leg){m.max=Math.round(m.max*LEG_HP);m.hp=m.max}return m}
 function calcDmg(a,d,k,fast,rng=Math.random,shield=false){
  const mu=mult(SPX(a.sp).e,SPX(d.sp).e);
  let v=SK[k].p*a.atk/d.def*.5*mu*(fast?1.3:1)*(.9+rng()*.2);if(shield)v*=.5;return{v:Math.max(1,Math.round(v)),mu}
@@ -3777,7 +3780,7 @@ async function attack(si,k,ok,ms){
  const s=B.sides[si],o=B.sides[1-si],a=sideMon(s),d=sideMon(o);
  if(k!=='bushu')bMons[si].userData.lunge=.4;
  if(!ok){blog(`${SPX(a.sp).n}の ${SK[k].n}… はずれた！`);await sleep(900);return}
- const fast=ms<6000;let{v,mu}=calcDmg(a,d,k,fast,Math.random,o.shield);const hb=B.hand&&si===0;if(hb)v=Math.round(v*1.5);if(si===0&&B.mode!=='local'&&B.mode!=='online'){const tb=tFx(k)+tFx('atk');if(tb)v=Math.round(v*(1+tb/100))}const broke=o.shield&&k!=='bushu';if(broke)o.shield=false;const fq=si===0||B.mode==='local'?B.fxq:null;
+ const fast=ms<6000;let{v,mu}=calcDmg(a,d,k,fast,Math.random,o.shield);const hb=B.hand&&si===0;if(hb)v=Math.round(v*1.5);if(si===1&&B.mode==='wild'&&SPX(a.sp).leg)v=Math.round(v*LEG_ATK);if(si===0&&B.mode!=='local'&&B.mode!=='online'){const tb=tFx(k)+tFx('atk');if(tb)v=Math.round(v*(1+tb/100))}const broke=o.shield&&k!=='bushu';if(broke)o.shield=false;const fq=si===0||B.mode==='local'?B.fxq:null;
  try{await skillPre(si,k,{hand:hb,q:fq})}catch(e){await sleep(250)}
  if(!inBattle||!bMons[1-si])return;
  sfx(fast||hb||mu>1?'crit':'hit');d.hp-=v;bMons[1-si].userData.flash=.5;try{skillHit(si,k,{hand:hb,q:fq,broke})}catch(e){shake=.25;burst(1-si,ELC[SPX(a.sp).e])}popDmg(1-si,v,k);renderB();
