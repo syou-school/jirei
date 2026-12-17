@@ -2541,12 +2541,13 @@ const LEG_G={
   ['ハオウコ','覇','ハ','','#f6f6fb','#0d0f1f','#c06bff','すべての 虎の 頂点に 立つ 王。目が あうだけで 風が やむ。'],
   ['バンジャク','盤','バン','','#123f78','#5fb0ff','#08182e','島を 背中に のせる 大亀。ゆるがぬ 心の あかし。']]}
 };
+const LEG_SH={'10':{head:1.55,body:[1.18,.8,.82]},'9':{fin:1,tails:2},'8':{horn:'uni',mane:1,body:[.86,1.12,1.12]},'6':{horn:'twin',body:[1.3,.95,1.05]},'5':{wings:1,crest:1,tails:1},'4':{horn:'crown',tails:3,mane:1,body:[1.15,1,1.05]},'3':{horn:'twin',wings:1,crest:1,tails:3,mane:1,body:[1.1,1.08,1.08]}};
 const legGK=()=>{const g=curGL();return LEG_G[g]?g:'7'};
 const curGL=()=>String(typeof S!=='undefined'&&S&&S.grade||'7');
-function legVar(i){const G=LEG_G[legGK()];if(!G)return null;const v=G.v[i];return{n:v[0],g:v[1],on:v[2],kun:v[3],c:v[4],c2:v[5],c3:v[6],d:v[7],o:G.o}}
+function legVar(i){const G=LEG_G[legGK()];if(!G)return null;const v=G.v[i];return{n:v[0],g:v[1],on:v[2],kun:v[3],c:v[4],c2:v[5],c3:v[6],d:v[7],o:G.o,sh:LEG_SH[legGK()]}}
 LEG_IDS.forEach((id,i)=>{const s=SP[id],L0=s.L;
  for(const f of['n','g','on','kun','d'])Object.defineProperty(s,f,{get(){const v=legVar(i);return v?v[f]:L0[f]},configurable:true});
- Object.defineProperty(s,'L',{get(){const v=legVar(i);return v?Object.assign({},L0,{c:v.c,c2:v.c2,c3:v.c3,o:v.o}):L0},configurable:true})});
+ Object.defineProperty(s,'L',{get(){const v=legVar(i);return v?Object.assign({},L0,{c:v.c,c2:v.c2,c3:v.c3,o:v.o,sh:v.sh}):L0},configurable:true})});
 const isLeg=sp=>!isK(sp)&&!!(SP[+sp]&&SP[+sp].leg);
 const LEG_BADGE=8,LEG_LV=46;
 /* 目：するどく 光る */
@@ -2580,6 +2581,30 @@ function legAura(G,col,R0,H){
   ring.rotation.z=tt*.4;ring2.rotation.z=-tt*.7;ringM.opacity=.4+Math.sin(tt*2.5)*.18;
  };
 }
+/* 級ごとの 形の ちがい（頭・角・ひれ・つばさ・しっぽ・体つき） */
+function legShape(L,s,B,head,anim,m){
+ const S2=L.sh;if(!S2||!head)return;
+ const add=(g,mt,x,y,z,P)=>{const o=mesh(g,mt,x,y,z);P.add(o);return o};
+ const CG=(r,h,n=6)=>new THREE.ConeGeometry(r,h,n),CY=(a,b,h,n=8)=>new THREE.CylinderGeometry(a,b,h,n);
+ if(S2.body){B.scale.set(B.scale.x*S2.body[0],B.scale.y*S2.body[1],B.scale.z*S2.body[2])}
+ if(S2.head)head.scale.multiplyScalar(S2.head);
+ const hb=new THREE.Box3().setFromObject(head),hs=new THREE.Vector3();hb.getSize(hs);const hr=1.5*Math.max(.45,Math.min(hs.x,hs.y)*.5/(B.scale.y||1)/(head.scale.y||1));
+ const hornM=S2.hornGold===false?m.accM:m.gold,hp=hr/1.5;
+ if(S2.mane){const N=16;for(let k=0;k<N;k++){const a=k/N*Math.PI*2;const c=add(CG(.2*hp,.95*hp,5),k%2?m.accM:m.glow,Math.cos(a)*hp*.95,Math.sin(a)*hp*.85,-hp*.35,head);c.rotation.z=a-Math.PI/2;c.rotation.x=-.35}}
+ if(S2.horn==='uni'){const h=add(CG(.13*hr*2,1.1*hr*2,8),hornM,0,hp*.85+hr*.5,hp*.45,head);h.rotation.x=.45;for(let k=0;k<3;k++){const r=add(new THREE.TorusGeometry(.1*hr*2-k*.02,.025,5,12),m.glow,0,hp*.85+k*.22*hr,hp*.5+k*.1*hr,head);r.rotation.x=Math.PI/2+.45}}
+ if(S2.horn==='twin'){for(const sx of[-1,1]){const g=new THREE.Group();g.position.set(sx*hp*.55,hp*.6,-hp*.15);g.rotation.set(-.35,0,sx*-.75);head.add(g);add(CY(.07*hp,.2*hp,.9*hp),hornM,0,.45*hp,0,g);const g2=new THREE.Group();g2.position.set(0,.9*hp,0);g2.rotation.z=sx*.9;g.add(g2);add(CY(.02*hp,.075*hp,.7*hp),hornM,0,.35*hp,0,g2);add(new THREE.TorusGeometry(.17*hp,.04*hp,5,12),m.glow,0,.15*hp,0,g).rotation.x=Math.PI/2}}
+ if(S2.horn==='crown'){for(let k=0;k<5;k++){const a=(k-2)*.38;const c=add(CG(.1*hr*1.6,(k===2?.8:.55)*hr*1.6),k===2?m.glow:hornM,Math.sin(a)*hp*.8,hp*.82+Math.cos(a)*.1,-hp*.15+Math.cos(a)*.05,head);c.rotation.set(-.25,0,-a*.9)}}
+ if(S2.fin){for(const sx of[-1,1]){for(let k=0;k<3;k++){const f=add(new THREE.SphereGeometry(.3*hr,10,8),k%2?m.glow:m.accM,sx*hp*(.95+k*.12),hp*(.15-k*.22),-hp*(.15+k*.18),head);f.scale.set(.12,.7,1.3-k*.25);f.rotation.set(0,sx*.5,sx*(.5+k*.25))}}}
+ if(S2.crest){for(let k=0;k<5;k++){const c=add(CG(.12*hr,(.75-k*.1)*hr*1.4,5),k%2?m.accM:m.glow,0,hp*(.9-k*.12),-hp*(.1+k*.32),head);c.rotation.x=-.5-k*.2;c.scale.set(.5,1,1)}}
+ const bb=new THREE.Box3().setFromObject(B),bs=new THREE.Vector3(),bc=new THREE.Vector3();bb.getSize(bs);bb.getCenter(bc);const isc=1/(B.scale.y||1);
+ if(S2.wings){const W=[];for(const sx of[-1,1]){const w=new THREE.Group();const fly=L.kind==='bird'||L.kind==='pegasus';w.position.set(sx*bs.x*(fly?.12:.22)*isc,(fly?bb.min.y+bs.y*.42:bb.min.y+bs.y*.62)*isc,(bc.z-(fly?bs.z*.25:bs.z*.05))*isc);B.add(w);
+   const n=fly?4:5;for(let f=0;f<n;f++){const a=f/(n-1)*.9+.25,len=(fly?1.0:1.3)+f*.18;const fe=add(new THREE.SphereGeometry(.3,10,8),f>=n-2?m.glow:m.accM,sx*Math.cos(a)*(.5+len*.5),Math.sin(a)*(.3+len*.55),-f*.08,w);fe.scale.set(len*1.2,.32,.1);fe.rotation.set(0,sx*.2,sx*a)}w.scale.setScalar(1.5);
+   w.userData.sx=sx;w.rotation.y=sx*-.35;W.push(w)}
+  anim.push(t=>{for(const w of W)w.rotation.z=w.userData.sx*Math.sin(t*3.1+1)*.35})}
+ if(S2.tails){const T=[];for(let k=0;k<S2.tails;k++){const g=new THREE.Group();const a=(k-(S2.tails-1)/2)*.55;g.position.set(0,(bb.min.y+bs.y*.38)*isc,(bb.min.z+bs.z*.08)*isc);g.rotation.set(-.6,a,0);g.scale.setScalar(1.8);B.add(g);
+   for(let i=0;i<5;i++){const sg=add(new THREE.SphereGeometry(.22-i*.025,10,8),i%2?m.accM:m.bodyM,0,i*.05,-i*.3,g)}const tip=add(CG(.18,.6,6),m.glow,0,.25,-1.7,g);tip.rotation.x=-1.3;T.push(g)}
+  anim.push(t=>{T.forEach((g,k)=>{g.rotation.y=(k-(T.length-1)/2)*.55+Math.sin(t*2+k)*.18})})}
+}
 function makeLegend(sp){
  const s=SP[+sp],L=s.L,G=new THREE.Group(),B=new THREE.Group();G.add(B);
  const bodyM=M(L.c,{roughness:.38,metalness:.15}),accM=M(L.c2,{roughness:.35,metalness:.2}),gold=M('#ffcf3a',{roughness:.25,metalness:.75,emissive:'#7a5200',emissiveIntensity:.25}),dark=M(L.c3,{roughness:.5}),
@@ -2587,7 +2612,7 @@ function makeLegend(sp){
  const add=(g,m,x,y,z,P=B)=>{const o=mesh(g,m,x,y,z);P.add(o);return o};
  const SG=(r,a=18,b=12)=>new THREE.SphereGeometry(r,a,b),CG=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n),CY=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n);
  const emb=(P,x,y,z,sz,ry=0)=>{const e=mesh(new THREE.CircleGeometry(sz,28),new THREE.MeshBasicMaterial({map:gTex(s.g,ELC[s.e])}),x,y,z,false);e.rotation.y=ry;P.add(e);const r=mesh(new THREE.TorusGeometry(sz*1.04,sz*.1,8,28),gold,x,y,z-.01,false);r.rotation.y=ry;P.add(r);return e};
- const anim=[];let R0=2.4,H=5;
+ const anim=[];let R0=2.4,H=5;const SH={};
  if(L.kind==='dragon'){
   /* 雲に のって うねる 長い体（S字に もり上がる） */
   const N=46,segs=[],ctrl=[[0,3.0,1.6],[0,2.1,.6],[0,1.7,-.6],[0,2.6,-1.8],[0,3.7,-2.6],[0,3.4,-3.7],[0,2.3,-4.4],[0,1.5,-5.3],[0,1.6,-6.3]];
@@ -2626,6 +2651,7 @@ function makeLegend(sp){
    orb.position.set(.95+Math.sin(t*1.2)*.2,1.7+Math.sin(t*2.2)*.2,1.6);orb.rotation.set(t*.6,t,0);
    cloud.rotation.y=Math.sin(t*.3)*.1;
   });
+ SH.head=head;
  }else if(L.kind==='bird'){
   B.position.y=.6;
   const body=add(SG(.9,22,16),bodyM,0,2.3,0);body.scale.set(.85,1,1.3);
@@ -2649,6 +2675,7 @@ function makeLegend(sp){
   const fl=new THREE.PointLight('#ff8a3a',1,10);fl.position.set(0,2.6,.8);B.add(fl);
   R0=3.2;H=6.2;
   anim.push(t=>{B.position.y=.6+Math.sin(t*2.2)*.25;for(const w of wings){w.rotation.z=w.userData.sx*(Math.sin(t*2.6)*.38+.05);w.rotation.y=w.userData.sx*(-.25+Math.sin(t*2.6)*.1)}head.rotation.y=Math.sin(t*.9)*.25;head.rotation.x=Math.sin(t*1.3)*.08;fl.intensity=.8+Math.sin(t*9)*.25});
+ SH.head=head;
  }else if(L.kind==='pegasus'){
   const maneM=M(L.c3,{emissive:'#ff9a00',emissiveIntensity:.55,roughness:.3}),hoof=M('#6b4428',{roughness:.5}),wingM=M(L.c2,{roughness:.35}),tipM=M('#ffe27a',{emissive:'#ffb000',emissiveIntensity:.6,roughness:.3});
   const torso=add(SG(1,24,16),bodyM,0,2.6,-.2);torso.scale.set(.82,.8,1.55);
@@ -2675,6 +2702,7 @@ function makeLegend(sp){
   anim.push(t=>{const k=(Math.sin(t*1.2)+1)/2;B.position.y=k*.45;for(const w of wings){w.rotation.z=w.userData.sx*(Math.sin(t*2.4)*.4);w.rotation.y=w.userData.sx*(-.35+Math.sin(t*2.4)*.12)}
    neck.rotation.x=-.55+Math.sin(t*1.6)*.06;head.rotation.y=Math.sin(t*.8)*.2;tail.rotation.x=Math.sin(t*1.8)*.18;tail.rotation.y=Math.sin(t*1.3)*.25;
    for(const l of legs){l.rotation.x=l.userData.sz>0?(l.userData.sx<0?-.15-k*.55:-.05-k*.2):(.1+k*.25)}});
+ SH.head=head;
  }else if(L.kind==='tiger'){
   const stripeM=M(L.c2,{roughness:.5}),blue=M(L.c3,{emissive:L.c3,emissiveIntensity:1,roughness:.3});
   const torso=add(SG(1.1,24,16),bodyM,0,2.0,-.5);torso.scale.set(.95,.85,1.65);
@@ -2700,6 +2728,7 @@ function makeLegend(sp){
   const tail=new THREE.Group();tail.position.set(0,2.2,-2.3);B.add(tail);for(let i=0;i<10;i++){add(SG(.2-i*.01,10,8),i%2?stripeM:bodyM,0,i*.22,-i*.16,tail)}const tt2=add(CG(.25,.7,6),blue,0,2.25,-1.65,tail);tt2.rotation.x=-.6;
   R0=3.2;H=5.4;
   anim.push(t=>{torso.scale.y=.85+Math.sin(t*2.2)*.025;chest.scale.y=1.05+Math.sin(t*2.2)*.02;head.rotation.y=Math.sin(t*.8)*.2;head.rotation.x=.08+Math.sin(t*1.3)*.05;jaw.position.y=-.62-Math.max(0,Math.sin(t*.6))*.1;tail.rotation.z=Math.sin(t*2)*.45;tail.rotation.x=-.25+Math.sin(t*1.4)*.15;for(const l of legs)l.rotation.x=Math.sin(t*1.5+l.userData.ph)*.04});
+ SH.head=head;
  }else{
   /* 玄武：大きな こうら＋まきつく 蛇 */
   const shM=M(L.c,{roughness:.35,metalness:.25}),plateM=M(L.c3,{roughness:.45,metalness:.2}),lineM=M('#9ad8ff',{emissive:'#4fb8ff',emissiveIntensity:.9,roughness:.3});
@@ -2723,7 +2752,9 @@ function makeLegend(sp){
   for(let i=0;i<4;i++){const st=add(CG(.1,.38,5),gold,0,.05+0,0,sn);st.position.set(0,.22,-.15-i*.15);st.rotation.x=-.9}
   B.scale.setScalar(1.25);R0=3.6;H=5.4;
   anim.push(t=>{head.rotation.y=Math.sin(t*.7)*.25;head.position.z=2.55+Math.sin(t*1.1)*.06;sn.rotation.y=Math.sin(t*1.4)*.6+Math.PI*.1;sn.rotation.x=Math.sin(t*2.1)*.15;sn.position.y=end.y+.25+Math.sin(t*1.8)*.15;tg.scale.z=.5+Math.abs(Math.sin(t*6))*.8;for(const l of legs)l.position.y=.5+Math.sin(t*1.2+l.userData.ph)*.03});
+ SH.head=head;
  }
+ legShape(L,s,B,SH.head,anim,{bodyM,accM,gold,glow,dark});
  const O=L.o||{};if(O.sc)G.scale.setScalar(O.sc);
  if(O.halo||O.crys||O.orb){const bx=new THREE.Box3().setFromObject(B),top=bx.max.y,cz=(bx.max.z+bx.min.z)/2,len=bx.max.z-bx.min.z;
   const glM=new THREE.MeshStandardMaterial({color:L.c3,emissive:L.c3,emissiveIntensity:.8,roughness:.15,metalness:.3,transparent:true,opacity:.92});
