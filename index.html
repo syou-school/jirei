@@ -1700,11 +1700,11 @@ function resamp(p,n=20){
 const plen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
 /* 1画を くらべる：0 = ちがう、1 = 合う、-1 = 向きが 反対 */
 function strokeMatch(u,m,loose){
- const lm=plen(m),lu=plen(u),A=resamp(u),B=resamp(m),tol=loose?1.25:1;
+ const lm=plen(m),lu=plen(u),A=resamp(u),B=resamp(m),tol=(loose?1.25:1)*(HJ.v>=2?1.12:1);
  const avg=(X,Y)=>X.reduce((s,p,i)=>s+Math.hypot(p[0]-Y[i][0],p[1]-Y[i][1]),0)/X.length;
  if(lm<14){ // 点や 短い線
   const cu=A[10],cm=B[10];return Math.hypot(cu[0]-cm[0],cu[1]-cm[1])<24*tol&&lu<60?1:0}
- if(lu<lm*.35||lu>lm*2.6+20)return 0;
+ if(lu<lm*(HJ.v>=2?.28:.35)||lu>lm*2.6+20)return 0;
  const f=avg(A,B),Br=B.slice().reverse(),r=avg(A,Br);
  const se=(X,Y)=>Math.hypot(X[0][0]-Y[0][0],X[0][1]-Y[0][1])<30*tol&&Math.hypot(X[19][0]-Y[19][0],X[19][1]-Y[19][1])<30*tol;
  if(f<19*tol&&se(A,B))return 1;
@@ -1718,6 +1718,21 @@ function fitXf(pairs){ // 書いた 線 → 見本 の 大きさ・位置の ず
  let sc=pairs.length>=2&&den>200?num/den:1;sc=Math.max(.6,Math.min(1.6,sc));
  return p=>p.map(([x,y])=>[mx+(x-ux)*sc,my+(y-uy)*sc]);
 }
+/* 1画の 判定（パッドと テストで 共通）。acc/pairs を 更新して 'ok'|'dirOk'|'orderOk'|'dir'|'order'|'bad' を かえす */
+const HJ={v:2,
+ allow:n=>HJ.v>=2?Math.max(1,Math.ceil(n/5)):Math.max(1,Math.ceil(n/8)),
+ judge1(u0,st,acc,pairs,e,loose){
+  const raw=u0;let u=fitXf(pairs)(u0);const t2=HJ.v>=2;
+  let m=strokeMatch(u,st[e],loose);
+  /* まだ 基準の 画が 少ない ときは、位置の ずれを なおして もう一度 くらべる（はじめの 画が 小さい・はしに 書いた） */
+  if(t2&&m===0&&pairs.length<2){const A=resamp(u0),B=resamp(st[e]);const ca=A.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]),cb=B.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]);
+   const la=plen(u0),lb=plen(st[e]),k=la>8?Math.max(.6,Math.min(1.7,lb/la)):1;const u2=u0.map(([x,y])=>[cb[0]+(x-ca[0])*k,cb[1]+(y-ca[1])*k]);const m2=strokeMatch(u2,st[e],loose);if(m2)m=m2}
+  if(m===1&&!loose){const se=stkScore(u,st[e]);for(let i=0;i<st.length;i++){if(acc[i]||i===e)continue;if(strokeMatch(u,st[i],false)===1&&stkScore(u,st[i])<se*.55){m=0;break}}}
+  if(m===1||(m===-1&&loose)){acc[e]=true;pairs.push([raw,m===-1?st[e].slice().reverse():st[e]]);return m===-1?'dirOk':'ok'}
+  if(m===-1)return'dir';
+  let best=-1,bs=1e9;st.forEach((p,i)=>{if(acc[i]||i===e)return;const mm=strokeMatch(u,p,loose);if(mm){const sc=stkScore(u,p);if(sc<bs){bs=sc;best=i}}});
+  if(best>=0){if(loose){acc[best]=true;pairs.push([raw,st[best]]);return'orderOk'}HJ.best=best;return'order'}
+  return'bad'}};
 const stkScore=(u,m)=>{const A=resamp(u),B=resamp(m);return A.reduce((s,p,i)=>s+Math.hypot(p[0]-B[i][0],p[1]-B[i][1]),0)/20};
 /* 書き順アニメ */
 function drawGrid(g,S2){g.clearRect(0,0,S2,S2);g.fillStyle='#fffdf6';g.fillRect(0,0,S2,S2);g.strokeStyle='#d8c9a8';g.lineWidth=2;g.strokeRect(1,1,S2-2,S2-2);g.setLineDash([6,6]);g.lineWidth=1;g.beginPath();g.moveTo(S2/2,0);g.lineTo(S2/2,S2);g.moveTo(0,S2/2);g.lineTo(S2,S2/2);g.stroke();g.setLineDash([])}
@@ -1786,14 +1801,11 @@ function handPad(host,word,opt){
  function say(t,c){msg.innerHTML=t;msg.style.color=c||''}
  function judge(u){
   const e=nextIdx();if(e<0)return;
-  const loose=!opt.strict,raw=u;u=fitXf(pairs)(u);let m=strokeMatch(u,st[e],loose);
-  if(m===1&&!loose){const se=stkScore(u,st[e]);for(let i=0;i<st.length;i++){if(acc[i]||i===e)continue;if(strokeMatch(u,st[i],false)===1&&stkScore(u,st[i])<se*.55){m=0;break}}}
-  if(m===1||(m===-1&&loose)){if(m===-1)dir++;acc[e]=true;pairs.push([raw,m===-1?st[e].slice().reverse():st[e]]);fails=0;sfx('coin');say(m===-1?'形は OK！ でも 書く向きが 反対だよ':'いいね！','#2b8a44');return after()}
-  if(m===-1){miss++;fails++;dir++;sfx('ng');say('書く 向きが 反対だよ。赤い 点から 書こう','#c4301c');flash={p:st[e],c:'#f0a08c'};draw();return}
-  // ほかの 画と 合う？
-  let best=-1,bs=1e9;st.forEach((p,i)=>{if(acc[i]||i===e)return;const mm=strokeMatch(u,p,loose);if(mm){const s=stkScore(u,p);if(s<bs){bs=s;best=i}}});
-  if(best>=0){order++;if(!opt.strict){acc[best]=true;pairs.push([raw,st[best]]);fails=0;sfx('coin');say(`形は OK！ でも 書き順は ${e+1}画目が 先だよ`,'#c77700');return after()}
-   miss++;fails++;sfx('ng');say(`書き順が ちがうよ。${e+1}画目は ここ！`,'#c4301c');flash={p:st[e],c:'#f0a08c'};fails=Math.max(fails,2);draw();return}
+  const loose=!opt.strict,raw=u,res=HJ.judge1(u,st,acc,pairs,e,loose);
+  if(res==='ok'||res==='dirOk'){if(res==='dirOk')dir++;fails=0;sfx('coin');say(res==='dirOk'?'形は OK！ でも 書く向きが 反対だよ':'いいね！','#2b8a44');return after()}
+  if(res==='orderOk'){order++;fails=0;sfx('coin');say(`形は OK！ でも 書き順は ${e+1}画目が 先だよ`,'#c77700');return after()}
+  if(res==='dir'){miss++;fails++;dir++;sfx('ng');say('書く 向きが 反対だよ。赤い 点から 書こう','#c4301c');flash={p:st[e],c:'#f0a08c'};draw();return}
+  if(res==='order'){order++;miss++;fails++;sfx('ng');say(`書き順が ちがうよ。${e+1}画目は ここ！`,'#c4301c');flash={p:st[e],c:'#f0a08c'};fails=Math.max(fails,2);draw();return}
   miss++;fails++;sfx('ng');say(fails>=2?'うすい 線を なぞってみよう。赤い 点から 書くよ':'形が ちがうみたい。もう一回！','#c4301c');badStroke(raw);
  }
  function after(){draw();if(nextIdx()>=0)return;
@@ -1900,7 +1912,7 @@ function askHand(q,grade,type,opt,res){
  $('#qz').style.display='flex';
  const canSw=Array.isArray(q.ch)&&q.ch.length>=2&&q.ch.includes(q.ans);
  const pad=handPad(c.querySelector('.hp'),q.ans,{strict,sw:canSw?()=>{ask(grade,type,Object.assign({},opt,{q,noHandw:true,switched:true})).then(r=>res(Object.assign(r,{switched:true})))}:null,onDone:async r=>{
-  const allow=Math.max(1,Math.ceil(Array.from(q.ans).reduce((s,k)=>s+stkOf(k).length,0)/8));
+  const allow=HJ.allow(Array.from(q.ans).reduce((s,k)=>s+stkOf(k).length,0));
   const ok=!r.gaveUp&&r.miss<=allow;
   c.querySelector('.hp').style.display='none';
   c.querySelectorAll('.hrow button').forEach(b=>b.disabled=true);
@@ -4007,7 +4019,7 @@ function openShop(){
   body=`<p class="muted">いらない 道具を 売れるよ。売る ねだんは 買う ねだんの 半分。マスター仲間札は 売れないよ。</p>`+(ids.length?ids.map(id=>{const x=IT[id],v=sellP(id),n=invN(id);return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${itemIcon(id,1)}<div><b>${x.n}</b>　<span class="muted">持っている ${n}</span><p>${v?`1こ ${COIN}${v}漢で 売れる`:'売れない 道具だよ'}</p></div></div>${v?`<div class="row" style="gap:4px"><button class="sec" data-sl="${id}" data-n="1">1こ 売る</button>${n>1?`<button class="ghost" data-sl="${id}" data-n="${n}">ぜんぶ（${n}こ）</button>`:''}</div>`:'<span class="muted">🚫</span>'}</div>`}).join(''):'<p class="muted">売れる 道具を 持っていないよ。</p>')}
  else{const eq=tryEq||S.av.eq;
   body=`<div class="dress">${avRotHTML('shPrev',eq)}<div style="flex:1"><div class="row" style="gap:4px;margin-bottom:6px">${AVCAT_UI().map(([c,l])=>`<button class="tab ${shopCat===c?'pri':'ghost'}" data-sc="${c}">${l}</button>`).join('')}</div><p class="muted">今の効果：${fxText(fxOf(S.av.eq))||'なし'}（1しゅるい 最大${FX_MAX}%）${tryEq?'　<button class="ghost" id="shReset">試着をやめる</button>':''}</p></div></div>`+
-  Object.values(AV).filter(a=>a.cat===shopCat&&!a.ev).map(a=>{const o=owned(a.id),on=S.av.eq[a.cat]===a.id;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${avIcon(a)}<div><b>${a.n}</b> ${a.fx?`<span class="fx">${fxText(a.fx)}</span>`:''}<p>${a.p?a.p+'漢':'無料'}${o?'・持っている':''}${on?'・装備中':''}</p></div></div><div class="row" style="gap:4px"><button class="ghost" data-try="${a.id}">試着</button>${o?(on?'<span class="muted">装備中</span>':`<button class="sec" data-eq="${a.id}">着る</button>`):(maxBadge()<avNeed(a)?`<span class="muted">🔒 字印${avNeed(a)}つ</span>`:`<button class="pri" data-ba="${a.id}" ${S.coin<a.p?'disabled':''}>買う</button>`)}</div></div>`}).join('')}
+  Object.values(AV).filter(a=>a.cat===shopCat&&!a.ev).map(a=>{const o=owned(a.id),on=S.av.eq[a.cat]===a.id;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${avIcon(a)}<div><b>${a.n}</b> ${a.fx?`<span class="fx">${fxText(a.fx)}</span>`:''}${a.cat==='pet'&&RIDEABLE[a.v]?'<span class="fx" style="background:#e8f6ff;color:#1a64b0">🐾 背中に 乗れる（村や 島を はやく 移動）</span>':''}<p>${a.p?a.p+'漢':'無料'}${o?'・持っている':''}${on?'・装備中':''}</p></div></div><div class="row" style="gap:4px"><button class="ghost" data-try="${a.id}">試着</button>${o?(on?'<span class="muted">装備中</span>':`<button class="sec" data-eq="${a.id}">着る</button>`):(maxBadge()<avNeed(a)?`<span class="muted">🔒 字印${avNeed(a)}つ</span>`:`<button class="pri" data-ba="${a.id}" ${S.coin<a.p?'disabled':''}>買う</button>`)}</div></div>`}).join('')}
  openPanel('ショップ',tabs+body,()=>{tryEq=null});
  bindAvRot('shPrev',()=>tryEq||S.av.eq);
  const conf=(b,f)=>{if(b.dataset.ok){f();return}b.dataset.ok=1;b.textContent=b.dataset.sl?'本当に売る？':'本当に買う？';b.classList.add('pri');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok}},4000)};
@@ -4105,7 +4117,7 @@ async function runReview(list,isDue){
 }
 const FURI_OPT=[[0,'なし'],[1,'小1より上の字'],[2,'小2より上の字'],[3,'小3より上の字'],[4,'小4より上の字'],[5,'小5より上の字'],[6,'小6より上の字'],[7,'すべての字']];
 function openSettings(){
- openPanel('設定',`<div class="row"><label for="sN">名前</label><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:8em"><label for="sY">学年</label><select id="sY">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===S.year?'selected':''}>小学${y}年生</option>`).join('')}</select><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}${g===S.grade?'（いま）':S.arc&&S.arc[g]?'（続きから）':'（新しく はじめる）'}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
+ openPanel('設定',`<h3 style="margin-top:0">✏️ 名前（ニックネーム）</h3><div class="row"><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:10em;font-size:17px" aria-label="名前"><button class="sec" id="sNm">名前を かえる</button><span class="muted" style="font-size:12px">本名は 使わないでね（10文字まで）</span></div><h3>学年・がんばる級</h3><div class="row"><label for="sY">学年</label><select id="sY">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===S.year?'selected':''}>小学${y}年生</option>`).join('')}</select><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}${g===S.grade?'（いま）':S.arc&&S.arc[g]?'（続きから）':'（新しく はじめる）'}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
  <h3>やさしい表示</h3><div class="row"><button class="${S.easy?'pri':'ghost'}" id="sEz">やさしい表示 ${S.easy?'オン':'オフ'}</button><span class="muted">ぜんぶの漢字に ふりがな・せつめいを みじかく・字を 大きく（1・2年生に おすすめ）</span></div>
  <h3>手書きの 問題</h3><div class="row"><select id="sHd">${[[0,'なし'],[.2,'すこし'],[.4,'ふつう'],[.7,'たくさん']].map(([v,l])=>`<option value="${v}" ${v===handRate()?'selected':''}>${l}</option>`).join('')}</select><button class="${S.hjun!==0?'pri':'ghost'}" id="sHj">書き順 ${S.hjun!==0?'きびしく':'ゆるく'}</button><span class="muted">「書き」の 問題で、指で 漢字を 書くよ。「ゆるく」は 書き順が ちがっても 形が 合えば OK</span></div>
  <h3>今 やること</h3><div class="row"><button class="${S.goalOff?'ghost':'pri'}" id="sGoal">今やること ${S.goalOff?'非表示':'表示'}</button><span class="muted">画面の 上に 次の 目標を 1つ 出すよ</span></div>
@@ -4116,6 +4128,7 @@ function openSettings(){
  <h3>遊び方</h3><p class="ezOnly" style="font-size:16px">① 島を あるいて 字霊に さわる<br>② わざを えらぶ<br>③ 漢字の 問題に こたえる<br>④ 正解すると こうげき！<br>⑤ 弱らせて「仲間にする」</p><p class="ezHide" style="font-size:14px">島を 歩いて、字霊に さわると バトル！ わざを 選ぶと 漢字の 問題が 出るよ。正解すると 攻撃。6秒 いないなら 会心の 一撃！ まちがえると 相手の 攻撃が かならず 当たるよ。「守りのたて」は 次の ダメージを 半分に、3問 正解で たまる ゲージで「必殺わざ」。弱らせて「仲間にする」で 仲間に。村の「漢字八道場」で 字印を 集めよう。</p>
  <h3>データ</h3><p class="muted">セーブ ${SLOT+1}番に 保存しています（このブラウザ${dbRef?'とアカウント':''}${typeof csOn==='function'&&csOn()?'＋クラウド':''}）。</p><div class="row"><button class="ghost" id="sTitle">タイトルに もどる</button><button class="ghost" id="sProm">📜 やくそくを 読む</button></div><p class="muted" style="font-size:11px">セーブを 消す時は おうちの人に たのんでね。</p><div class="muted nf" style="font-size:10px;margin-top:24px;line-height:1.6">「漢検」「漢字検定」は 公益財団法人 日本漢字能力検定協会の 登録商標です。このゲームは 協会とは 関係の ない 個人の 学習用ゲームで、問題は すべて オリジナルです。<br>書き順データ：KanjiVG（© Ulrich Apel、CC BY-SA 3.0、https://kanjivg.tagaini.net/）を もとに 形を 変えて 作成。書き順データ部分は CC BY-SA 3.0（https://creativecommons.org/licenses/by-sa/3.0/）で 利用できます。<br>3D表示：three.js（© three.js authors、MIT License）。フォント：Zen Maru Gothic・しっぽり明朝 B1（SIL Open Font License）。読みの基準：常用漢字表（文化庁）。</div><div style="text-align:right;margin-top:16px"><a href="#" id="sAdm" class="adm">管理</a></div>`);
  $('#sSave').onclick=()=>{S.name=$('#sN').value.trim().slice(0,10)||'旅人';const ny=+$('#sY').value;let ng=$('#sG').value;if(ny!==S.year){S.year=ny;ng=YG[ny];S.easy=ny<=2?1:0;furiRefresh()}save();hud();if(ng!==S.grade){switchGrade(ng,ok=>{if(!ok)openSettings()});return}openSettings();toast('保存しました')};
+ $('#sNm').onclick=()=>{const v=$('#sN').value.trim().slice(0,10);if(!v)return toast('名前を 入れてね');S.name=v;save();hud();toast(`名前を「${v}」に かえたよ`);openSettings()};
  $('#sEz').onclick=()=>{S.easy=S.easy?0:1;save();hud();furiRefresh();openSettings()};
  $('#sGoal').onclick=()=>{S.goalOff=S.goalOff?0:1;save();hud();openSettings()};$('#sNx').onclick=()=>{S.nxOff=S.nxOff?0:1;if(!S.nxOff)S.nxAsk={};save();openSettings()};
  $('#sHd').onchange=()=>{S.hand=+$('#sHd').value;save()};
@@ -4708,11 +4721,12 @@ let room=null,nr=null,ON=null,roomTried=false,ON_MADE=null;
 const roomNo=s=>/^\d{6}$/.test(s)?s.slice(0,3)+' '+s.slice(3):s;
 function renderOnline(){
  const el=$('#onl');if(!el)return;
- if(!room){el.innerHTML=`<p class="muted">${roomTried?(window.FBCONF?'オンライン対戦に つながりません。インターネットに つながっているか 確かめてね。':'オンライン対戦は 専用ページ（アプリ版）で 使えるよ。'):'つながるか 確かめているよ…'}</p>`;return}
+ if(!room&&!ON_CONNECTING&&roomTried)el.dataset.st='ng';
  if(!nr){el.innerHTML=`<div class="onCh"><div><b>🏠 部屋を つくる</b><p class="muted">番号が 出るので、あいてに 伝えてね</p><button class="pri" id="omk">部屋を つくる</button></div>
   <div><b>🚪 部屋に 入る</b><p class="muted">あいてから 聞いた 番号を 入れてね</p><div class="row" style="flex-wrap:nowrap"><input id="oc" maxlength="7" inputmode="numeric" placeholder="123 456" style="width:7em;font-size:18px;min-width:0;letter-spacing:.05em"><button class="sec" id="oj">入る</button></div></div></div>
+  ${room?'<p class="muted" style="font-size:12px;color:#2f9e4f">● サーバーに つながっているよ</p>':ON_CONNECTING?'<p class="muted" style="font-size:12px">⏳ サーバーに つないでいるよ…（ボタンを おしても だいじょうぶ）</p>':roomTried?`<p style="font-size:12px;color:#c33">サーバーに つながって いません。${window.FBCONF||(window.claude&&claude.use)?'インターネットを 確かめて':'アプリ版（syou-school.github.io/jirei）で'} もう一度 ためしてね。 <button class="ghost" id="orc" style="min-height:0;padding:2px 8px">🔄 もう一度 つなぐ</button></p>`:''}
   <p class="muted" style="font-size:12px">⚠️ 番号は 対戦する あいてにだけ 教えてね。送られるのは ニックネーム・字霊・答えの 結果だけだよ。</p>`;
-  $('#omk').onclick=()=>{ON_MADE=String(100000+ri(900000));joinRoom(ON_MADE)};$('#oc').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+' '+d.slice(3):d};$('#oj').onclick=()=>{ON_MADE=null;const v=$('#oc').value.replace(/\D/g,'');if(v.length!==6)return toast('番号は 6けたの 数字だよ');joinRoom(v)};return}
+  $('#omk').onclick=async()=>{if(!await ensureRoom())return;ON_MADE=String(100000+ri(900000));joinRoom(ON_MADE)};$('#oc').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+' '+d.slice(3):d};$('#oj').onclick=async()=>{ON_MADE=null;const v=$('#oc').value.replace(/\D/g,'');if(v.length!==6)return toast('番号は 6けたの 数字だよ');if(!await ensureRoom())return;joinRoom(v)};{const rb=$('#orc');if(rb)rb.onclick=()=>ensureRoom()}return}
  const op=oppPeer();
  el.innerHTML=`${ON_MADE&&!op?`<div class="fcMy"><span class="muted">あなたの 部屋の 番号</span><b class="nf">${esc(roomNo(nr.name.slice(3)))}</b><span class="muted" style="font-size:11px">この 番号を あいてに 伝えてね</span></div>`:''}<p>部屋「${esc(roomNo(nr.name.slice(3)))}」　${op?`相手：<b>${esc(op.presence.ti||'')} ${esc(op.presence.nm||'？')}</b>（${GN[op.presence.gr]||''}）${(op.presence.party||[]).map(p=>SPX(p[0])?`<span class="k" style="color:${ELC[SPX(p[0]).e]}">${SPX(p[0]).g}</span>Lv${+p[1]}`:'').join(' ')}`:'あいてを 待っているよ…'}</p>
  <div class="row"><button class="pri" id="ordy" ${op?'':'disabled'}>${ON&&ON.rdy?'準備OK（相手待ち）':'準備OK'}</button><button class="ghost" id="olv">部屋を出る</button></div>`;
@@ -4810,13 +4824,24 @@ function surAsk(){if(!B||B.over||$('#surQ')||$('#qz').style.display==='flex')ret
  $('#surN').onclick=()=>d.remove();$('#surY').onclick=async()=>{d.remove();if(!B||B.over)return;B.over=true;ON.end={mid:ON.mid,w:'sur',l:myPeer()?myPeer().peer:''};ON.rdy=false;pres();blog(`${S.name}は こうさんした…`);await sleep(2600);ON.mid=null;pres();exitBattle();openArena()}}
 
 
+let ON_CONNECTING=false;
+/* サーバーに つながるまで まつ（最長 20秒）。つながらなければ もう一度 ためす */
+async function ensureRoom(){
+ if(room)return true;
+ if(!ON_CONNECTING){ON_CONNECTING=true;renderOnlineIfOpen();
+  const job=window.FBCONF?fbInit():(window.claude&&claude.use?claude.use('room').then(r=>{room=r}).catch(()=>{}):Promise.resolve());
+  await Promise.race([job,sleep(20000)]);ON_CONNECTING=false;roomTried=true;renderOnlineIfOpen()}
+ else{for(let i=0;i<40&&ON_CONNECTING;i++)await sleep(500)}
+ if(!room)toast('サーバーに つながりませんでした。インターネットを 確かめて、もう一度 ためしてね');
+ return!!room;
+}
 /* Firebase（アプリ版のオンライン対戦）：room と同じ形で使えるようにする */
 function loadJS(u){return new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)})}
 async function fbInit(){
  try{
   const V='https://www.gstatic.com/firebasejs/10.12.2/';
   if(!window.firebase){await loadJS(V+'firebase-app-compat.js');await loadJS(V+'firebase-auth-compat.js');await loadJS(V+'firebase-database-compat.js');}
-  firebase.initializeApp(window.FBCONF);const cred=await firebase.auth().signInAnonymously();const me=cred.user.uid,dbx=firebase.database();FBX={db:dbx,me};setTimeout(()=>csSyncAll().catch(()=>{}),3000);
+  if(!firebase.apps.length)firebase.initializeApp(window.FBCONF);const cred=await Promise.race([firebase.auth().signInAnonymously(),sleep(20000).then(()=>{throw new Error('timeout')})]);const me=cred.user.uid,dbx=firebase.database();FBX={db:dbx,me};setTimeout(()=>csSyncAll().catch(()=>{}),3000);
   room={join:async name=>{
    const code=name.replace(/^kk-/,'');const base=dbx.ref('rooms/'+code+'/p'),mine=base.child(me);let peers={},cbs=[];
    await mine.onDisconnect().remove();
@@ -5113,7 +5138,7 @@ async function boot(){
     for(let i=0;i<KEYS.length;i++){const snap=await db.doc('data/users/'+uid+'/game/save'+(i?i+1:'')).get();if(snap.exists){const d=snap.data(),loc=loadSlot(i);if(d&&d.json&&(!loc||d.t>loc.t)){const sv=fix(JSON.parse(d.json));if(sv){try{localStorage.setItem(KEYS[i],JSON.stringify(sv))}catch(e){}}}}}
     if(!S)titleScreen();}
   }catch(e){}
- }else if(window.FBCONF&&navigator.onLine!==false){fbInit()}else roomTried=true;
+ }else if(window.FBCONF&&navigator.onLine!==false){ON_CONNECTING=true;fbInit().finally(()=>{ON_CONNECTING=false;renderOnlineIfOpen()})}else roomTried=true;
 }
 /* 村へ もどる（メニュー） */
 function goHome(){
