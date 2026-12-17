@@ -2259,7 +2259,7 @@ function makeMon(sp,lv){
 /* 3Dプレビュー画像 */
 let PR=null;const PV={};
 function preview(sp,lv){
- const key=sp+'|'+(isK(sp)?(lv>=20?20:lv>=10?10:1):'');if(PV[key])return PV[key];
+ const key=sp+'|'+(isK(sp)?(lv>=20?20:lv>=10?10:1):'')+(typeof isLeg==='function'&&isLeg(sp)?'|'+legGK():'');if(PV[key])return PV[key];
  try{
   if(!PR){PR={r:new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,60)};PR.r.setSize(200,200);PR.r.outputEncoding=THREE.sRGBEncoding;PR.sc.add(new THREE.HemisphereLight('#ffffff','#8a7a66',.85));const d=new THREE.DirectionalLight('#fff4e0',.8);d.position.set(3,5,6);PR.sc.add(d)}
   const o=makeMon(sp,lv);o.rotation.y=.5;PR.sc.add(o);o.updateMatrixWorld(true);
@@ -2494,6 +2494,59 @@ const LEG_DEF=[
 ];
 const LEG_FIRST=SP.length,LEG_IDS=[];
 LEG_DEF.forEach(L=>{LEG_IDS.push(SP.length);SP.push({n:L.n,g:L.g,e:L.e,hp:L.hp,at:L.at,df:L.df,leg:1,on:L.on,kun:L.kun,d:L.d,L})});
+/* 級ごとの 伝説（7級＝もとの 5体）。並び：木竜 火鳥 土天馬 人虎 水亀。
+   [名前, 字, 音, 訓, 体色, 色2, 色3, せつめい] ＋ かざり o:{sc大きさ, orb光の玉, crys水晶, halo光の輪} */
+const LEG_G={
+ '10':{o:{sc:.9},v:[
+  ['モリノヌシ','森','シン','もり','#7ccf6a','#eaffd8','#ffb84a','森の おくで ねむる やさしい 竜。木の 実を そだてるのが 大すき。'],
+  ['アカツバサ','赤','セキ','あか','#ff7a4d','#ffe08a','#fff6c8','夕やけ空を とぶ 赤い 鳥。はばたくと ほっぺが あたたかくなる。'],
+  ['ソラカケ','空','クウ','そら','#ffe9c7','#ffffff','#8fd3ff','雲の 上を かける 天の 馬。晴れた 日に だけ すがたを 見せる。'],
+  ['シラハ','白','ハク','しろ','#ffffff','#9aa0b8','#ffc2d6','雪の ように 白い 虎。小さな 字霊を そっと 見まもっている。'],
+  ['アマガメ','雨','ウ','あめ','#5aa8e6','#d6f1ff','#2f5a8a','雨の 日に 池から 出てくる 亀。こうらに 雨音が ひびく。']]},
+ '9':{o:{orb:3,sc:.95},v:[
+  ['ウンリュウ','雲','ウン','くも','#3fbf8f','#e0fff2','#f2f7ff','雲を まとって 空を およぐ 竜。雨を ふらせて 森を 守る。'],
+  ['ヒカリドリ','光','コウ','ひかり','#ffa21a','#fff07a','#ffffff','光の 羽を もつ 鳥。夜道を てらして 迷子を 助ける。'],
+  ['ハヤテ','馬','バ','うま','#e8c48a','#fff4dc','#ff7a3a','風より はやく 走る 天の 馬。足あとに 花が さく。'],
+  ['ツルギトラ','刀','トウ','かたな','#f0f3fa','#3a3f5c','#7fe0c0','刀の ような きばを もつ 虎。うそを つく 者が きらい。'],
+  ['オオウミ','海','カイ','うみ','#1f7fc0','#a8e6ff','#164066','大海原を ゆったり およぐ 亀。こうらは 小さな 島に なる。']]},
+ '8':{o:{crys:3},v:[
+  ['リョクリュウ','緑','リョク','みどり','#1f9a55','#b8f5cf','#ffe14a','緑の 山を まもる 竜。うろこに 草木の もようが ある。'],
+  ['ヒナタドリ','陽','ヨウ','','#ff5f2e','#ffc93a','#fff1b8','お日さまの 力を あつめる 鳥。冬でも まわりが ぽかぽか。'],
+  ['ハヤアシ','速','ソク','はや（い）','#d9b27a','#fff1d6','#ffd23f','一っとびで 山を こえる 天の 馬。まじめに 練習する 子が すき。'],
+  ['マモリトラ','守','シュ','まも（る）','#e6e9f2','#2b2f4a','#ffb347','村の 入り口を まもる 虎。正しい 字を 書く 子の 味方。'],
+  ['ミズウミ','湖','コ','みずうみ','#2a8ab0','#bff0ff','#1d4a5c','しずかな 湖の 主。千年 動かず 字を 読みつづけている。']]},
+ '7':null,
+ '6':{o:{orb:4,crys:3},v:[
+  ['エイリュウ','永','エイ','なが（い）','#2b8f6a','#d4ffe8','#ffcc33','とても 長生きの 竜。千年前の 字も ぜんぶ おぼえている。'],
+  ['ホムラドリ','燃','ネン','も（える）','#ff3b1f','#ff9a1a','#ffe27a','もえる 羽で 空を こがす 鳥。強い 心を もつ 者に したがう。'],
+  ['コウテンバ','航','コウ','','#cfb38a','#fff0d6','#4fb3ff','空の 海を わたる 天の 馬。遠くの 島まで 手紙を とどける。'],
+  ['タケトラ','武','ブ','','#f2f2f2','#1c1f33','#ff5a5a','武の 道を きわめた 虎。にらまれると 足が すくむ。'],
+  ['タイガガメ','河','カ','かわ','#1d5fa8','#8fd0ff','#0f2f50','大きな 川を さかのぼる 亀。こうらで 流れを 二つに わける。']]},
+ '5':{o:{halo:1},v:[
+  ['ジュリュウ','樹','ジュ','','#1c7f4a','#a9efc6','#ffd84a','大きな 樹の 根から 生まれた 竜。体から 若葉が 芽ぶく。'],
+  ['チュウオウ','宙','チュウ','','#e8402a','#ffb81f','#c9b8ff','宇宙の 火を まとう 鳥。星の あいだを まいおどる。'],
+  ['ウテン','宇','ウ','','#d4b48c','#fffaf0','#9a7aff','空の 果てまで かける 天の 馬。つばさに 星が 光る。'],
+  ['マコトノトラ','誠','セイ','まこと','#fbfbff','#2a2240','#ffd23f','まごころを 見ぬく 虎。うそを つくと すぐに ばれる。'],
+  ['シオノカメ','潮','チョウ','しお','#1a5a9e','#7fd8ff','#0c2a48','潮の みちひきを あやつる 亀。月の 夜に 歌う。']]},
+ '4':{o:{halo:1,crys:5},v:[
+  ['アラシリュウ','嵐','','あらし','#16704a','#9fe8c0','#e6f0ff','嵐を よぶ 竜。ひげが 雷の ように 光る。'],
+  ['エンオウ','炎','エン','ほのお','#d9261c','#ff8a00','#ffe066','炎の 王と よばれる 鳥。羽ばたくと 火の 雨が ふる。'],
+  ['ヤクバ','躍','ヤク','おど（る）','#c49a6a','#fff0d0','#ff4f6e','空を おどるように かける 天の 馬。ひづめが 金に 光る。'],
+  ['キバオウ','牙','ガ','きば','#eceff7','#171a2e','#ff8a3a','するどい 牙の 虎の 王。山 ひとつを ひと声で ふるわせる。'],
+  ['コウラオウ','甲','コウ','','#174f8c','#6fc4ff','#0a2340','鉄より かたい こうらの 亀。どんな こうげきも はね返す。']]},
+ '3':{o:{halo:1,crys:7,orb:5,sc:1.1},v:[
+  ['ライリュウ','雷','ライ','かみなり','#0f5f3e','#8ff0b8','#ffe94a','雷を のみこむ 竜の 王。くもの 中から 島を 見はっている。'],
+  ['カガヤキドリ','輝','キ','かがや（く）','#c41a3a','#ffb000','#fff6d0','太陽より まぶしく 輝く 鳥。その 羽は いのちを よみがえらせる。'],
+  ['ミネカケ','峰','ホウ','みね','#b8925f','#fff6e6','#ffd700','いちばん 高い 峰に すむ 天の 馬。雲海を かけ下りる。'],
+  ['ハオウコ','覇','ハ','','#f6f6fb','#0d0f1f','#c06bff','すべての 虎の 頂点に 立つ 王。目が あうだけで 風が やむ。'],
+  ['バンジャク','盤','バン','','#123f78','#5fb0ff','#08182e','島を 背中に のせる 大亀。ゆるがぬ 心の あかし。']]}
+};
+const legGK=()=>{const g=curGL();return LEG_G[g]?g:'7'};
+const curGL=()=>String(typeof S!=='undefined'&&S&&S.grade||'7');
+function legVar(i){const G=LEG_G[legGK()];if(!G)return null;const v=G.v[i];return{n:v[0],g:v[1],on:v[2],kun:v[3],c:v[4],c2:v[5],c3:v[6],d:v[7],o:G.o}}
+LEG_IDS.forEach((id,i)=>{const s=SP[id],L0=s.L;
+ for(const f of['n','g','on','kun','d'])Object.defineProperty(s,f,{get(){const v=legVar(i);return v?v[f]:L0[f]},configurable:true});
+ Object.defineProperty(s,'L',{get(){const v=legVar(i);return v?Object.assign({},L0,{c:v.c,c2:v.c2,c3:v.c3,o:v.o}):L0},configurable:true})});
 const isLeg=sp=>!isK(sp)&&!!(SP[+sp]&&SP[+sp].leg);
 const LEG_BADGE=8,LEG_LV=46;
 /* 目：するどく 光る */
@@ -2670,6 +2723,13 @@ function makeLegend(sp){
   for(let i=0;i<4;i++){const st=add(CG(.1,.38,5),gold,0,.05+0,0,sn);st.position.set(0,.22,-.15-i*.15);st.rotation.x=-.9}
   B.scale.setScalar(1.25);R0=3.6;H=5.4;
   anim.push(t=>{head.rotation.y=Math.sin(t*.7)*.25;head.position.z=2.55+Math.sin(t*1.1)*.06;sn.rotation.y=Math.sin(t*1.4)*.6+Math.PI*.1;sn.rotation.x=Math.sin(t*2.1)*.15;sn.position.y=end.y+.25+Math.sin(t*1.8)*.15;tg.scale.z=.5+Math.abs(Math.sin(t*6))*.8;for(const l of legs)l.position.y=.5+Math.sin(t*1.2+l.userData.ph)*.03});
+ }
+ const O=L.o||{};if(O.sc)G.scale.setScalar(O.sc);
+ if(O.halo||O.crys||O.orb){const bx=new THREE.Box3().setFromObject(B),top=bx.max.y,cz=(bx.max.z+bx.min.z)/2,len=bx.max.z-bx.min.z;
+  const glM=new THREE.MeshStandardMaterial({color:L.c3,emissive:L.c3,emissiveIntensity:.8,roughness:.15,metalness:.3,transparent:true,opacity:.92});
+  if(O.crys){const rr=R0*.9;for(let k=0;k<O.crys+3;k++){const a=k/(O.crys+3)*Math.PI*2,h=.6+(k%2)*.35;const c=mesh(new THREE.OctahedronGeometry(.26,0),glM,Math.cos(a)*rr,h*.55,Math.sin(a)*rr,false);c.scale.set(.75,h*2,.75);c.rotation.y=a;G.add(c)}}
+  if(O.halo){const hm=new THREE.MeshBasicMaterial({color:'#ffe58a',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});const hr=Math.max(1.3,top*.45);const h=new THREE.Mesh(new THREE.TorusGeometry(hr,.08,8,48),hm);h.position.set(0,top*.55,Math.max(bx.min.z,-2.2)-.3);G.add(h);const h2=new THREE.Mesh(new THREE.RingGeometry(hr*.78,hr*.84,12),hm);h2.position.copy(h.position);G.add(h2);anim.push(t=>{h2.rotation.z=t*.5;h.scale.setScalar(1+Math.sin(t*2)*.03)})}
+  if(O.orb){const os=[];const om=new THREE.MeshStandardMaterial({color:ELC[s.e],emissive:ELC[s.e],emissiveIntensity:1.2,roughness:.2});for(let k=0;k<O.orb;k++){const q=mesh(new THREE.SphereGeometry(.2,12,8),om,0,0,0,false);G.add(q);os.push(q)}const rr=Math.max(1.6,len*.55);anim.push(t=>{os.forEach((q,k)=>{const a=t*.9+k*Math.PI*2/os.length;q.position.set(Math.cos(a)*rr,top*.55+Math.sin(t*2+k)*.35,cz+Math.sin(a)*rr)})})}
  }
  const aura=legAura(G,ELC[s.e],R0,H);
  G.userData.B=B;G.userData.leg=1;G.userData.legTick=tt=>{for(const f of anim)f(tt);aura(tt)};
@@ -3760,16 +3820,16 @@ async function doSeal2(si,id){
  if(id==='f4'){if(r.ok){useItem('f4');sfx('throw');blog('マスター仲間札を 投げた！');await sealAnim(id,true,3);return caught(e)}blog('札が はじかれた！ マスター仲間札は なくならずに もどってきた');await sleep(1100);return nextTurn(si,false,true)}
  useItem(id);
  if(r.ok){
-  const base=Math.min(.9,Math.max(.15,1-e.hp/e.max*.85))*(SPX(ek).leg?.1:SPX(ek).rare?.6:1),ch=Math.min(1,base*IT[id].c*(1+fx('cap'))*(r.hinted?.6:r.hand?1.3:1));
+  const lg=!!SPX(ek).leg,lf=B.legF||0,base=Math.min(.9,Math.max(.15,1-e.hp/e.max*.85))*(lg?LEG_CAP:SPX(ek).rare?.6:1),ch=lg&&lf>=LEG_PITY?1:Math.min(1,base*IT[id].c*(1+fx('cap'))*(r.hinted?.6:r.hand?1.3:1)+(lg?lf*.12:0));
   sfx('throw');blog(`${IT[id].n}を 投げた…`);const okc=Math.random()<ch;
   if(okc){await sealAnim(id,true,3);return caught(e)}
-  await sealAnim(id,false,ch>.6?3:ch>.3?2:1);
-  blog('おしい！ 札から とびだして しまった');await sleep(900);
+  await sealAnim(id,false,ch>.6?3:ch>.3?2:1);if(lg){B.legF=lf+1}
+  blog(lg&&B.legF>=LEG_PITY?'おしい！ でも 伝説の 字霊が 弱ってきた… つぎに 正解して 札を 投げれば かならず つかまる！':'おしい！ 札から とびだして しまった');await sleep(900);
  }else{blog('札が はじかれた！');await sleep(900)}
  nextTurn(si,false,!r.ok);
 }
-/* 伝説（野生）だけ：攻撃×2・命中90%・HP×0.55 */
-const LEG_ATK=2,LEG_ACC=.9,LEG_HP=.55;
+/* 伝説（野生）だけ：攻撃×1.35・命中80%・HP×0.8。捕獲：×0.35＋失敗ごとに上がり4回失敗で次は確定 */
+const LEG_ATK=1.35,LEG_ACC=.8,LEG_HP=.8,LEG_CAP=.35,LEG_PITY=4;
 function legB(m){if(SPX(m.sp).leg){m.max=Math.round(m.max*LEG_HP);m.hp=m.max}return m}
 function calcDmg(a,d,k,fast,rng=Math.random,shield=false){
  const mu=mult(SPX(a.sp).e,SPX(d.sp).e);
@@ -4075,7 +4135,7 @@ function openTitles(){
 function openDojo(){
  const n=BG().length,avg=Math.round(S.party.reduce((a,u)=>a+monBy(u).lv,0)/S.party.length);
  openPanel('漢字八道場',`<p class="muted">8つの 道場の 師範に 勝って「字印」を 集めよう。8つ そろうと 四大字聖に 挑戦できる！ 問題は いつもの 級（${GN[S.grade]}）で 出るよ。字印は 級ごとに 集められるよ。級を 上げたら また 1から 挑戦しよう！あなたの パーティ 平均 Lv${avg}</p>`+
- DOJO.map((d,i)=>{const got=BG().includes(i),open=i===0||BG().includes(i-1)||got;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="jin k ${got?'on':''}" style="${got?`background:${ELC[d.e]}`:''}">${got?d.ch:i+1}</span><img class="mstI ${open?'':'lock'}" src="${previewMaster('d'+i,MST_EQ[i])}" alt=""><div><b>${d.n}</b>　${d.m} ${[...new Set([d.e,...d.sp.map(k=>SPX(k).e)])].map(elTag).join('')}<p>Lv${d.lv}${d.ace?'〜'+(d.lv+d.ace):''}・${d.sp.length}体${got?'　字印を 持っている<br><small class="muted">再挑戦は 練習試合（漢・道具なし、経験値1/3）</small>':''}</p></div></div>${open?`<button class="${got?'ghost':'pri'}" data-d="${i}">${got?'再戦':'挑戦'}</button>`:'<span class="muted">前の道場に 勝つと 開く</span>'}</div>`}).join('')+
+ DOJO.map((d,i)=>{const got=BG().includes(i),open=i===0||BG().includes(i-1)||got;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="jin k ${got?'on':''}" style="${got?`background:${ELC[d.e]}`:''}">${got?d.ch:i+1}</span><img class="mstI ${open?'':'lock'}" src="${previewMaster('d'+curG()+'_'+i,mstOf(i).eq)}" alt=""><div><b>${d.n}</b>　${d.m} ${[...new Set([d.e,...d.sp.map(k=>SPX(k).e)])].map(elTag).join('')}<p>Lv${d.lv}${d.ace?'〜'+(d.lv+d.ace):''}・${d.sp.length}体${got?'　字印を 持っている<br><small class="muted">再挑戦は 練習試合（漢・道具なし、経験値1/3）</small>':''}</p></div></div>${open?`<button class="${got?'ghost':'pri'}" data-d="${i}">${got?'再戦':'挑戦'}</button>`:'<span class="muted">前の道場に 勝つと 開く</span>'}</div>`}).join('')+
  `<h3>四大字聖</h3>`+(n>=8?`<p>4人の 字聖と 続けて 戦うよ（HPは 回復しない。勝つたびに 少し回復）。道具を しっかり 準備しよう！</p><div class="row" style="gap:6px;flex-wrap:wrap">${SEI.map((s,i)=>`<div class="seiC"><img class="mstI" src="${previewMaster('s'+i,SEI_EQ[i])}" alt=""><b>${s.m}</b><small>Lv${s.lv}・5体</small></div>`).join('')}</div><p><button class="pri" id="seiGo" style="width:100%">四大字聖に 挑戦する！</button></p>`:`<p class="muted">字印を 8つ 集めると 挑戦できるよ。（今 ${n}/8）</p>`));
  $('#pb').querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>startDojo(+b.dataset.d));
  const g=$('#seiGo');if(g)g.onclick=()=>startSei(0);
@@ -4476,6 +4536,21 @@ const SEI_EQ=[
  {hair:'hs8',hc:'hc2',hat:'h10',top:'t17',bot:'b12',shoe:'sh5',acc:'a0'},
  {hair:'hs9',hc:'hc9',hat:'h14',top:'t18',bot:'b8',shoe:'sh9',acc:'a6'}
 ];
+/* 級ごとの 師範（7級＝もとの 8人）。並び：土 人 木 火 水 木 火 水 */
+const MST_G={
+ '10':[['ツチマル','hs1 hc2 h1 t1 b2 sh1 a4'],['コトリ','hs6 hc8 h5 t4 b3 sh2 a0'],['フタバ','hs5 hc7 h4 t3 b7 sh3 a5'],['アカネ','hs4 hc5 h2 t5 b2 sh2 a0'],['ミズホ','hs3 hc6 h7 t6 b4 sh3 a0'],['コノハ','hs7 hc7 h11 t3 b6 sh1 a7'],['ヒバナ','hs10 hc5 h0 t2 b7 sh2 a3'],['ミズタマ','hs1 hc6 h8 t1 b5 sh1 a2']],
+ '9':[['ゴロタ','hs1 hc3 h3 t8 b7 sh5 a8'],['イロハ','hs5 hc10 h0 t9 b6 sh2 a1'],['ツクシ','hs3 hc7 h6 t3 b5 sh6 a5'],['アカリ','hs6 hc5 h8 t5 b3 sh2 a0'],['セセラギ','hs2 hc6 h5 t9 b4 sh3 a7'],['モクレン','hs7 hc2 h4 t6 b6 sh5 a5'],['ヒイロ','hs4 hc5 h1 t8 b7 sh6 a2'],['ナミノスケ','hs1 hc6 h2 t10 b1 sh3 a0']],
+ '8':[['イシマツ','hs9 hc3 h0 t11 b8 sh4 a8'],['フミカ','hs7 hc10 h11 t9 b9 sh2 a9'],['ヨツバ','hs5 hc7 h4 t11 b8 sh4 a3'],['ヒダネ','hs4 hc5 h0 t12 b1 sh7 a3'],['ウズマキ','hs3 hc6 h5 t11 b11 sh4 a0'],['カシワ','hs7 hc3 h3 t10 b8 sh5 a9'],['エンジ','hs10 hc5 h0 t12 b10 sh7 a6'],['ミナセ','hs2 hc6 h11 t9 b9 sh8 a7']],
+ '7':null,
+ '6':[['ガンテツ','hs9 hc1 h0 t15 b8 sh4 a8'],['ツヅリ','hs6 hc10 h10 t17 b9 sh5 a1'],['コズエ','hs5 hc7 h9 t13 b9 sh7 a10'],['テルヒ','hs4 hc5 h0 t12 b10 sh7 a3'],['ミナト','hs1 hc6 h13 t16 b1 sh6 a0'],['ミキノスケ','hs7 hc3 h4 t11 b8 sh4 a9'],['クレナイ','hs10 hc5 h12 t14 b10 sh5 a6'],['ウミネ','hs2 hc9 h5 t9 b11 sh8 a7']],
+ '5':[['イワクラ','hs9 hc3 h12 t15 b8 sh4 a8'],['フデマル','hs1 hc10 h10 t10 b1 sh5 a9'],['ミズキ','hs5 hc7 h11 t13 b9 sh5 a10'],['ヒノデ','hs4 hc4 h0 t12 b10 sh7 a6'],['ハヤセ','hs2 hc6 h9 t13 b11 sh8 a10'],['オオスギ','hs7 hc7 h3 t14 b10 sh5 a8'],['カエン','hs10 hc5 h16 t15 b10 sh10 a6'],['フカミ','hs3 hc9 h13 t16 b11 sh6 a12']],
+ '4':[['ダイチ','hs9 hc1 h12 t15 b8 sh5 a0'],['フミヒコ','hs8 hc10 h10 t17 b12 sh5 a9'],['サカキ','hs5 hc7 h15 t13 b11 sh5 a11'],['ヒエン','hs4 hc5 h16 t14 b10 sh10 a13'],['カイリ','hs2 hc6 h14 t17 b11 sh8 a6'],['ジュリン','hs7 hc7 h4 t13 b8 sh5 a9'],['ゴウカ','hs10 hc5 h12 t15 b10 sh10 a6'],['アオナミ','hs3 hc9 h13 t16 b11 sh8 a12']],
+ '3':[['テツザン','hs9 hc9 h12 t15 b10 sh9 a8'],['ゲンショウ','hs8 hc10 h14 t17 b12 sh9 a9'],['センジュ','hs5 hc7 h15 t13 b11 sh9 a11'],['ヒオウ','hs4 hc5 h16 t14 b10 sh10 a13'],['スイゲツ','hs2 hc9 h0 t18 b11 sh8 a10'],['モクゲン','hs7 hc3 h9 t18 b9 sh5 a10'],['エンラ','hs10 hc5 h0 t15 b12 sh10 a6'],['ソウカイ','hs3 hc6 h14 t17 b11 sh9 a12']]
+};
+const mstEqStr=t=>{const[hair,hc,hat,top,bot,shoe,acc]=t.split(' ');return{hair,hc,hat,top,bot,shoe,acc}};
+const curG=()=>String(S&&S.grade||'7');
+function mstOf(i,g){g=String(g||curG());const r=MST_G[g];return r?{m:'師範 '+r[i][0],eq:mstEqStr(r[i][1])}:{m:DOJO[i].m0,eq:MST_EQ[i]}}
+DOJO.forEach((d,i)=>{d.m0=d.m;Object.defineProperty(d,'m',{get(){return mstOf(i).m},configurable:true})});
 function makeMaster(eq){
  const o=makeAvatar(Object.assign({skin:'sk1',pet:'p0'},eq),true);let sleeve=null,skinM=null;
  o.children.slice().forEach(c=>{if(c.userData.arm){c.traverse(m=>{if(m.userData.sleeveM&&!sleeve)sleeve=m.material;if(m.userData.handM)skinM=m.material});c.visible=false;return}const p=c.position,t=c.geometry&&c.geometry.type;if(Math.abs(p.x)>=.38&&p.y>.55&&p.y<1.16&&(t==='CylinderGeometry'||t==='SphereGeometry')){if(t==='CylinderGeometry'&&!sleeve)sleeve=c.material;if(t==='SphereGeometry')skinM=c.material;c.visible=false}});
@@ -4493,7 +4568,7 @@ function previewMaster(key,eq){if(MPC[key])return MPC[key];try{
  const o=makeMaster(eq);o.rotation.y=.35;MPR.sc.add(o);MPR.r.render(MPR.sc,MPR.cam);const u=MPR.r.domElement.toDataURL();MPR.sc.remove(o);return MPC[key]=u}catch(e){return''}}
 let bMst=null;
 function placeMaster(){if(bMst){bsc.remove(bMst);bMst=null}if(!B)return;let eq=null,nm='';
- if(B.mode==='dojo'&&MST_EQ[B.k]){eq=MST_EQ[B.k];nm=DOJO[B.k].m}else if(B.mode==='online'&&B.oppAv){eq=B.oppAv;nm=B.oppNm||''}else if(B.mode==='sei'&&SEI_EQ[B.k]){eq=SEI_EQ[B.k];nm=SEI[B.k].m}if(!eq)return;
+ if(B.mode==='dojo'&&DOJO[B.k]){const mo=mstOf(B.k);eq=mo.eq;nm=mo.m}else if(B.mode==='online'&&B.oppAv){eq=B.oppAv;nm=B.oppNm||''}else if(B.mode==='sei'&&SEI_EQ[B.k]){eq=SEI_EQ[B.k];nm=SEI[B.k].m}if(!eq)return;
  try{bMst=makeMaster(eq);bMst.position.set(4.3,0,-1.3);bMst.rotation.y=Math.atan2(-8.4,7.6);const lb=labelSprite(nm,'#2b2d6e',1.3);lb.position.set(0,2.55,0);lb.scale.multiplyScalar(1/1.15);bMst.add(lb);bsc.add(bMst)}catch(e){bMst=null}}
 
 /* ===== 全クリアの 目標 ===== */
