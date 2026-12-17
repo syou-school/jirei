@@ -150,6 +150,7 @@ h3{margin:12px 0 5px;font-size:15px}
 #qc .qt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700}
 #qc .qs{font-size:clamp(20px,5vw,28px);text-align:center;margin:14px 0 4px;line-height:1.35}
 #qc .qs u{text-decoration:none;border-bottom:4px solid var(--ver)}
+#qc .qs .kBig,.kBig{display:block;font-size:clamp(84px,22vw,128px)!important;line-height:1.1;margin:4px auto;font-weight:600;color:#1d1d2b}@media(max-height:620px){#qc .qs .kBig{font-size:clamp(64px,14vh,96px)!important}}
 #qc .qa{font-size:13px;text-align:center;color:var(--mute);margin-bottom:10px}
 #qc .ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #qc .ch button{font-size:20px;min-height:52px;background:#eef6ff;border:3px solid #cfe4ff}
@@ -433,7 +434,7 @@ const kata2hira=t=>[...t].map(c=>c>='ァ'&&c<='ヶ'?String.fromCharCode(c.charCo
 const readsOf=x=>[...x.kun.map(t=>t.replace(/[()]/g,'')),...x.on.map(kata2hira)];
 const mainReads=x=>{const r=[];if(x.kun.length&&!KADD.includes(x.k+'k'))r.push(x.kun[0].replace(/[()]/g,''));if(x.on.length)r.push(kata2hira(x.on[0]));return r};
 function makeKQ(k){
- const x=KJ[KI[k]],rs=mainReads(x),big=`<span class="k" style="font-size:2em">${k}</span>`;
+ const x=KJ[KI[k]],rs=mainReads(x),big=`<span class="k kBig">${k}</span>`;
  if(!rs.length||Math.random()<.3){const n=x.st;return{id:'K|'+k,type:'bushu',s:big,a:'この字は なんかくで書く？',ans:n+'画',ch:shuf([n,n+1,n>2?n-1:n+2,n+(n>2?2:3)]).map(v=>v+'画'),ex:`「${k}」は ${n}画`}}
  const ans=rs[ri(rs.length)],set=new Set(readsOf(x)),ds=[];let guard=0;
  while(ds.length<3&&guard++<300){const y=KJ[ri(KJ.length)];if(y.g>Math.max(x.g,2)+1)continue;const rr=mainReads(y);if(!rr.length)continue;const c=rr[ri(rr.length)];if(!set.has(c)&&!ds.includes(c)&&!QBAN.has(c))ds.push(c)}
@@ -919,12 +920,12 @@ function makeQ(grade,type,forceIdx){
  }
  const r=pool[i],id=grade+'|'+type+'|'+i;
  const ul=s=>esc(s).replace(/\[(.+?)\]/,'<u class="nf">$1</u>');
- if(r[5]&&typeof r[5]==='object'){const o=r[5],wd=/^(tai|rui|kou)$/.test(o.f);return{id,type,s:wd?`<span class="k nf" style="font-size:1.6em">${esc(r[0].replace(/[\[\]]/g,''))}</span>`:ul(r[0]),a:o.a,ans:r[1],ch:shuf(r.slice(1,5)),ex:o.ex,f:o.f,lab:o.lab,w:wd?r[0].replace(/[\[\]]/g,''):undefined}}
+ if(r[5]&&typeof r[5]==='object'){const o=r[5],wd=/^(tai|rui|kou)$/.test(o.f);if(o.f==='kaku'||o.f==='bu')return{id,type,s:`<span class="k kBig">${esc(r[0].replace(/[\[\]]/g,''))}</span>`,a:o.a,ans:r[1],ch:shuf(r.slice(1,5)),ex:o.ex,f:o.f,lab:o.lab};return{id,type,s:wd?`<span class="k nf" style="font-size:1.6em">${esc(r[0].replace(/[\[\]]/g,''))}</span>`:ul(r[0]),a:o.a,ans:r[1],ch:shuf(r.slice(1,5)),ex:o.ex,f:o.f,lab:o.lab,w:wd?r[0].replace(/[\[\]]/g,''):undefined}}
  if(type==='read')return{id,type,s:ul(r[0]),a:'せんの字の よみかたは？',ans:r[1],ch:shuf(r.slice(1,5)),w:(r[0].match(/\[(.+?)\]/)||[])[1],ex:`${r[0].replace(/[\[\]]/g,'')}（${r[1]}）`};
  if(type==='write')return{id,type,s:ul(r[0]),a:'せんのところを 漢字で書くと？',ans:r[1],ch:shuf(r.slice(1,5)),w:r[1],ex:r[0].replace(/\[.+?\]/,r[1])};
- if(type==='bushu'&&LOWK(grade)){const n=+r[1],c=shuf([n,n+1,n>2?n-1:n+2,n+(n>2?2:3)]).map(x=>x+'画');return{id,type,s:`<span class="k" style="font-size:1.8em">${r[0]}</span>`,a:'この字は なんかくで書く？',ans:n+'画',ch:c,ex:`「${r[0]}」は ${n}画`}}
+ if(type==='bushu'&&LOWK(grade)){const n=+r[1],c=shuf([n,n+1,n>2?n-1:n+2,n+(n>2?2:3)]).map(x=>x+'画');return{id,type,s:`<span class="k kBig">${r[0]}</span>`,a:'この字は なんかくで書く？',ans:n+'画',ch:c,ex:`「${r[0]}」は ${n}画`}}
  if(type==='yoji'&&HANT(grade))return{id,type,s:`<span class="k" style="font-size:1.6em">${r[0]}</span>`,a:'はんたいの いみの字は どれ？',ans:r[1],ch:shuf(r.slice(1,5)),ex:`${r[0]} ⇔ ${r[1]}`};
- if(type==='bushu'){const ds=shuf(BUSHU_NAMES.filter(n=>n!==r[2])).slice(0,3);return{id,type,s:`<span class="k" style="font-size:1.8em">${r[0]}</span>`,a:'この字の ぶしゅの名前は？',ans:r[2],ch:shuf([r[2],...ds]),ex:`「${r[0]}」の部首は ${r[1]}（${r[2]}）`}}
+ if(type==='bushu'){const ds=shuf(BUSHU_NAMES.filter(n=>n!==r[2])).slice(0,3);return{id,type,s:`<span class="k kBig">${r[0]}</span>`,a:'この字の ぶしゅの名前は？',ans:r[2],ch:shuf([r[2],...ds]),ex:`「${r[0]}」の部首は ${r[1]}（${r[2]}）`}}
  return{id,type,s:`<span class="k">${esc(r[0]).replace(/\[.+?\]/,'□')}</span>`,a:'□に入る字は どれ？',ans:r[1],ch:shuf(r.slice(1,5)),w:r[0].replace(/[\[\]]/g,''),ex:`${r[0].replace(/[\[\]]/g,'')}：${(typeof YOJI_KID!=='undefined'&&YOJI_KID[r[0].replace(/[\[\]]/g,'')])||r[5]}`};
 }
 
