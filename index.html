@@ -3725,6 +3725,60 @@ function lvDress(o,sp,lv){
 {const _mm=makeMon;makeMon=function(sp,lv){const o=_mm(sp,lv);try{lvDress(o,sp,lv)}catch(e){console.warn(e)}glossify(o);return o}}
 {const _ma=makeAvatar;makeAvatar=function(eq){const o=_ma(eq);glossify(o,1.25);return o}}
 envApply();
+/* ===== 見た目：アニメ調トゥーン（ふだん）＋ 見せ場だけ 光のにじみ ===== */
+/* 軽量化モードでは どちらも 使わない（今までの 表示に もどる）*/
+const TOON={on:false,fr:0,mc:new WeakMap(),cc:new WeakMap(),oc:new Map()};
+TOON.grad=(()=>{const d=new Uint8Array([95,95,95,255,190,190,190,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})();
+// ふちの 光（字霊・人物だけ）
+function toonRim(m){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{float rr=1.-max(dot(normalize(vViewPosition),normalize(vNormal)),0.);gl_FragColor.rgb+=vec3(1.,.97,.9)*smoothstep(.62,.9,rr)*.22;}\n#include <tonemapping_fragment>')};m.customProgramCacheKey=()=>'toonrim'}
+function toonMat(m,chr){
+ const c=chr?TOON.cc:TOON.mc;let t=c.get(m);if(t)return t;
+ t=new THREE.MeshToonMaterial({gradientMap:TOON.grad,map:m.map||null,transparent:m.transparent,opacity:m.opacity,side:m.side,vertexColors:m.vertexColors,depthWrite:m.depthWrite,alphaTest:m.alphaTest,fog:m.fog});
+ t.color=m.color;if(m.emissive){t.emissive=m.emissive;t.emissiveIntensity=m.emissiveIntensity;t.emissiveMap=m.emissiveMap||null}
+ if(chr)toonRim(t);c.set(m,t);return t}
+// りんかく線（色は もとの色を こくしたもの・画面上で 同じ太さ）
+function toonOl(col){const k=col.getHexString();let m=TOON.oc.get(k);if(m)return m;const c=col.clone(),h={};c.getHSL(h);c.setHSL(h.h,Math.min(1,h.s*1.1+.1),Math.max(.06,h.l*.32));
+ m=new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 nc=projectionMatrix*vec4(normalize(normalMatrix*normal),0.);float L=length(nc.xy);if(L>1e-5)gl_Position.xy+=nc.xy/L*.0045*gl_Position.w*vec2(1.,1.6);}')};m.customProgramCacheKey=()=>'toonol';TOON.oc.set(k,m);return m}
+const toonChr=o=>{for(let p=o;p;p=p.parent)if(p.userData&&p.userData.chr)return true;return false};
+function toonize(root){if(!root)return;root.traverse(o=>{
+ if(!o.isMesh||o.isInstancedMesh||o.userData.ol||o.userData.tn)return;const om=o.material;if(!om)return;
+ if(Array.isArray(om)){if(!om.some(m=>m.isMeshStandardMaterial))return;const chr=toonChr(o);o.userData.tn=om;o.material=om.map(m=>m.isMeshStandardMaterial?toonMat(m,chr):m);return}
+ if(!om.isMeshStandardMaterial)return;const chr=toonChr(o);o.userData.tn=om;o.material=toonMat(om,chr);
+ if(chr&&!om.transparent&&o.visible&&o.geometry&&o.geometry.attributes.normal){const ol=new THREE.Mesh(o.geometry,toonOl(om.color));ol.userData.ol=1;ol.castShadow=false;ol.receiveShadow=false;ol.raycast=()=>{};o.add(ol)}})}
+function untoon(root){if(!root)return;const rm=[];root.traverse(o=>{if(o.userData.ol)rm.push(o);else if(o.userData.tn){o.material=o.userData.tn;delete o.userData.tn}});rm.forEach(o=>o.parent&&o.parent.remove(o))}
+function toonApply(){const on=!CFG.lite;TOON.on=on;[field,bsc].forEach(sc=>on?toonize(sc):untoon(sc));if(EVO&&EVO.sc)on?toonize(EVO.sc):untoon(EVO.sc)}
+// キャラクターに しるし（りんかく線・ふちの光は キャラクターだけ）
+{const _mm=makeMon;makeMon=function(sp,lv){const o=_mm(sp,lv);o.userData.chr=1;if(TOON.on)toonize(o);return o}}
+{const _ma=makeAvatar;makeAvatar=function(eq,raw){const o=_ma(eq,raw);o.userData.chr=1;if(TOON.on)toonize(o);return o}}
+{const _mk=makeMaster;makeMaster=function(eq){const o=_mk(eq);if(o){o.userData.chr=1;if(TOON.on)toonize(o)}return o}}
+{const _mp=makePet;makePet=function(k){const o=_mp(k);if(o){o.userData.chr=1;if(TOON.on)toonize(o)}return o}}
+{const _mo=makeMount;makeMount=function(k){const o=_mo(k);if(o){o.userData.chr=1;if(TOON.on)toonize(o)}return o}}
+{const _al=applyLite;applyLite=function(){_al();try{toonApply()}catch(e){console.warn(e)}}}
+/* 光のにじみ（進化・字王の式・タイトル・伝説の字霊との バトルだけ）*/
+const GLOW={pp:null,ok:!!R.capabilities.isWebGL2};
+function glowWant(){if(CFG.lite||!GLOW.ok)return false;if(EVO)return true;if(!S&&TITLE)return true;return inBattle&&bMons.some(o=>o&&o.userData.leg)}
+function glowMake(){
+ const opt={type:THREE.HalfFloatType,depthBuffer:true};const main=new THREE.WebGLMultisampleRenderTarget(4,4,opt);
+ const lo={type:THREE.HalfFloatType,depthBuffer:false},a=new THREE.WebGLRenderTarget(4,4,lo),b=new THREE.WebGLRenderTarget(4,4,lo);
+ const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:f,depthTest:false,depthWrite:false});
+ const thr=mk({t:{value:null},px:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 px;varying vec2 vUv;vec3 s(vec2 o){vec3 c=texture2D(t,vUv+o*px).rgb;float l=max(c.r,max(c.g,c.b));return c*smoothstep(1.7,2.5,l);}void main(){gl_FragColor=vec4((s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25,1.);}');
+ const bl=mk({t:{value:null},d:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}');
+ const co=mk({tS:{value:null},tB:{value:null}},'uniform sampler2D tS,tB;varying vec2 vUv;vec3 toS(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(.41666))-.055,step(.0031308,c));}void main(){vec3 c=toS(texture2D(tS,vUv).rgb+texture2D(tB,vUv).rgb*.6);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1);c=(c-.5)*1.05+.5;vec2 q=vUv-.5;c*=1.-.25*dot(q,q)*1.6;gl_FragColor=vec4(clamp(c,0.,1.),1.);}');
+ const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),thr);q.frustumCulled=false;const qs=new THREE.Scene();qs.add(q);
+ return{main,a,b,thr,bl,co,q,qs,qc:new THREE.OrthographicCamera(-1,1,1,-1,0,1),w:0,h:0}}
+{const _r=R.render.bind(R),v2=new THREE.Vector2();
+ R.render=function(sc,c){
+  if(R.getRenderTarget()!==null||!glowWant())return _r(sc,c);
+  let p=GLOW.pp;if(!p){try{p=GLOW.pp=glowMake()}catch(e){GLOW.ok=false;return _r(sc,c)}}
+  R.getDrawingBufferSize(v2);const w=v2.x|0,h=v2.y|0;if(p.w!==w||p.h!==h){p.w=w;p.h=h;p.main.setSize(w,h);p.a.setSize(Math.max(2,w>>2),Math.max(2,h>>2));p.b.setSize(Math.max(2,w>>2),Math.max(2,h>>2))}
+  R.setRenderTarget(p.main);_r(sc,c);
+  p.q.material=p.thr;p.thr.uniforms.t.value=p.main.texture;p.thr.uniforms.px.value.set(1/w,1/h);R.setRenderTarget(p.a);_r(p.qs,p.qc);
+  p.q.material=p.bl;const lw=p.a.width,lh=p.a.height;for(const s of[1,2]){p.bl.uniforms.t.value=p.a.texture;p.bl.uniforms.d.value.set(s/lw,0);R.setRenderTarget(p.b);_r(p.qs,p.qc);p.bl.uniforms.t.value=p.b.texture;p.bl.uniforms.d.value.set(0,s/lh);R.setRenderTarget(p.a);_r(p.qs,p.qc)}
+  p.q.material=p.co;p.co.uniforms.tS.value=p.main.texture;p.co.uniforms.tB.value=p.a.texture;R.setRenderTarget(null);_r(p.qs,p.qc)};
+}
+// 新しく 出てきた もの（季節の かざり・進化の 舞台など）も 0.5秒ごとに トゥーンへ
+{const _gt=gfxTick;gfxTick=function(dt,tt,c){_gt(dt,tt,c);if(TOON.on&&++TOON.fr%30===0){if(EVO&&EVO.sc)toonize(EVO.sc);else toonize(inBattle?bsc:field)}}}
+toonApply();
 /* ===== 道場・字聖 ===== */
 const DOJO=[
  {n:'岩山道場',m:'師範 ゴウザン',e:'土',lv:8,acc:.55,sp:['石','山','岩'],ch:'岩'},
