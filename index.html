@@ -4981,6 +4981,8 @@ async function towerRun(k){
 }
 /* ===== ぬしの塔：週がわりの 字霊のぬし（みんなで 協力 ／ ひとりで）===== */
 TMETA['ぬしを たおした字士']={r:3,i:'👹',c:'#7a3ab0',fx:{atk:3}};
+/* ぬしの こうげき：まちがえると くらう。2問ごとに 上がる（10→14→18→22→26 上限）。小1・2年は ×0.8。自分の HP 100 */
+const NU_PHP=100,nuPow=i=>Math.round(Math.min(26,10+Math.floor(i/2)*4)*((S.year||6)<=2?.8:1));
 const NU_RUNS=3,NU_Q=10,NU_MISS=3,NU_BASE=100,NU_SOLO=3000,NU_PER=3000;
 const nuWeek=()=>{const t=Date.now()+9*3600e3;return'w'+Math.floor((t/86400e3+3)/7)};/* 月曜はじまり（日本時間）*/
 /* みんなの ぬしの HP（固定）：12/21の週 50000、12/28の週から 80000 */
@@ -5002,7 +5004,7 @@ function nuReward(kind,w){
  const tn='ぬしを たおした字士';if(!S.titles.includes(tn)){S.titles.push(tn);S.newTitles.push(tn)}m+=`　称号「${tn}」`;return m}
 async function openNushi(){
  const w=nuWeek(),el=nuEl(w),so=nuSolo(w),dy=nuDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
- const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el)}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b></div><p class="muted" style="font-size:12px;margin:2px">八つの首を もつ 大蛇の ぬし。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ 3回 まちがえると 1回 おわり（1回＝${NU_Q}問）。</p>
+ const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el)}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b></div><p class="muted" style="font-size:12px;margin:2px">八つの首を もつ 大蛇の ぬし。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ まちがえると ぬしの こうげきを くらうよ（HP100）。ぬしは だんだん 強くなる（1回＝${NU_Q}問）。</p>
  <p style="margin:4px"><b>今の ダメージ ${mul.toFixed(2)}倍</b> <small class="muted">（読み・書き・部首の塔 合計 ${nuFloors()}/90階。上るほど 最大1.5倍まで 上がるよ）</small></p><p style="margin:2px">今日 ちょうせん できるのは あと <b>${left}回</b></p></div>`;
  const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
  const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 今週の ぬしを たおした！':`のこり HP ${so.hp}/${NU_SOLO}`}</p>${bar(so.hp,NU_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-nu="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
@@ -5020,12 +5022,16 @@ async function openNushi(){
 }
 async function nuRun(mode){
  const w=nuWeek(),dy=nuDay();if(dy.n>=NU_RUNS)return toast('今日の ちょうせんは おわり。また あした！');
- closePanel();dy.n++;save();const mul=nuMul(),types=['read','write','bushu'];let dmg=0,miss=0,ok=0;
- for(let i=0;i<NU_Q&&miss<NU_MISS;i++){
-  const r=await ask(S.grade,types[i%3],{label:`👹 ${nuName(w)}　${i+1}/${NU_Q}　ダメージ合計 ${dmg}　❤️${'●'.repeat(NU_MISS-miss)}${'○'.repeat(miss)}`,quit:'やめる',noAuto:1});
+ closePanel();dy.n++;save();const mul=nuMul(),types=['read','write','bushu'];let dmg=0,ok=0,hp=NU_PHP,pow0=0;
+ for(let i=0;i<NU_Q&&hp>0;i++){
+  const pw=nuPow(i),up=pw>pow0&&i>0;pow0=pw;
+  const lab=`👹 ${nuName(w)}　${i+1}/${NU_Q}　ダメージ合計 ${dmg}　❤️ HP ${hp}/${NU_PHP}　ぬしの こうげき ${pw}`;
+  const r=await ask(S.grade,types[i%3],{label:(up?'🔥 ぬしの 力が さらに みなぎっている…！　':'')+lab,quit:'やめる',noAuto:1});
   if(r.quit)break;
-  if(r.ok){ok++;const d=Math.round(NU_BASE*mul*(r.hand&&!r.hinted?1.5:1)*(r.hinted?.5:1)*(.9+Math.random()*.2));dmg+=d;try{sfx('crit')}catch(e){}}else{miss++;try{sfx('ng')}catch(e){}}
+  if(r.ok){ok++;const d=Math.round(NU_BASE*mul*(r.hand&&!r.hinted?1.5:1)*(r.hinted?.5:1)*(.9+Math.random()*.2));dmg+=d;try{sfx('crit')}catch(e){}}
+  else{hp=Math.max(0,hp-pw);try{sfx('ng')}catch(e){}}
  }
+ if(hp<=0)toast('ぬしの こうげきで たおれてしまった…',true);
  const c=ok&&mode==='solo'?earn(ok*2):0;if(mode!=='solo'&&ok){S.nuC=S.nuC||{};S.nuC[w]=(S.nuC[w]||0)+ok}let msg=`${nuName(w)}に ${dmg}ダメージ！（${ok}問 正解${c?`・${c}漢`:''}）`;
  if(mode==='solo'){const so=nuSolo(w);if(so.hp>0){so.hp=Math.max(0,so.hp-dmg);if(so.hp<=0){msg+=`　🎉 ぬしを たおした！ `+nuReward('solo');try{jingle('lvl')}catch(e){}}}}
  else{const okW=await nuAdd(w,dmg);if(!okW)msg+='　（サーバーに 送れなかったよ）'}
