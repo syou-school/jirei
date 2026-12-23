@@ -1709,31 +1709,42 @@ function strokeMatch(u,m,loose){
  const f=avg(A,B),Br=B.slice().reverse(),r=avg(A,Br);
  const se=(X,Y)=>Math.hypot(X[0][0]-Y[0][0],X[0][1]-Y[0][1])<30*tol&&Math.hypot(X[19][0]-Y[19][0],X[19][1]-Y[19][1])<30*tol;
  if(f<19*tol&&se(A,B))return 1;
- if(r<19*tol&&se(A,Br))return -1;
+ if(r<19*tol&&se(A,Br)&&(HJ.v<3||lu<lm*1.7+12))return -1;
  return 0;
 }
 function fitXf(pairs){ // 書いた 線 → 見本 の 大きさ・位置の ずれを 計算
  if(!pairs.length)return p=>p;let U=[],M=[];pairs.forEach(([u,m])=>{U=U.concat(resamp(u,12));M=M.concat(resamp(m,12))});
  const n=U.length,ux=U.reduce((s,p)=>s+p[0],0)/n,uy=U.reduce((s,p)=>s+p[1],0)/n,mx=M.reduce((s,p)=>s+p[0],0)/n,my=M.reduce((s,p)=>s+p[1],0)/n;
  let num=0,den=0;for(let i=0;i<n;i++){const a=U[i][0]-ux,b=U[i][1]-uy;num+=a*(M[i][0]-mx)+b*(M[i][1]-my);den+=a*a+b*b}
- let sc=pairs.length>=2&&den>200?num/den:1;sc=Math.max(.6,Math.min(1.6,sc));
+ let sc=pairs.length>=2&&den>200?num/den:1;if(pairs.length===1&&HJ.v>=3){const lu=plen(pairs[0][0]),lm=plen(pairs[0][1]);if(lu>10&&lm>10)sc=lm/lu}sc=Math.max(HJ.v>=3?.4:.6,Math.min(HJ.v>=3?2.2:1.6,sc));
  return p=>p.map(([x,y])=>[mx+(x-ux)*sc,my+(y-uy)*sc]);
 }
 /* 1画の 判定（パッドと テストで 共通）。acc/pairs を 更新して 'ok'|'dirOk'|'orderOk'|'dir'|'order'|'bad' を かえす */
-const HJ={v:2,
+const HJ={v:3,
  allow:n=>HJ.v>=2?Math.max(1,Math.ceil(n/5)):Math.max(1,Math.ceil(n/8)),
  judge1(u0,st,acc,pairs,e,loose){
   const raw=u0;let u=fitXf(pairs)(u0);const t2=HJ.v>=2;
   let m=strokeMatch(u,st[e],loose);
   /* まだ 基準の 画が 少ない ときは、位置の ずれを なおして もう一度 くらべる（はじめの 画が 小さい・はしに 書いた） */
   if(t2&&m===0&&pairs.length<2){const A=resamp(u0),B=resamp(st[e]);const ca=A.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]),cb=B.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]);
-   const la=plen(u0),lb=plen(st[e]),k=la>8?Math.max(.6,Math.min(1.7,lb/la)):1;const u2=u0.map(([x,y])=>[cb[0]+(x-ca[0])*k,cb[1]+(y-ca[1])*k]);const m2=strokeMatch(u2,st[e],loose);if(m2)m=m2}
-  if(m===1&&!loose){const se=stkScore(u,st[e]);for(let i=0;i<st.length;i++){if(acc[i]||i===e)continue;if(strokeMatch(u,st[i],false)===1&&stkScore(u,st[i])<se*.55){m=0;break}}}
+   const la=plen(u0),lb=plen(st[e]),k=la>8?Math.max(HJ.v>=3?.4:.6,Math.min(HJ.v>=3?2.4:1.7,lb/la)):1;const u2=u0.map(([x,y])=>[cb[0]+(x-ca[0])*k,cb[1]+(y-ca[1])*k]);const m2=strokeMatch(u2,st[e],loose);if(m2)m=m2}
+  const tryMerge=()=>{if(!(HJ.v>=3&&e+1<st.length&&!acc[e+1]))return false;{const a1=st[e],b1=st[e+1],gap=Math.hypot(a1[a1.length-1][0]-b1[0][0],a1[a1.length-1][1]-b1[0][1]);
+   if(gap<40){const mg=a1.concat(b1);let mm=strokeMatch(u,mg,loose);if(!mm&&pairs.length<2){const A=resamp(u0),B=resamp(mg);const ca=A.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]),cb=B.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]);const la=plen(u0),lb=plen(mg),k=la>8?Math.max(.4,Math.min(2.4,lb/la)):1;mm=strokeMatch(u0.map(([x,y])=>[cb[0]+(x-ca[0])*k,cb[1]+(y-ca[1])*k]),mg,loose)}
+    if(mm===1){acc[e]=acc[e+1]=true;const A=resamp(raw,24),r=plen(a1)/(plen(a1)+plen(b1)),h=Math.max(2,Math.min(22,Math.round(r*23)));pairs.push([A.slice(0,h+1),a1]);pairs.push([A.slice(h),b1]);return true}}}return false};
+  if(m===1&&HJ.v>=3&&e+1<st.length&&!acc[e+1]&&plen(u)>plen(st[e])*1.25){const sv=acc.slice(),pv=pairs.length;if(tryMerge()){const a1=st[e],mg=a1.concat(st[e+1]);if(stkScore(u,mg)<stkScore(u,a1))return'merged';acc[e]=sv[e];acc[e+1]=sv[e+1];pairs.length=pv}}
+  if(m===-1&&HJ.v>=3&&tryMerge())return'merged';
+  if(m===1&&!loose&&(pairs.length>=1||HJ.v<3)){const se=stkScore(u,st[e]);for(let i=0;i<st.length;i++){if(acc[i]||i===e)continue;if(strokeMatch(u,st[i],false)===1&&stkScore(u,st[i])<se*.55){m=0;break}}}
   if(m===1||(m===-1&&loose)){acc[e]=true;pairs.push([raw,m===-1?st[e].slice().reverse():st[e]]);return m===-1?'dirOk':'ok'}
   if(m===-1)return'dir';
+  if(tryMerge())return'merged';
+
   let best=-1,bs=1e9;st.forEach((p,i)=>{if(acc[i]||i===e)return;const mm=strokeMatch(u,p,loose);if(mm){const sc=stkScore(u,p);if(sc<bs){bs=sc;best=i}}});
   if(best>=0){if(loose){acc[best]=true;pairs.push([raw,st[best]]);return'orderOk'}HJ.best=best;return'order'}
   return'bad'}};
+/* 1画を 2回に 分けて 書いた（とちゅうで ペンが はなれた）ときは、前の 線と つなげて もう一度 見る */
+HJ.judgeSeq=(u,st,acc,pairs,e,loose,prev)=>{const r=HJ.judge1(u,st,acc,pairs,e,loose);if(r!=='bad'||!prev||HJ.v<3)return r;
+ const pe=prev[prev.length-1],gap=Math.hypot(u[0][0]-pe[0],u[0][1]-pe[1]);if(gap>14)return r;
+ const r2=HJ.judge1(prev.concat(u),st,acc,pairs,e,loose);return(r2==='ok'||r2==='dirOk'||r2==='orderOk'||r2==='merged')?'joined':r};
 const stkScore=(u,m)=>{const A=resamp(u),B=resamp(m);return A.reduce((s,p,i)=>s+Math.hypot(p[0]-B[i][0],p[1]-B[i][1]),0)/20};
 /* 書き順アニメ */
 function drawGrid(g,S2){g.clearRect(0,0,S2,S2);g.fillStyle='#fffdf6';g.fillRect(0,0,S2,S2);g.strokeStyle='#d8c9a8';g.lineWidth=2;g.strokeRect(1,1,S2-2,S2-2);g.setLineDash([6,6]);g.lineWidth=1;g.beginPath();g.moveTo(S2/2,0);g.lineTo(S2/2,S2);g.moveTo(0,S2/2);g.lineTo(S2,S2/2);g.stroke();g.setLineDash([])}
@@ -1760,14 +1771,14 @@ function showOrder(k){
 /* 手書きの 問題 */
 function handPad(host,word,opt){
  // opt: {strict, trace, onDone({miss,order,dir,gaveUp})}
- const ks=Array.from(word);let ki=0,miss=0,order=0,dir=0,gaveUp=false,fails=0,hintAll=!!opt.trace,done=false;
+ const ks=Array.from(word);let ki=0,miss=0,order=0,dir=0,gaveUp=false,fails=0,hintAll=!!opt.trace,done=false,prevBad=null;
  const W=Math.max(180,Math.min(300,Math.floor(Math.min(innerWidth*.72,innerHeight*(innerHeight<760?.34:.42)))));
  host.innerHTML=`<div class="hpTop">${ks.map((c,i)=>`<span class="hpk" data-i="${i}">${i<ki?c:'？'}</span>`).join('')}</div><canvas class="hpad" width="${W*2}" height="${W*2}" style="width:${W}px;height:${W}px"></canvas><div class="hpMsg muted">マスの中に 1画ずつ 書いてね（${opt.strict?'書き順も チェック':'形を チェック'}）</div><div class="row" style="justify-content:center;gap:6px"><button class="ghost" id="hpGive">わからない（見本を なぞる）</button>${opt.sw?'<button class="ghost" id="hpSw">🔄 選ぶ問題に する</button>':''}</div>`;
  const cv=host.querySelector('canvas'),g=cv.getContext('2d'),S2=cv.width,sc=S2/109,msg=host.querySelector('.hpMsg');
  let st,acc,cur=null,flash=null;
  const lw=S2*.055;
  let pairs=[];
- function setK(){st=stkOf(ks[ki]);acc=st.map(()=>false);fails=0;pairs=[];host.querySelectorAll('.hpk').forEach((e,i)=>{e.textContent=i<ki?ks[i]:'？';e.classList.toggle('on',i===ki)});draw()}
+ function setK(){st=stkOf(ks[ki]);acc=st.map(()=>false);fails=0;pairs=[];prevBad=null;host.querySelectorAll('.hpk').forEach((e,i)=>{e.textContent=i<ki?ks[i]:'？';e.classList.toggle('on',i===ki)});draw()}
  const nextIdx=()=>acc.indexOf(false);
  function draw(){
   drawGrid(g,S2);
@@ -1802,12 +1813,14 @@ function handPad(host,word,opt){
  function say(t,c){msg.innerHTML=t;msg.style.color=c||''}
  function judge(u){
   const e=nextIdx();if(e<0)return;
-  const loose=!opt.strict,raw=u,res=HJ.judge1(u,st,acc,pairs,e,loose);
+  const loose=!opt.strict,raw=u,prev=prevBad;prevBad=null;let res=HJ.judgeSeq(u,st,acc,pairs,e,loose,prev);
+  if(res==='joined'){miss=Math.max(0,miss-1);fails=0;flash=null;sfx('coin');say('いいね！（とちゅうで ペンが はなれても だいじょうぶ）','#2b8a44');return after()}
+  if(res==='merged'){fails=0;sfx('coin');say('いいね！ 2画 まとめて 書けたよ。ほんとうは 1画ずつ はなして 書こう','#2b8a44');return after()}
   if(res==='ok'||res==='dirOk'){if(res==='dirOk')dir++;fails=0;sfx('coin');say(res==='dirOk'?'形は OK！ でも 書く向きが 反対だよ':'いいね！','#2b8a44');return after()}
   if(res==='orderOk'){order++;fails=0;sfx('coin');say(`形は OK！ でも 書き順は ${e+1}画目が 先だよ`,'#c77700');return after()}
   if(res==='dir'){miss++;fails++;dir++;sfx('ng');say('書く 向きが 反対だよ。赤い 点から 書こう','#c4301c');flash={p:st[e],c:'#f0a08c'};draw();return}
   if(res==='order'){order++;miss++;fails++;sfx('ng');say(`書き順が ちがうよ。${e+1}画目は ここ！`,'#c4301c');flash={p:st[e],c:'#f0a08c'};fails=Math.max(fails,2);draw();return}
-  miss++;fails++;sfx('ng');say(fails>=2?'うすい 線を なぞってみよう。赤い 点から 書くよ':'形が ちがうみたい。もう一回！','#c4301c');badStroke(raw);
+  prevBad=raw;miss++;fails++;sfx('ng');say(fails>=2?'うすい 線を なぞってみよう。赤い 点から 書くよ':'形が ちがうみたい。もう一回！','#c4301c');badStroke(raw);
  }
  function after(){draw();if(nextIdx()>=0)return;
   host.querySelector(`.hpk[data-i="${ki}"]`).textContent=ks[ki];
