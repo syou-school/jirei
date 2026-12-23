@@ -2814,12 +2814,56 @@ function legGone(w,how){
  const i=LEGW.indexOf(w);if(i>=0){field.remove(w.o);LEGW.splice(i,1)}
  if(how==='win'){S.legD=S.legD||{};S.legD[w.sp]=today();setTimeout(()=>toast(`${SP[w.sp].n}は 光に なって 消えた… また 明日 あらわれるかも`,true),1800)}
 }
-/* ぬしの子（ぬしの塔の ごほうび限定）：伝説の 小さい すがた。伝説あつかい しない */
-const NU_IDS=[];LEG_IDS.forEach(lid=>{const L=SP[lid],s={e:L.e,hp:Math.round(L.hp*.72*100)/100,at:Math.round(L.at*.72*100)/100,df:Math.round(L.df*.72*100)/100,nu:1,lid};
- for(const f of['g','on','kun'])Object.defineProperty(s,f,{get(){return SP[lid][f]},configurable:true});
- Object.defineProperty(s,'n',{get(){return'チビ'+SP[lid].n},configurable:true});Object.defineProperty(s,'d',{get(){return'ぬしの塔で みんなと 力を 合わせた しるし。'+SP[lid].n+'の 子ども。'},configurable:true});
- Object.defineProperty(s,'L',{get(){return SP[lid].L},configurable:true});NU_IDS.push(SP.length);SP.push(s)});
-{const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nu){const o=makeLegend(sp);o.scale.multiplyScalar(.5);const B=o.userData.B||o;B.scale.set(B.scale.x*1.12,B.scale.y*.88,B.scale.z*.92);return o}return _mm(sp,lv)}}
+/* ===== ぬし（八つの首の 大蛇）とチビオロチ ===== */
+const NU_EL=['木','火','土','人','水'],NU_ELN={木:'ミドリ',火:'ホムラ',土:'イワ',人:'カゲ',水:'ミズチ'};
+const NU_BODY={木:'#0c1a0e',火:'#1c0606',土:'#1a1208',人:'#120a1a',水:'#060e1e'};
+function makeOrochi(el,cute){
+ const G=new THREE.Group(),B=new THREE.Group();G.add(B);G.userData.B=B;
+ const add=(g,m,x,y,z,P=B)=>{const o=mesh(g,m,x,y,z);P.add(o);return o};
+ const bc=NU_BODY[el]||'#2a1f33',ac=ELC[el]||'#b07aff';
+ const body=cute?M(new THREE.Color(bc).lerp(new THREE.Color(ac),.45),{roughness:.5}):M(bc,{roughness:.3,metalness:.35}),belly=cute?M(new THREE.Color(ac).lerp(new THREE.Color('#fff6dc'),.6),{roughness:.6}):M('#3a0610',{roughness:.5,emissive:'#2a0008',emissiveIntensity:.5}),
+  spk=M(ac,{emissive:ac,emissiveIntensity:cute?.3:.7,roughness:.3}),eye=cute?M('#1d1a2e',{roughness:.2}):new THREE.MeshBasicMaterial({color:'#ff3a1a'}),
+  fang=M('#f4efe4',{roughness:.3}),mouth=M('#5a0a14',{roughness:.6}),tongue=M('#d8202c',{roughness:.5});
+ const N=cute?3:8,R=cute?.9:1;
+ const bs=cute?.72:1;const bd=add(new THREE.SphereGeometry(1.25*R*bs,22,16),body,0,.9*R*bs,-.2);bd.scale.set(1.15,.75,1.3);add(new THREE.SphereGeometry(1.0*R*bs,18,12),belly,0,.7*R*bs,.35*bs).scale.set(1,.6,1);
+ for(let i=0;i<(cute?3:9);i++){const a=-1.2+i*(2.4/((cute?3:9)-1)),c=add(new THREE.ConeGeometry(.12*R,.45*R,6),spk,Math.sin(a)*.9*R,1.55*R,-.3-Math.cos(a)*.6*R);c.rotation.x=-.4}
+ const heads=[];
+ for(let k=0;k<N;k++){
+  const t=N===1?.5:k/(N-1),ang=(t-.5)*(cute?1.6:3.1),h=(cute?2.1:3.0+((k*37)%5)*.32)*R,rr=(cute?1.1:1.6+((k*13)%3)*.25)*R;
+  const p0=new THREE.Vector3(Math.sin(ang)*.7*R*(cute?.6:1),(cute?.8:1.1)*R,Math.cos(ang)*.4*R),p1=new THREE.Vector3(Math.sin(ang)*rr*.8,h*.55,Math.cos(ang)*rr*.5-.2),p2=new THREE.Vector3(Math.sin(ang)*rr,h,Math.cos(ang)*rr*.9+.3);
+  const cv=new THREE.CatmullRomCurve3([p0,p1,new THREE.Vector3((p1.x+p2.x)/2,h*.85,(p1.z+p2.z)/2+.25),p2]);
+  const nk=add(new THREE.TubeGeometry(cv,24,(cute?.26:.3)*R,10,false),body,0,0,0);
+  for(let j=1;j<6;j++){const q=cv.getPoint(j/6.2),c=add(new THREE.ConeGeometry(.07*R,.25*R,5),spk,q.x,q.y+.26*R,q.z-.12*R);c.rotation.x=-.5}
+  const hg=new THREE.Group();hg.position.copy(p2);hg.rotation.y=ang*.6;hg.rotation.x=cute?.1:.4;B.add(hg);hg.userData.base={x:p2.x,y:p2.y,z:p2.z,ph:k*1.3};heads.push(hg);
+  const hs=cute?1.25:1;
+  const hd=add(new THREE.SphereGeometry(.42*R*hs,16,12),body,0,0,.1,hg);hd.scale.set(1,.8,1.35);
+  const sn=add(new THREE.SphereGeometry(.3*R*hs,12,10),body,0,-.05,.55*hs,hg);sn.scale.set(.9,.55,1.3);
+  if(!cute){const jw=add(new THREE.SphereGeometry(.26*R,12,8),body,0,-.3,.5,hg);jw.scale.set(.85,.35,1.25);jw.rotation.x=.35;add(new THREE.SphereGeometry(.22*R,10,8),mouth,0,-.2,.55,hg).scale.set(.8,.35,1.1);
+   for(const sx of[-1,1]){const f=add(new THREE.ConeGeometry(.045,.22,6),fang,sx*.14,-.2,.82,hg);f.rotation.x=Math.PI;add(new THREE.ConeGeometry(.035,.15,6),fang,sx*.1,-.33,.78,hg)}
+   const tg=add(new THREE.CylinderGeometry(.02,.03,.4,5),tongue,0,-.28,1.0,hg);tg.rotation.x=1.3;for(const sx of[-1,1]){const tf=add(new THREE.ConeGeometry(.025,.14,4),tongue,sx*.04,-.33,1.2,hg);tf.rotation.set(1.6,0,sx*.4)}
+   for(const sx of[-1,1]){const br=add(new THREE.BoxGeometry(.24,.06,.12),body,sx*.18,.22,.36,hg);br.rotation.z=sx*.45;br.rotation.y=-sx*.2;
+    const hn=add(new THREE.ConeGeometry(.07,.42,6),M('#1a1018',{roughness:.4}),sx*.2,.36,-.05,hg);hn.rotation.set(-.9,0,sx*.35)}}
+  else{for(const sx of[-1,1]){add(new THREE.SphereGeometry(.06,8,6),M('#ff9aae'),sx*.33,-.06,.6,hg).scale.set(1,.6,.4);add(new THREE.ConeGeometry(.035,.1,5),fang,sx*.08,-.22,1.0,hg).rotation.x=Math.PI}
+   const hn=add(new THREE.ConeGeometry(.07,.2,6),spk,0,.36,.05,hg);hn.rotation.x=-.4}
+  for(const sx of[-1,1]){const e=add(new THREE.SphereGeometry((cute?.11:.1)*R,10,8),eye,sx*(cute?.22:.2),cute?.12:.14,cute?.66:.42,hg);e.scale.set(cute?.85:1.5,cute?1.1:.5,.6);if(cute)add(new THREE.SphereGeometry(.035,6,4),new THREE.MeshBasicMaterial({color:'#fff'}),sx*.22+.03,.17,.72,hg);else{e.rotation.z=sx*.35;if(!window.__GLT){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);window.__GLT=new THREE.CanvasTexture(c)}const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__GLT,color:'#ff2a00',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.setScalar(.32);gl.position.set(sx*.2,.15,.48);hg.add(gl)}}
+ }
+ /* しっぽ（8本）*/
+ for(let k=0;k<(cute?3:8);k++){const a=Math.PI+(k/((cute?3:8)-1)-.5)*1.4,p=[new THREE.Vector3(Math.sin(a)*.6*R,.6*R,-.6*R+Math.cos(a)*.2)];for(let j=1;j<4;j++)p.push(new THREE.Vector3(Math.sin(a)*(.6+j*.55)*R,(.5-j*.13)*R+Math.sin(j+k)*.15,(-.6-j*.5)*R+Math.cos(a)*.3));const tc=new THREE.CatmullRomCurve3(p);add(new THREE.TubeGeometry(tc,16,(cute?.14:.18)*R,8,false),body,0,0,0);const e=tc.getPoint(1);add(new THREE.ConeGeometry(.12*R,.4*R,6),spk,e.x,e.y,e.z).rotation.x=-1.5}
+ /* 邪悪な オーラ：黒むらさきの もや と 赤い 火の粉 */
+ const auraT=[];if(!cute){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(60,0,80,.85)');gr.addColorStop(1,'rgba(20,0,30,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const tx=new THREE.CanvasTexture(cv);
+  for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:.7}));const a=i/14*6.28;sp.position.set(Math.cos(a)*2.2,.4+(i%3)*.5,Math.sin(a)*1.8);sp.scale.setScalar(1.6+(i%4)*.3);B.add(sp);auraT.push([sp,a,i])}
+  for(let i=0;i<18;i++){const em=add(new THREE.OctahedronGeometry(.05),M('#ff4a1a',{emissive:'#ff2a00',emissiveIntensity:1.4}),Math.cos(i*2.1)*1.8,.3+(i%6)*.55,Math.sin(i*1.7)*1.6);auraT.push([em,i*.7,i,1])}
+  const ring=add(new THREE.RingGeometry(2.2,2.6,40),new THREE.MeshBasicMaterial({color:'#6a0a3a',transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}),0,.03,0);ring.rotation.x=-Math.PI/2;auraT.push([ring,0,0,2])}
+ G.userData.leg=1;G.userData.legTick=tt=>{heads.forEach(h=>{const b=h.userData.base;h.position.y=b.y+Math.sin(tt*1.6+b.ph)*.12;h.position.x=b.x+Math.sin(tt*1.1+b.ph)*.08;h.rotation.z=Math.sin(tt*1.3+b.ph)*.12});
+  for(const [o,a,i,k] of auraT){if(k===1){o.position.y=.3+((tt*.6+i*.37)%3.2)}else if(k===2){o.material.opacity=.4+Math.sin(tt*2)*.15}else{o.position.y=.4+(i%3)*.5+Math.sin(tt+i)*.2;o.material.opacity=.5+Math.sin(tt*1.5+i)*.2}}};
+ G.userData.legTick(1.2);return G}
+const NU_IDS=[];NU_EL.forEach((el,i)=>{const L=SP[LEG_IDS[i]]||SP[LEG_IDS[0]];const s={e:el,hp:Math.round(L.hp*.72*100)/100,at:Math.round(L.at*.72*100)/100,df:Math.round(L.df*.72*100)/100,nu:1,g:'蛇',on:'ジャ',kun:'へび',n:'チビオロチ・'+NU_ELN[el],d:'ぬしの塔で みんなと 力を 合わせた しるし。八つの首の ぬしの 子ども。'};NU_IDS.push(SP.length);SP.push(s)});
+{const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nu){const o=makeOrochi(s.e,1);o.scale.multiplyScalar(.6);return o}return _mm(sp,lv)}}
+let NPR=null;const NPC={};
+function previewNushi(el){if(NPC[el])return NPC[el];try{
+ if(!NPR){NPR={r:new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(32,1.25,.1,80)};NPR.r.setSize(400,320);NPR.r.outputEncoding=THREE.sRGBEncoding;NPR.sc.add(new THREE.HemisphereLight('#8a70b0','#300810',.55));const d=new THREE.DirectionalLight('#ffd0c0',.7);const rr=new THREE.PointLight('#ff3a1a',1.2,14);rr.position.set(0,.5,3.5);NPR.sc.add(rr);d.position.set(3,6,6);NPR.sc.add(d);const r2=new THREE.DirectionalLight('#9a4aff',.6);r2.position.set(-4,2,-3);NPR.sc.add(r2);NPR.cam.position.set(0,3.6,11.5);NPR.cam.lookAt(0,2.1,0)}
+ const o=makeOrochi(el,0);o.rotation.y=.25;NPR.sc.add(o);NPR.r.render(NPR.sc,NPR.cam);const u=NPR.r.domElement.toDataURL();NPR.sc.remove(o);return NPC[el]=u}catch(e){console.warn(e);return''}}
 /* ===== アバター モデル ===== */
 function avParts(eq){const o={};for(const[c]of AVCAT)o[c]=(AV[eq[c]]||AV[AVDEF.x[c]]).v;return o}
 function makeAvatar(eq,raw){
@@ -4939,8 +4983,8 @@ async function towerRun(k){
 TMETA['ぬしを たおした字士']={r:3,i:'👹',c:'#7a3ab0',fx:{atk:3}};
 const NU_RUNS=3,NU_Q=10,NU_MISS=3,NU_BASE=100,NU_SOLO=3000,NU_PER=5000;
 const nuWeek=()=>{const t=Date.now()+9*3600e3;return'w'+Math.floor((t/86400e3+3)/7)};/* 月曜はじまり（日本時間）*/
-const nuSp=w=>LEG_IDS[(+String(w).slice(1))%LEG_IDS.length];
-const nuName=w=>'ぬし '+SPX(nuSp(w)).n;
+const nuEl=w=>NU_EL[(+String(w).slice(1))%NU_EL.length];
+const nuName=w=>'ヤマタノオロチ（'+nuEl(w)+'）';
 const nuFloors=()=>{const T=twOf(S.grade);return(T.read||0)+(T.write||0)+(T.bushu||0)};
 const nuMul=()=>1+.5*Math.min(1,nuFloors()/90);
 const nuDay=()=>{S.nuN=S.nuN&&S.nuN.d===today()?S.nuN:{d:today(),n:0};return S.nuN};
@@ -4952,11 +4996,11 @@ function nuReward(kind,w){
  if(kind==='solo'){const c=earn(150),it={f2:2};for(const id in it)giveItem(id,it[id]);return`ごほうび：${c}漢と ${itemsText(it)}`}
  /* みんなで たおした：参加した 全員に 同じ 限定字霊＋称号、お金は 正解数で 少し 上乗せ（上限300）*/
  const nc=(S.nuC&&S.nuC[w])||0,c=earn(Math.min(300,50+nc*5));let m=`ごほうび：${c}漢`;
- const sp=NU_IDS[LEG_IDS.indexOf(nuSp(w))],lv=Math.min(20,lvCap());if(sp!=null){const u=S.uid++;S.mons.push({u,sp,lv,xp:0,hp:stat(sp,lv).max});const isNew=!S.dex.c[sp];S.dex.c[sp]=1;if(isNew&&!S.newDex.includes(String(sp)))S.newDex.push(String(sp));if(S.party.length<pMax())S.party.push(u);m+=`と 限定の 字霊「${SP[sp].n}」Lv${lv}`}
+ const sp=NU_IDS[NU_EL.indexOf(nuEl(w))],lv=Math.min(20,lvCap());if(sp!=null){const u=S.uid++;S.mons.push({u,sp,lv,xp:0,hp:stat(sp,lv).max});const isNew=!S.dex.c[sp];S.dex.c[sp]=1;if(isNew&&!S.newDex.includes(String(sp)))S.newDex.push(String(sp));if(S.party.length<pMax())S.party.push(u);m+=`と 限定の 字霊「${SP[sp].n}」Lv${lv}`}
  const tn='ぬしを たおした字士';if(!S.titles.includes(tn)){S.titles.push(tn);S.newTitles.push(tn)}m+=`　称号「${tn}」`;return m}
 async function openNushi(){
- const w=nuWeek(),sp=nuSp(w),so=nuSolo(w),dy=nuDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
- const head=`<div style="text-align:center"><img src="${preview(sp,50)}" style="width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 0 12px #b07aff)"><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b></div><p class="muted" style="font-size:12px;margin:2px">毎週 月曜に 新しい ぬしが やってくるよ。正解すると ダメージ！ 3回 まちがえると 1回 おわり（1回＝${NU_Q}問）。</p>
+ const w=nuWeek(),el=nuEl(w),so=nuSolo(w),dy=nuDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
+ const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el)}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b></div><p class="muted" style="font-size:12px;margin:2px">八つの首を もつ 大蛇の ぬし。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ 3回 まちがえると 1回 おわり（1回＝${NU_Q}問）。</p>
  <p style="margin:4px"><b>今の ダメージ ${mul.toFixed(2)}倍</b> <small class="muted">（読み・書き・部首の塔 合計 ${nuFloors()}/90階。上るほど 最大1.5倍まで 上がるよ）</small></p><p style="margin:2px">今日 ちょうせん できるのは あと <b>${left}回</b></p></div>`;
  const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
  const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 今週の ぬしを たおした！':`のこり HP ${so.hp}/${NU_SOLO}`}</p>${bar(so.hp,NU_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-nu="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
