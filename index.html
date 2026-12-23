@@ -190,6 +190,7 @@ rt{font-size:.5em;font-weight:500}ruby{ruby-position:over}
 .new{display:inline-block;background:#e2412c;color:#fff;font-size:10px;font-weight:900;border-radius:6px;padding:0 5px}
 .kt.nw{box-shadow:0 0 0 3px #e2412c}
 .esBox{border:2px solid #e8b923;background:linear-gradient(#fff8dc,#fff);border-radius:12px;padding:8px 10px;margin:0 0 10px}
+@keyframes nuShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fx{display:inline-block;background:#fff4c2;color:#8a5a00;font-size:11px;border-radius:6px;padding:0 5px}
 #evo{position:fixed;inset:0;z-index:60;pointer-events:none}#evo canvas{position:absolute;inset:0;width:100%;height:100%}
 #evoT{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);color:#fff;font-size:clamp(17px,3.6vw,24px);font-weight:800;text-align:center;text-shadow:0 2px 6px #000;white-space:nowrap;opacity:0}#evoT.in{animation:evoIn .5s forwards}
@@ -1719,10 +1720,12 @@ function fitXf(pairs){ // 書いた 線 → 見本 の 大きさ・位置の ず
  const n=U.length,ux=U.reduce((s,p)=>s+p[0],0)/n,uy=U.reduce((s,p)=>s+p[1],0)/n,mx=M.reduce((s,p)=>s+p[0],0)/n,my=M.reduce((s,p)=>s+p[1],0)/n;
  let num=0,den=0;for(let i=0;i<n;i++){const a=U[i][0]-ux,b=U[i][1]-uy;num+=a*(M[i][0]-mx)+b*(M[i][1]-my);den+=a*a+b*b}
  let sc=pairs.length>=2&&den>200?num/den:1;if(pairs.length===1&&HJ.v>=3){const lu=plen(pairs[0][0]),lm=plen(pairs[0][1]);if(lu>10&&lm>10)sc=lm/lu}sc=Math.max(HJ.v>=3?.4:.6,Math.min(HJ.v>=3?2.2:1.6,sc));
+ /* v4：見本の 線が 点や 短い 線だけ（さんずいの 点 など）の ときは 大きさを 決めない（ぶれが 大きい） */
+ if(HJ.v>=4){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;M.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});if(Math.hypot(x1-x0,y1-y0)<40)sc=Math.max(.5,Math.min(1.5,sc))}
  return p=>p.map(([x,y])=>[mx+(x-ux)*sc,my+(y-uy)*sc]);
 }
 /* 1画の 判定（パッドと テストで 共通）。acc/pairs を 更新して 'ok'|'dirOk'|'orderOk'|'dir'|'order'|'bad' を かえす */
-const HJ={v:3,
+const HJ={v:4,
  allow:n=>HJ.v>=2?Math.max(1,Math.ceil(n/5)):Math.max(1,Math.ceil(n/8)),
  judge1(u0,st,acc,pairs,e,loose){
   const raw=u0;let u=fitXf(pairs)(u0);const t2=HJ.v>=2;
@@ -1735,18 +1738,24 @@ const HJ={v:3,
     if(mm===1){acc[e]=acc[e+1]=true;const A=resamp(raw,24),r=plen(a1)/(plen(a1)+plen(b1)),h=Math.max(2,Math.min(22,Math.round(r*23)));pairs.push([A.slice(0,h+1),a1]);pairs.push([A.slice(h),b1]);return true}}}return false};
   if(m===1&&HJ.v>=3&&e+1<st.length&&!acc[e+1]&&plen(u)>plen(st[e])*1.25){const sv=acc.slice(),pv=pairs.length;if(tryMerge()){const a1=st[e],mg=a1.concat(st[e+1]);if(stkScore(u,mg)<stkScore(u,a1))return'merged';acc[e]=sv[e];acc[e+1]=sv[e+1];pairs.length=pv}}
   if(m===-1&&HJ.v>=3&&tryMerge())return'merged';
-  if(m===1&&!loose&&(pairs.length>=1||HJ.v<3)){const se=stkScore(u,st[e]);for(let i=0;i<st.length;i++){if(acc[i]||i===e)continue;if(strokeMatch(u,st[i],false)===1&&stkScore(u,st[i])<se*.55){m=0;break}}}
+  if(m===1&&!loose&&(pairs.length>=1||HJ.v<3)){const se=stkScore(u,st[e]);for(let i=0;i<st.length;i++){if(acc[i]||i===e||(stkTwin(st[i],st[e])&&twinNear(u,st[e],st[i])))continue;if(strokeMatch(u,st[i],false)===1&&stkScore(u,st[i])<se*.55){m=0;break}}}
   if(m===1||(m===-1&&loose)){acc[e]=true;pairs.push([raw,m===-1?st[e].slice().reverse():st[e]]);return m===-1?'dirOk':'ok'}
   if(m===-1)return'dir';
   if(tryMerge())return'merged';
 
   let best=-1,bs=1e9;st.forEach((p,i)=>{if(acc[i]||i===e)return;const mm=strokeMatch(u,p,loose);if(mm){const sc=stkScore(u,p);if(sc<bs){bs=sc;best=i}}});
+  if(best>=0&&stkTwin(st[best],st[e])&&twinNear(u,st[e],st[best])){acc[e]=true;pairs.push([raw,st[e]]);return'ok'}
   if(best>=0){if(loose){acc[best]=true;pairs.push([raw,st[best]]);return'orderOk'}HJ.best=best;return'order'}
   return'bad'}};
 /* 1画を 2回に 分けて 書いた（とちゅうで ペンが はなれた）ときは、前の 線と つなげて もう一度 見る */
 HJ.judgeSeq=(u,st,acc,pairs,e,loose,prev)=>{const r=HJ.judge1(u,st,acc,pairs,e,loose);if(r!=='bad'||!prev||HJ.v<3)return r;
  const pe=prev[prev.length-1],gap=Math.hypot(u[0][0]-pe[0],u[0][1]-pe[1]);if(gap>14)return r;
  const r2=HJ.judge1(prev.concat(u),st,acc,pairs,e,loose);return(r2==='ok'||r2==='dirOk'||r2==='orderOk'||r2==='merged')?'joined':r};
+/* そっくりな 画（さんずいの 点どうし・聿の 横線どうし など）：形と 長さが 同じで となりあう */
+const stkTwin=(a,b)=>{if(HJ.v<4)return false;const la=plen(a),lb=plen(b);if(!(la>0&&lb>0)||la/lb<.6||la/lb>1.66)return false;const A=resamp(a),B=resamp(b),ca=A.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]),cb=B.reduce((s,p)=>[s[0]+p[0]/20,s[1]+p[1]/20],[0,0]);if(Math.hypot(ca[0]-cb[0],ca[1]-cb[1])>34)return false;return A.reduce((s,p,i)=>s+Math.hypot(p[0]-ca[0]-B[i][0]+cb[0],p[1]-ca[1]-B[i][1]+cb[1]),0)/20<9};
+const cen=p=>{const A=resamp(p);return A.reduce((s,q)=>[s[0]+q[0]/20,s[1]+q[1]/20],[0,0])};
+/* そっくりな 画の どちらに 近いか：e に 十分 近ければ e と みなす（本当に 順番を 入れかえた ときは あいての 位置に ぴったり 書くので 区別できる） */
+const twinNear=(u,me,mb)=>{const cu=cen(u),ce=cen(me),cb=cen(mb),de=Math.hypot(cu[0]-ce[0],cu[1]-ce[1]),db=Math.hypot(cu[0]-cb[0],cu[1]-cb[1]);return de<=db*2+6};
 const stkScore=(u,m)=>{const A=resamp(u),B=resamp(m);return A.reduce((s,p,i)=>s+Math.hypot(p[0]-B[i][0],p[1]-B[i][1]),0)/20};
 /* 書き順アニメ */
 function drawGrid(g,S2){g.clearRect(0,0,S2,S2);g.fillStyle='#fffdf6';g.fillRect(0,0,S2,S2);g.strokeStyle='#d8c9a8';g.lineWidth=2;g.strokeRect(1,1,S2-2,S2-2);g.setLineDash([6,6]);g.lineWidth=1;g.beginPath();g.moveTo(S2/2,0);g.lineTo(S2/2,S2);g.moveTo(0,S2/2);g.lineTo(S2,S2/2);g.stroke();g.setLineDash([])}
@@ -4994,7 +5003,11 @@ const nuMul=()=>1+.5*Math.min(1,nuFloors()/90);
 const nuDay=()=>{S.nuN=S.nuN&&S.nuN.d===today()?S.nuN:{d:today(),n:0};return S.nuN};
 const nuSolo=w=>{if(!S.nuS||S.nuS.w!==w)S.nuS={w,hp:NU_SOLO,win:0};return S.nuS};
 const nuOnline=()=>!!(window.FBCONF&&ADM().arena!==0);
-async function nuFetch(w){if(!FBX)return null;try{const v=(await Promise.race([FBX.db.ref('nu/'+w+'/d').get(),sleep(8000).then(()=>{throw 0})])).val()||{};let sum=0,n=0,mine=0;for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++}if(u===FBX.me)mine=x}const max=nuMax(w);return{sum,n,mine,max,hp:Math.max(0,max-sum)}}catch(e){return null}}
+const nuStat=(w,v)=>{v=v||{};let sum=0,n=0,mine=0;for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++}if(u===FBX.me)mine=x}const max=nuMax(w);return{sum,n,mine,max,hp:Math.max(0,max-sum)}};
+async function nuFetch(w){if(!FBX)return null;try{const v=(await Promise.race([FBX.db.ref('nu/'+w+'/d').get(),sleep(8000).then(()=>{throw 0})])).val();return nuStat(w,v)}catch(e){return null}}
+/* 画面を 開いている 間は HPを 自動で 更新（読むだけ。ルールは 今のままで よい） */
+let NU_LIVE=null;function nuLiveOff(){if(NU_LIVE){try{NU_LIVE.ref.off('value',NU_LIVE.cb)}catch(e){}NU_LIVE=null}}
+function nuLiveOn(w,draw){nuLiveOff();if(!FBX)return;const ref=FBX.db.ref('nu/'+w+'/d'),cb=snap=>{if(!$('#nuAll')||!$('#ov')||$('#ov').style.display!=='flex'){nuLiveOff();return}draw(nuStat(w,snap.val()))};NU_LIVE={ref,cb};ref.on('value',cb,()=>nuLiveOff())}
 async function nuAdd(w,d){if(!FBX||d<=0)return false;try{const ref=FBX.db.ref('nu/'+w+'/d/'+FBX.me);const cur=+((await ref.child('v').get()).val())||0;await ref.set({v:Math.min(100000,cur+Math.min(3000,Math.round(d))),t:firebase.database.ServerValue.TIMESTAMP});return true}catch(e){return false}}
 function nuReward(kind,w){
  if(kind==='solo'){const c=earn(150),it={f2:2};for(const id in it)giveItem(id,it[id]);return`ごほうび：${c}漢と ${itemsText(it)}`}
@@ -5013,12 +5026,13 @@ async function openNushi(){
  document.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>nuRun(b.dataset.nu));
  if(!nuOnline())return;
  if(!FBX){await ensureRoom()}
- const st=FBX?await nuFetch(w):null,box=$('#nuAll');if(!box)return;
+ const st=FBX?await nuFetch(w):null;let box=$('#nuAll');if(!box)return;
  if(!st){box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">サーバーに つながらなかったよ。あとで もう一度 ためしてね</p></div>`;return}
- const dead=st.hp<=0,got=S.nuW&&S.nuW[w];
+ const draw=st=>{box=$('#nuAll');if(!box)return;const dead=st.hp<=0,got=S.nuW&&S.nuW[w];
  box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b> <small class="muted">参加 ${st.n}人</small><p>${dead?'🎉 みんなで ぬしを たおした！':`のこり HP ${st.hp.toLocaleString()} / ${st.max.toLocaleString()}`}　<small>あなたの ダメージ ${st.mine.toLocaleString()}</small></p>${bar(st.hp,st.max,'linear-gradient(90deg,#b07aff,#ff7ad0)')}<p class="muted" style="font-size:11px;margin:0">たおしたら 1問でも 正解した 全員に 限定の 字霊と 称号！</p></div>`+(dead?(st.mine>0&&!got?`<button class="pri" id="nuGet">ごほうびを 受け取る</button>`:got?'<span class="muted">受け取りずみ</span>':''):`<button class="pri" data-nu="all" ${!left?'disabled':''}>ちょうせん</button>`);
- const g2=$('#nuGet');if(g2)g2.onclick=()=>{S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true);openNushi()};
- box.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>nuRun('all'));
+ const g2=$('#nuGet');if(g2)g2.onclick=()=>{nuLiveOff();S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true);openNushi()};
+ box.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>{nuLiveOff();nuRun('all')})};
+ draw(st);nuLiveOn(w,draw);
 }
 async function nuRun(mode){
  const w=nuWeek(),dy=nuDay();if(dy.n>=NU_RUNS)return toast('今日の ちょうせんは おわり。また あした！');
@@ -5026,7 +5040,9 @@ async function nuRun(mode){
  for(let i=0;i<NU_Q&&hp>0;i++){
   const pw=nuPow(i),up=pw>pow0&&i>0;pow0=pw;
   const lab=`👹 ${nuName(w)}　${i+1}/${NU_Q}　ダメージ合計 ${dmg}　❤️ HP ${hp}/${NU_PHP}　ぬしの こうげき ${pw}`;
-  const r=await ask(S.grade,types[i%3],{label:(up?'🔥 ぬしの 力が さらに みなぎっている…！　':'')+lab,quit:'やめる',noAuto:1});
+  const pr=ask(S.grade,types[i%3],{label:lab,quit:'やめる',noAuto:1});
+  if(up)setTimeout(()=>{const q=$('#qz .qt');if(q&&!$('#nuPow')){q.insertAdjacentHTML('beforebegin',`<div id="nuPow" style="background:linear-gradient(90deg,#5a0a2a,#c4301c,#5a0a2a);color:#ffe98a;font-weight:900;font-size:20px;text-align:center;border-radius:10px;padding:6px;margin-bottom:6px;animation:nuShake .5s 2">🔥 ぬしの 力が さらに みなぎっている…！<br><small style="font-size:14px;color:#fff">ぬしの こうげき ${pw} に 上がった</small></div>`);try{sfx('ng')}catch(e){}}},30);
+  const r=await pr;
   if(r.quit)break;
   if(r.ok){ok++;const d=Math.round(NU_BASE*mul*(r.hand&&!r.hinted?1.5:1)*(r.hinted?.5:1)*(.9+Math.random()*.2));dmg+=d;try{sfx('crit')}catch(e){}}
   else{hp=Math.max(0,hp-pw);try{sfx('ng')}catch(e){}}
@@ -5037,6 +5053,24 @@ async function nuRun(mode){
  else{const okW=await nuAdd(w,dmg);if(!okW)msg+='　（サーバーに 送れなかったよ）'}
  save();hud();checkTitles();toast(msg,true);setTimeout(()=>{if(!$('#ov')||$('#ov').style.display!=='flex')openNushi()},1200);
 }
+
+/* みんなの ぬしが たおれたら：参加した子に すぐ お知らせ（アプリを 開いた とき・遊んでいる とちゅう）*/
+let NU_W=null,NU_PEND=null;
+function nuWatch(){
+ if(!S||!nuOnline()||typeof FBX==='undefined'||!FBX)return;const w=nuWeek();
+ if(!NU_W||NU_W.w!==w){if(NU_W){try{NU_W.ref.off('value',NU_W.cb)}catch(e){}}const ref=FBX.db.ref('nu/'+w+'/d'),cb=snap=>{const st=nuStat(w,snap.val());if(st.hp<=0&&st.mine>0&&!(S.nuW&&S.nuW[w]))NU_PEND=w};NU_W={w,ref,cb};ref.on('value',cb,()=>{NU_W=null})}
+ if(NU_PEND)nuNotify();
+}
+function nuNotify(){const w=NU_PEND;if(!w||!S)return;if(S.nuW&&S.nuW[w]){NU_PEND=null;return}
+ if((typeof TITLE!=='undefined'&&TITLE)||(typeof inBattle!=='undefined'&&inBattle)||(typeof busy==='function'&&busy())||($('#ov')&&$('#ov').style.display==='flex')||($('#qz')&&$('#qz').style.display==='flex'))return;
+ NU_PEND=null;const el=nuEl(w),sp=NU_IDS[NU_EL.indexOf(el)];
+ openPanel('🎉 みんなで ぬしを たおした！',`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el)}" style="width:240px;max-width:100%;filter:grayscale(.6) brightness(.8)"></div>
+ <p style="font-size:17px"><b>${esc(nuName(w))}</b>を みんなの 力で たおしたよ！</p><p>あなたも 正解して いっしょに たたかったので、ごほうびが もらえるよ。</p>
+ <div class="row" style="justify-content:center;gap:10px;align-items:center"><img src="${preview(sp,20)}" style="width:90px"><div style="text-align:left">🎁 限定の 字霊「${esc(SP[sp].n)}」<br>🏷️ 称号「ぬしを たおした字士」<br>💰 正解した 数に おうじた 漢</div></div>
+ <p><button class="pri" id="nuGet2" style="font-size:18px;min-width:12em">ごほうびを 受け取る</button></p></div>`);
+ $('#nuGet2').onclick=()=>{if(S.nuW&&S.nuW[w])return closePanel();S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();closePanel();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true)};
+}
+setInterval(()=>{try{nuWatch()}catch(e){}},5000);
 /* ===== 次の級へ すすむ ===== */
 function nextGradeCheck(){
  if(!S||S.nxOff)return;const g=S.grade,i=GRADES.indexOf(g),nx=GRADES[i+1];
