@@ -2814,6 +2814,12 @@ function legGone(w,how){
  const i=LEGW.indexOf(w);if(i>=0){field.remove(w.o);LEGW.splice(i,1)}
  if(how==='win'){S.legD=S.legD||{};S.legD[w.sp]=today();setTimeout(()=>toast(`${SP[w.sp].n}は 光に なって 消えた… また 明日 あらわれるかも`,true),1800)}
 }
+/* ぬしの子（ぬしの塔の ごほうび限定）：伝説の 小さい すがた。伝説あつかい しない */
+const NU_IDS=[];LEG_IDS.forEach(lid=>{const L=SP[lid],s={e:L.e,hp:Math.round(L.hp*.72*100)/100,at:Math.round(L.at*.72*100)/100,df:Math.round(L.df*.72*100)/100,nu:1,lid};
+ for(const f of['g','on','kun'])Object.defineProperty(s,f,{get(){return SP[lid][f]},configurable:true});
+ Object.defineProperty(s,'n',{get(){return'チビ'+SP[lid].n},configurable:true});Object.defineProperty(s,'d',{get(){return'ぬしの塔で みんなと 力を 合わせた しるし。'+SP[lid].n+'の 子ども。'},configurable:true});
+ Object.defineProperty(s,'L',{get(){return SP[lid].L},configurable:true});NU_IDS.push(SP.length);SP.push(s)});
+{const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nu){const o=makeLegend(sp);o.scale.multiplyScalar(.5);const B=o.userData.B||o;B.scale.set(B.scale.x*1.12,B.scale.y*.88,B.scale.z*.92);return o}return _mm(sp,lv)}}
 /* ===== アバター モデル ===== */
 function avParts(eq){const o={};for(const[c]of AVCAT)o[c]=(AV[eq[c]]||AV[AVDEF.x[c]]).v;return o}
 function makeAvatar(eq,raw){
@@ -4106,14 +4112,17 @@ function dropItems(strong){
  if(strong&&Math.random()<.05*(1+fx('drop'))){giveItem('f4');got.push('マスター仲間札')}
  if(got.length){setTimeout(()=>toast(`${got.join('と')}を 手に入れた！`,true),600)}
 }
-const perfMul=()=>{let m=1;if((B.ok||0)>0&&!B.ng)m+=.5;m+=Math.min(.5,(S.st.streak||0)*.02);m+=Math.min(.6,(B.hc||0)*.2);if(B.hint)m*=.6;return m};
+/* ボーナス倍率（調整 12-23）：全問正解 +0.3、連続正解 最大 +0.2、手書き正解 1問 +0.15（最大 +0.3）→ 最大 1.8倍。ヒント ×0.6 */
+const perfMul=()=>{let m=1;if((B.ok||0)>0&&!B.ng)m+=.3;m+=Math.min(.2,(S.st.streak||0)*.01);m+=Math.min(.3,(B.hc||0)*.15);if(B.hint)m*=.6;return m};
+/* 1日の 合計で ゆるやかに へらす：野生 1000漢・修行 100漢を こえたら 半分／それ以上は なし（修行）*/
+const dayCap=(k,c,cap,after)=>{const d=today();S.dcap=S.dcap&&S.dcap.d===d?S.dcap:{d};const u=S.dcap[k]||0;let v=c;if(u>=cap)v=Math.round(c*after);else if(u+c>cap)v=Math.round(cap-u+(u+c-cap)*after);S.dcap[k]=u+c;return v};
 const perfMsg=()=>[(B.ok||0)>0&&!B.ng?'全問正解ボーナス！':'',B.hc?`手書き ${B.hc}問 ボーナス！`:'',B.hint?'ヒントを 使ったので ごほうび 少なめ':''].filter(Boolean).map(x=>'（'+x+'）').join('');
 async function endBattle(win){
  B.over=true;syncHp();
  if(B.qn&&B.mode!=='local'&&B.mode!=='online')B.sides[0].mons.forEach(bm=>{const m=monBy(bm.u);if(m&&m.xb&&m.xb.n>0){m.xb.n--;if(!m.xb.n)delete m.xb}});
  if(win===0)jingle('win','field');
  if(B.mode==='wild'){
-  if(win===0){const c=earn((5+B.w.lv*3)*perfMul());S.st.ww=(S.st.ww||0)+1;blog(`勝った！ ${c}漢を 手に入れた${perfMsg()}`);dropItems(B.w.lv>=20||SPX(B.w.sp).rare);removeWild(B.w)}
+  if(win===0){const c=earn(dayCap('wild',Math.round((5+B.w.lv*3)*perfMul()),1000,.5));S.st.ww=(S.st.ww||0)+1;blog(`勝った！ ${c}漢を 手に入れた${perfMsg()}`);dropItems(B.w.lv>=20||SPX(B.w.sp).rare);removeWild(B.w)}
   else{blog('負けてしまった…');S.coin=Math.floor(S.coin*.8);S.mons.forEach(m=>m.hp=stat(m.sp,m.lv).max);player.position.set(0,0,5);toast('村に もどったよ。字霊は 元気に なった')}
  }else if(B.mode==='cpu'){
   if(win===0){S.st.wins++;const d=today();if(S.cpuD!==d){S.cpuD=d;S.cpuW={}}S.cpuW=S.cpuW||{};const fst=!S.cpuW[B.k];S.cpuW[B.k]=1;const c=earn(80*(B.k+1)*perfMul()*(fst?1:.25));if(!S.st.cpu.includes(B.k))S.st.cpu.push(B.k);blog(`${CPU[B.k].n}に 勝った！ ${c}漢を 手に入れた`);dropItems(B.k===2)}else blog(`${CPU[B.k].n}に 負けてしまった…`);
@@ -4368,7 +4377,7 @@ function openTrain(){
  $('#pb').querySelectorAll('button[data-u]').forEach(b=>b.onclick=async()=>{
   const m=monBy(+b.dataset.u);closePanel();let ok=0,qs=0,lv0=m.lv;
   for(let i=0;i<5;i++){const t=['read','read','write','write','bushu','yoji'][ri(6)];const r=await ask(S.grade,t,{label:`修行 ${i+1}/5・${TYG(S.grade,t)}`,time:30000});if(r.ok){ok++;qs+=ansMul(r);addXP(m,Math.round((10+m.lv*4)*(1+fx('xp'))*ansMul(r)))}}
-  const c=earn(Math.round(qs*3));S.st.train=(S.st.train||0)+1;checkTitles();save();hud();
+  const c=earn(dayCap('train',Math.round(qs*3),100,0));S.st.train=(S.st.train||0)+1;checkTitles();save();hud();
   openPanel('修行 おわり！',`<div style="text-align:center"><div class="k" style="font-size:56px;color:${ELC[SPX(m.sp).e]}">${SPX(m.sp).g}</div><p>5問中 <b>${ok}問</b> 正解！ ${SPX(m.sp).n}は Lv${lv0}→<b>Lv${m.lv}</b></p><p class="muted">ごほうび ${c}漢</p><button class="pri" id="tAgain">もう一回</button></div>`);
   $('#tAgain').onclick=openTrain;
  });
@@ -4905,7 +4914,9 @@ function openTest(){
  const g=S.grade,T=twOf(g);
  openPanel('🗼 試験の塔',`<p style="text-align:center">3つの 塔から えらんでね。<b>1階＝5問</b>。全問 正解で 上の階へ！<br><small class="muted">上の階ほど 時間が みじかく、10階から ヒントなし。5階ごとに ごほうび、最上階（${TW_TOP}階）には 特別な 称号！</small></p>
  ${TOWERS.map(([k,n,ic])=>{const f=T[k],nx=Object.keys(TW_RW).map(Number).find(x=>x>f);return`<div class="q-l"><div><b>${ic} ${n}</b><p>${f>=TW_TOP?'🏆 最上階 クリア！':`いま ${f}階 クリア → つぎは ${f+1}階`}${nx&&f<TW_TOP?`　<small class="muted">ごほうびまで あと ${nx-f}階</small>`:''}</p><div class="bar" style="height:8px;margin-top:4px"><i style="width:${f/TW_TOP*100}%;background:linear-gradient(90deg,#7fd0ff,#ffd23f)"></i></div></div><button class="${f>=TW_TOP?'ghost':'pri'}" data-tw="${k}">${f>=TW_TOP?'もう一度 30階':'挑戦する'}</button></div>`}).join('')}
+ <div class="q-l" style="background:linear-gradient(90deg,#f3e8ff,#ffe8f6);border:2px solid #b07aff"><div><b>👹 ぬしの塔</b><p>週がわりの 字霊のぬしを みんなで たおそう！ <small class="muted">3つの 塔を 上るほど ダメージが 上がるよ</small></p></div><button class="pri" id="twNu">入る</button></div>
  <p style="text-align:center"><button class="ghost" id="tsNo">やめる（塔を 出る）</button></p>`);
+ $('#twNu').onclick=()=>openNushi();
  document.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>towerRun(b.dataset.tw));
  $('#tsNo').onclick=()=>{closePanel();player.position.z+=3};
 }
@@ -4923,6 +4934,56 @@ async function towerRun(k){
   save();hud();checkTitles();toast(msg,true);
  }else{save();toast(`${nm} ${fl}階は ${ok}/5問 正解。全問 正解で 上の階へ！ また 挑戦しよう`)}
  setTimeout(()=>{if(!$('#ov')||$('#ov').style.display!=='flex')openTest()},1200);
+}
+/* ===== ぬしの塔：週がわりの 字霊のぬし（みんなで 協力 ／ ひとりで）===== */
+TMETA['ぬしを たおした字士']={r:3,i:'👹',c:'#7a3ab0',fx:{atk:3}};
+const NU_RUNS=3,NU_Q=10,NU_MISS=3,NU_BASE=100,NU_SOLO=3000,NU_PER=5000;
+const nuWeek=()=>{const t=Date.now()+9*3600e3;return'w'+Math.floor((t/86400e3+3)/7)};/* 月曜はじまり（日本時間）*/
+const nuSp=w=>LEG_IDS[(+String(w).slice(1))%LEG_IDS.length];
+const nuName=w=>'ぬし '+SPX(nuSp(w)).n;
+const nuFloors=()=>{const T=twOf(S.grade);return(T.read||0)+(T.write||0)+(T.bushu||0)};
+const nuMul=()=>1+.5*Math.min(1,nuFloors()/90);
+const nuDay=()=>{S.nuN=S.nuN&&S.nuN.d===today()?S.nuN:{d:today(),n:0};return S.nuN};
+const nuSolo=w=>{if(!S.nuS||S.nuS.w!==w)S.nuS={w,hp:NU_SOLO,win:0};return S.nuS};
+const nuOnline=()=>!!(window.FBCONF&&ADM().arena!==0);
+async function nuFetch(w){if(!FBX)return null;try{const v=(await Promise.race([FBX.db.ref('nu/'+w+'/d').get(),sleep(8000).then(()=>{throw 0})])).val()||{};let sum=0,n=0,mine=0;for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++}if(u===FBX.me)mine=x}const max=NU_PER*(n+1);return{sum,n,mine,max,hp:Math.max(0,max-sum)}}catch(e){return null}}
+async function nuAdd(w,d){if(!FBX||d<=0)return false;try{const ref=FBX.db.ref('nu/'+w+'/d/'+FBX.me);const cur=+((await ref.child('v').get()).val())||0;await ref.set({v:Math.min(100000,cur+Math.min(3000,Math.round(d))),t:firebase.database.ServerValue.TIMESTAMP});return true}catch(e){return false}}
+function nuReward(kind,w){
+ if(kind==='solo'){const c=earn(150),it={f2:2};for(const id in it)giveItem(id,it[id]);return`ごほうび：${c}漢と ${itemsText(it)}`}
+ /* みんなで たおした：参加した 全員に 同じ 限定字霊＋称号、お金は 正解数で 少し 上乗せ（上限300）*/
+ const nc=(S.nuC&&S.nuC[w])||0,c=earn(Math.min(300,50+nc*5));let m=`ごほうび：${c}漢`;
+ const sp=NU_IDS[LEG_IDS.indexOf(nuSp(w))],lv=Math.min(20,lvCap());if(sp!=null){const u=S.uid++;S.mons.push({u,sp,lv,xp:0,hp:stat(sp,lv).max});const isNew=!S.dex.c[sp];S.dex.c[sp]=1;if(isNew&&!S.newDex.includes(String(sp)))S.newDex.push(String(sp));if(S.party.length<pMax())S.party.push(u);m+=`と 限定の 字霊「${SP[sp].n}」Lv${lv}`}
+ const tn='ぬしを たおした字士';if(!S.titles.includes(tn)){S.titles.push(tn);S.newTitles.push(tn)}m+=`　称号「${tn}」`;return m}
+async function openNushi(){
+ const w=nuWeek(),sp=nuSp(w),so=nuSolo(w),dy=nuDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
+ const head=`<div style="text-align:center"><img src="${preview(sp,50)}" style="width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 0 12px #b07aff)"><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b></div><p class="muted" style="font-size:12px;margin:2px">毎週 月曜に 新しい ぬしが やってくるよ。正解すると ダメージ！ 3回 まちがえると 1回 おわり（1回＝${NU_Q}問）。</p>
+ <p style="margin:4px"><b>今の ダメージ ${mul.toFixed(2)}倍</b> <small class="muted">（読み・書き・部首の塔 合計 ${nuFloors()}/90階。上るほど 最大1.5倍まで 上がるよ）</small></p><p style="margin:2px">今日 ちょうせん できるのは あと <b>${left}回</b></p></div>`;
+ const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
+ const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 今週の ぬしを たおした！':`のこり HP ${so.hp}/${NU_SOLO}`}</p>${bar(so.hp,NU_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-nu="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
+ openPanel('👹 ぬしの塔',head+`<div id="nuAll" class="q-l"><div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">${nuOnline()?'サーバーに つないでいるよ…':'アプリ版（インターネット）で 遊べるよ'}</p></div></div>`+soloH+`<p style="text-align:center"><button class="ghost" id="nuBack">◀ 塔を えらぶ</button></p>`);
+ $('#nuBack').onclick=()=>openTest();
+ document.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>nuRun(b.dataset.nu));
+ if(!nuOnline())return;
+ if(!FBX){await ensureRoom()}
+ const st=FBX?await nuFetch(w):null,box=$('#nuAll');if(!box)return;
+ if(!st){box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">サーバーに つながらなかったよ。あとで もう一度 ためしてね</p></div>`;return}
+ const dead=st.hp<=0,got=S.nuW&&S.nuW[w];
+ box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b> <small class="muted">参加 ${st.n}人</small><p>${dead?'🎉 みんなで ぬしを たおした！':`のこり HP ${st.hp.toLocaleString()} / ${st.max.toLocaleString()}`}　<small>あなたの ダメージ ${st.mine.toLocaleString()}</small></p>${bar(st.hp,st.max,'linear-gradient(90deg,#b07aff,#ff7ad0)')}<p class="muted" style="font-size:11px;margin:0">人が ふえると ぬしの HPも ふえるよ。たおしたら 1問でも 正解した 全員に 限定の 字霊と 称号！</p></div>`+(dead?(st.mine>0&&!got?`<button class="pri" id="nuGet">ごほうびを 受け取る</button>`:got?'<span class="muted">受け取りずみ</span>':''):`<button class="pri" data-nu="all" ${!left?'disabled':''}>ちょうせん</button>`);
+ const g2=$('#nuGet');if(g2)g2.onclick=()=>{S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true);openNushi()};
+ box.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>nuRun('all'));
+}
+async function nuRun(mode){
+ const w=nuWeek(),dy=nuDay();if(dy.n>=NU_RUNS)return toast('今日の ちょうせんは おわり。また あした！');
+ closePanel();dy.n++;save();const mul=nuMul(),types=['read','write','bushu'];let dmg=0,miss=0,ok=0;
+ for(let i=0;i<NU_Q&&miss<NU_MISS;i++){
+  const r=await ask(S.grade,types[i%3],{label:`👹 ${nuName(w)}　${i+1}/${NU_Q}　ダメージ合計 ${dmg}　❤️${'●'.repeat(NU_MISS-miss)}${'○'.repeat(miss)}`,quit:'やめる',noAuto:1});
+  if(r.quit)break;
+  if(r.ok){ok++;const d=Math.round(NU_BASE*mul*(r.hand&&!r.hinted?1.5:1)*(r.hinted?.5:1)*(.9+Math.random()*.2));dmg+=d;try{sfx('crit')}catch(e){}}else{miss++;try{sfx('ng')}catch(e){}}
+ }
+ const c=ok&&mode==='solo'?earn(ok*2):0;if(mode!=='solo'&&ok){S.nuC=S.nuC||{};S.nuC[w]=(S.nuC[w]||0)+ok}let msg=`${nuName(w)}に ${dmg}ダメージ！（${ok}問 正解${c?`・${c}漢`:''}）`;
+ if(mode==='solo'){const so=nuSolo(w);if(so.hp>0){so.hp=Math.max(0,so.hp-dmg);if(so.hp<=0){msg+=`　🎉 ぬしを たおした！ `+nuReward('solo');try{jingle('lvl')}catch(e){}}}}
+ else{const okW=await nuAdd(w,dmg);if(!okW)msg+='　（サーバーに 送れなかったよ）'}
+ save();hud();checkTitles();toast(msg,true);setTimeout(()=>{if(!$('#ov')||$('#ov').style.display!=='flex')openNushi()},1200);
 }
 /* ===== 次の級へ すすむ ===== */
 function nextGradeCheck(){

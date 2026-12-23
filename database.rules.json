@@ -41,6 +41,20 @@
           ".validate": false
         }
       }
+    },
+    "nu": {
+      "$w": {
+        ".read": "auth != null && $w.matches(/^w[0-9]{1,6}$/)",
+        "d": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $w.matches(/^w[0-9]{1,6}$/)",
+            ".validate": "newData.hasChildren(['v','t']) && newData.child('v').isNumber() && newData.child('v').val() >= 0 && newData.child('v').val() <= 100000 && newData.child('v').val() <= (data.exists() ? data.child('v').val() : 0) + 3000 && newData.child('t').val() === now",
+            "$o": {
+              ".validate": "$o === 'v' || $o === 't'"
+            }
+          }
+        }
+      }
     }
   }
 }
