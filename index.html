@@ -3225,7 +3225,7 @@ function coatDeco2(tp,tc,add,cyl,sph,box){
  const W=M('#ffffff',{roughness:.9}),G=M('#ffcf3a',{metalness:.6,roughness:.3});
  if(tp==='haori'){for(const sx of[-1,1])add(box(.1,.8,.035),M('#ffffff',{roughness:.8}),sx*.11,.92,.39);for(const sx of[-1,1]){add(sph(.05,8,6),W,sx*.06,.98,.42);add(cyl(.012,.012,.16,4),W,sx*.06,.88,.42)}add(cyl(.4,.44,.14,20),M(tc),0,.47,0)}
  if(tp==='happi'){for(const sx of[-1,1])add(box(.1,.82,.035),M('#ffffff',{roughness:.8}),sx*.09,.92,.39);add(cyl(.405,.405,.12,20),M('#c9202c',{roughness:.6}),0,.8,0)}
- if(tp==='juni'){const L=['#ffffff','#2f9a4a','#ffd23f','#c9202c'];L.forEach((c,i)=>{add(new THREE.TorusGeometry(.17+i*.035,.03,6,20),M(c,{roughness:.6}),0,1.3-i*.03,.03+i*.01,Math.PI/2.3)});L.forEach((c,i)=>add(cyl(.42+i*.03,.42+i*.03,.06,20),M(c,{roughness:.6}),0,.53-i*.06,0));add(cyl(.405,.405,.1,20),M('#ffd23f',{roughness:.5}),0,.86,0)}
+ if(tp==='juni'){const L=['#ffffff','#2f9a4a','#ffd23f','#c9202c'];L.forEach((c,i)=>{add(new THREE.TorusGeometry(.17+i*.035,.03,6,20),M(c,{roughness:.6}),0,1.3-i*.03,.03+i*.01,Math.PI/2.3)});add(cyl(.405,.405,.1,20),M('#ffd23f',{roughness:.5}),0,.86,0)}
  if(tp==='yukataS'){add(cyl(.41,.41,.15,20),M('#ffd23f',{roughness:.6}),0,.82,0);const bw=add(sph(.12,10,8),M('#ffd23f',{roughness:.6}),0,.84,-.44);bw.scale.set(1.8,.9,.6);add(box(.05,.7,.02),M('#ffffff'),.08,.95,.37,0,0,.35)}
  if(tp==='vamp'){const cp=add(new THREE.CylinderGeometry(.48,.66,1.05,20,1,true,Math.PI*.6,Math.PI*.8),M('#1d1a2e',{side:THREE.DoubleSide,roughness:.6}),0,.72,-.05);const ins=add(new THREE.CylinderGeometry(.46,.64,1.03,20,1,true,Math.PI*.6,Math.PI*.8),M('#c9202c',{side:THREE.DoubleSide,roughness:.5}),0,.72,-.03);
   for(const sx of[-1,1]){const cl=add(box(.28,.36,.04),M('#c9202c',{roughness:.5}),sx*.22,1.42,-.12,0,0,-sx*.35);cl.rotation.x=-.3}add(box(.12,.6,.03),W,0,1.0,.385);add(sph(.05,8,6),M('#c9202c',{emissive:'#7a0000',emissiveIntensity:.4}),0,1.25,.41)}
@@ -3234,6 +3234,7 @@ function coatDeco2(tp,tc,add,cyl,sph,box){
 }
 function botDeco(bk,bc,bp,add,cyl,sph,box){
  if(bp==='tora')for(const sx of[-1,1])for(let i=0;i<2;i++)add(box(.2,.035,.03),M('#2b2d3e'),sx*.15,.42+i*.1,.16,0,0,sx*(.25-i*.5));
+ if(bk==='pants'&&bp==='star')for(const sx of[-1,1])for(let i=0;i<4;i++)add(new THREE.OctahedronGeometry(.03),M('#fff6c8',{emissive:'#ffd23f',emissiveIntensity:1}),sx*.15+((i%2)-.5)*.08,.12+i*.13,.13);
  if(bp==='hal')for(let i=0;i<6;i++){const a=i/6*6.28;add(new THREE.OctahedronGeometry(.03),M('#ffd6a0',{emissive:'#ff8a1a',emissiveIntensity:.8}),Math.sin(a)*.35,.25+(i%2)*.2,Math.cos(a)*.35)}
 }
 function hatDeco(hk,hcol,hp,hy,add,cyl,sph,box,AF){
@@ -3242,6 +3243,7 @@ function hatDeco(hk,hcol,hp,hy,add,cyl,sph,box,AF){
   if(hp==='star')for(let i=0;i<7;i++){const a=-1.2+i*.4;add(new THREE.OctahedronGeometry(.045),M('#fff6c8',{emissive:'#ffd23f',emissiveIntensity:1}),Math.sin(a)*(r+.04),y,Math.cos(a)*(r+.04))}}
  if(hk==='kanz'){const y=AF?2.1:1.85,gm=M('#ffcf3a',{metalness:.6,roughness:.3});add(cyl(.015,.015,.5,6),gm,.32,y,-.1,0,0,1.2);for(let i=0;i<5;i++){const a=i/5*6.28,f=add(sph(.07,8,6),M(hcol||'#ff8ab8',{roughness:.5}),.3+Math.cos(a)*.08,y+.12+Math.sin(a)*.08,.05);f.scale.set(1,1,.5)}add(sph(.04,6,4),gm,.3,y+.12,.08);
   for(let i=0;i<3;i++){add(cyl(.006,.006,.18,4),gm,.24+i*.06,y-.08,.05);add(sph(.025,6,4),M('#ff5a7a'),.24+i*.06,y-.18,.05)}add(sph(.06,8,6),M('#ffffff',{roughness:.4}),-.33,y+.02,.02)}
+ if(hk==='hinaK'){const y=AF?2.0:1.8,gm=M('#ffcf3a',{metalness:.6,roughness:.3});add(new THREE.TorusGeometry(AF?.6:.48,.05,8,28),gm,0,y,0,Math.PI/2);add(box(.34,.2,.03),gm,0,y+.14,AF?.6:.48);for(let i=0;i<5;i++){const a=i/5*6.28;add(sph(.04,8,6),M('#ff9ab8',{roughness:.5}),Math.cos(a)*.06,y+.16+Math.sin(a)*.06,(AF?.6:.48)+.03)}add(sph(.03,6,4),gm,0,y+.16,(AF?.6:.48)+.05);for(const sx of[-1,1])add(box(.04,.3,.02),gm,sx*.2,y+.25,AF?.55:.45,0,0,-sx*.3)}
  if(hk==='paper'){const pm=M('#f4f1e8',{roughness:.95}),y=AF?2.0:1.78;const k=add(new THREE.ConeGeometry(.55,.55,4),pm,0,y+.25,0);k.rotation.y=Math.PI/4;k.scale.set(1.1,1,.75);add(box(1.0,.14,.6),pm,0,y-.02,.05);for(const sx of[-1,1]){const f=add(new THREE.ConeGeometry(.16,.3,3),pm,sx*.42,y+.15,.18);f.rotation.z=-sx*.5}add(box(.5,.12,.01),M('#9a9a9a',{roughness:.9}),0,y+.12,.33)}
  if(hk==='oni'&&hp==='ao'){for(let i=0;i<8;i++){const a=i/8*6.28;add(sph(.09,8,6),M('#2b2d3e',{roughness:.8}),Math.sin(a)*.42,1.88+(i%2)*.05,Math.cos(a)*.42-.05)}}
  if(hk==='straw'&&hp==='nat'){add(cyl(.452,.452,.09,18),M('#2f7de1'),0,1.975,0);const b=add(box(.16,.1,.03),M('#2f7de1'),.4,1.96,.12,0,.6,0)}
@@ -3253,7 +3255,7 @@ function shoeDeco(ss,col,sm,sx,add,cyl,sph,box){
   else{add(box(.22,.05,.4),sm,sx*.15,.1-.06,.06);for(const z of[-.06,.16])add(box(.2,.06,.05),sm,sx*.15,-.0,z);add(box(.03,.06,.15),M('#2f7de1'),sx*.15,.12,.14)}return}
  if(ss==='beach'){add(box(.22,.04,.4),sm,sx*.15,.02,.06);const t=add(sph(.1,10,8),M('#ffd9b8',{roughness:.7}),sx*.15,.07,.06);t.scale.set(.95,.5,1.4);for(const s2 of[-1,1])add(box(.025,.025,.16),M('#ffffff'),sx*.15+s2*.05,.08,.1,0,s2*.5,0);return}
  if(ss==='tabi'){const t=add(sph(.13,12,8),sm,sx*.15,.09,.06);t.scale.set(.95,.65,1.4);add(cyl(.13,.14,.22,12),sm,sx*.15,.16,-.01);add(box(.24,.04,.38),M('#3a3a3a'),sx*.15,.02,.05);add(box(.01,.08,.06),M('#888888'),sx*.15,.1,.2);return}
- if(ss==='hina'){const t=add(sph(.12,10,8),sm,sx*.15,.08,.06);t.scale.set(.95,.55,1.35);add(sph(.04,8,6),M('#ffffff'),sx*.15,.13,.18).scale.set(1.6,.8,.6);return}
+ if(ss==='hina'){const t=add(sph(.13,12,8),sm,sx*.15,.08,.06);t.scale.set(.95,.6,1.4);add(cyl(.13,.135,.04,12),M('#ffcf3a',{metalness:.6,roughness:.3}),sx*.15,.12,.02);return}
  if(ss==='curl'){add(cyl(.13,.14,.34,12),sm,sx*.15,.18,0);const t=add(sph(.12,10,8),sm,sx*.15,.07,.12);t.scale.set(.9,.6,1.4);const c=add(new THREE.TorusGeometry(.06,.025,6,10,Math.PI*1.4),sm,sx*.15,.12,.3);c.rotation.y=Math.PI/2;add(sph(.03,6,4),M('#ffcf3a'),sx*.15,.19,.33);add(cyl(.145,.145,.04,12),M('#ff8a1a'),sx*.15,.34,0);return}
  if(ss==='ao'){const t=add(sph(.13,12,8),sm,sx*.15,.08,.06);t.scale.set(.95,.6,1.35);add(cyl(.15,.15,.05,12),M('#f0a020'),sx*.15,.15,0);for(let i=0;i<3;i++)add(box(.03,.02,.2),M('#2b2d3e'),sx*.15-.06+i*.06,.13,.07);return}
  if(ss==='santa'){add(cyl(.14,.15,.36,12),sm,sx*.15,.19,0);const t=add(sph(.13,12,8),sm,sx*.15,.07,.12);t.scale.set(1,.6,1.25);add(box(.25,.04,.4),M('#3a2a1e',{roughness:.6}),sx*.15,.02,.05);add(cyl(.175,.175,.08,14),M('#ffffff',{roughness:.95}),sx*.15,.38,0);add(box(.16,.03,.02),M('#ffcf3a',{metalness:.6}),sx*.15,.22,.15);return}
@@ -3267,9 +3269,9 @@ const ESET={xms:{n:'サンタ',ids:['es_x1','es_x2','es_x3','es_x4'],pets:['es_x
 /* ほかの 7つの イベント */
 [['sho','お正月',[['hat','おめでたい はちまき','hachi:#ffffff:sho'],['top','お正月の はおり','coat:#2b2d5a:haori'],['bot','お正月の はかま','hakama:#5a3a2a'],['shoe','お正月の ぞうり','#ffffff:zori']],['pet','しし舞','shishi',1200,'coin'],'#ffe08a','#ff5a3a'],
  ['set','節分',[['hat','青鬼の つの','oni:#2f6fd6:ao'],['top','とら柄の はっぴ','coat:#f0a020:tora'],['bot','とら柄の ズボン','shorts:#f0a020:tora'],['shoe','鬼の サンダル','#2f6fd6:ao']],['pet','とらの子','tora',1200,'cap'],'#bfe0ff','#ffb020'],
- ['hin','ひなまつり',[['hat','花の かんざし','kanz:#ff8ab8'],['top','十二ひとえ風の きもの','coat:#c9283a:juni'],['bot','ひなの 長いスカート','lskirt:#c9283a'],['shoe','ひなの くつ','#f7a8c8:hina']],['pet','うぐいす','uguisu',1200,'xp'],'#ffd6e8','#ff8ab8'],
+ ['hin','ひなまつり',[['hat','ひなの かんむり','hinaK:#ffcf3a'],['top','ひなの きもの','coat:#5a3a8a:juni'],['bot','ひなの はかま','hakama:#c9283a'],['shoe','ひなの くつ','#1d1d22:hina']],['pet','うぐいす','uguisu',1200,'xp'],'#ffd6e8','#ff8ab8'],
  ['kod','こどもの日',[['hat','新聞の かぶと','paper'],['top','こどもの日の はっぴ','coat:#3a7bd5:happi'],['bot','はっぴの 半ズボン','shorts:#2b2d3e'],['shoe','じかたび','#2b2d3e:tabi']],['ride','こいのぼり','koi',1800,'time'],'#cfe8ff','#ff6a4a'],
- ['tan','七夕',[['hat','星の はちまき','hachi:#2b3a8a:star'],['top','星の ゆかた','coat:#2b3a8a:yukataS'],['bot','天の川スカート','lskirt:#2b3a8a:star'],['shoe','七夕の げた','#c9a46a:geta']],['ride','天の川の ふね','amafune',1800,'xp'],'#fff6c8','#9ad0ff'],
+ ['tan','七夕',[['hat','星の はちまき','hachi:#2b3a8a:star'],['top','星の ゆかた','coat:#2b3a8a:yukataS'],['bot','天の川ズボン','pants:#2b3a8a:star'],['shoe','七夕の げた','#c9a46a:geta']],['ride','天の川の ふね','amafune',1800,'xp'],'#fff6c8','#9ad0ff'],
  ['nat','夏休み',[['hat','青い リボンの むぎわら','straw:#e8cf7a:nat'],['top','アロハシャツ','coat:#36a8e8:aloha'],['bot','夏の 半ズボン','shorts:#ff8a1a:sport'],['shoe','ビーチサンダル','#36c8e8:beach']],['pet','金魚','kingyo',1200,'drop'],'#bff6ff','#ffd23f'],
  ['hal','ハロウィン',[['hat','魔女の ぼうし','witch:#3a2a5a:hal'],['top','ヴァンパイアの マント','coat:#2b1a2e:vamp'],['bot','ハロウィンの ズボン','pants:#2b1a2e:hal'],['shoe','くるりん ブーツ','#3a2a5a:curl']],['ride','魔女の ほうき','broom',1800,'cap'],'#ffd6a0','#b07aff']]
 .forEach(([ev,n,it,pt,c,c2])=>{const fxs=['coin','xp','time','drop'],pr=[400,600,400,400];const ids=it.map(([cat,nm,v],i)=>{const id='es_'+ev+(i+1);AV[id]={id,cat,n:nm,p:pr[i],v,fx:{[fxs[i]]:2},es:ev};return id});
