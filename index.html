@@ -3826,7 +3826,7 @@ const SEI=[
 /* ===== バトル ===== */
 let B=null;
 const mkB=(sp,lv,hp,u)=>{const s=stat(sp,lv);let a=s.atk,d=s.def;return{sp,lv,max:s.max,atk:a,def:d,hp:hp===undefined?s.max:hp,u}};
-const SK={read:{n:'読みパンチ',p:40},write:{n:'書きキック',p:60},bushu:{n:'守りのたて',p:24},yoji:{n:'必殺わざ',p:100}};
+const SK={read:{n:'読みパンチ',p:40},write:{n:'書きキック',p:60},bushu:{n:'守りのたて',p:24},yoji:{n:'必殺わざ',p:160}};
 const skD=(k,g)=>k==='read'?'<b class="dmL m">中ダメージ</b> <span class="skd">読み方の問題</span>':k==='write'?'<b class="dmL l">大ダメージ</b> <span class="skd">漢字を書く問題（手書き正解は 1.5倍）</span>':k==='bushu'?'<b class="dmL s">小ダメージ＋たて</b> <span class="skd">'+TYG(g,'bushu')+'・次のダメージ半分</span>':'<b class="dmL xl">特大ダメージ</b> <span class="skd">'+TYG(g,'yoji')+'・ゲージ3で使える</span>';
 function sideMon(s){return s.mons[s.act]}
 const strongMode=()=>B&&(B.mode==='cpu'||B.mode==='dojo'||B.mode==='sei'||B.mode==='online'||B.mode==='friend'||(B.mode==='wild'&&(SPX(B.w.sp).rare||SPX(B.w.sp).leg)));
