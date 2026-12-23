@@ -189,6 +189,7 @@ rt{font-size:.5em;font-weight:500}ruby{ruby-position:over}
 .ii{border:1px solid rgba(0,0,0,.15);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:#fff;font-size:15px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);vertical-align:middle}.ii.big{width:38px;height:38px;font-size:22px;border-radius:10px}
 .new{display:inline-block;background:#e2412c;color:#fff;font-size:10px;font-weight:900;border-radius:6px;padding:0 5px}
 .kt.nw{box-shadow:0 0 0 3px #e2412c}
+.esBox{border:2px solid #e8b923;background:linear-gradient(#fff8dc,#fff);border-radius:12px;padding:8px 10px;margin:0 0 10px}
 .fx{display:inline-block;background:#fff4c2;color:#8a5a00;font-size:11px;border-radius:6px;padding:0 5px}
 #evo{position:fixed;inset:0;z-index:60;pointer-events:none}#evo canvas{position:absolute;inset:0;width:100%;height:100%}
 #evoT{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);color:#fff;font-size:clamp(17px,3.6vw,24px);font-weight:800;text-align:center;text-shadow:0 2px 6px #000;white-space:nowrap;opacity:0}#evoT.in{animation:evoIn .5s forwards}
@@ -1302,7 +1303,7 @@ const itemsText=it=>Object.entries(it||{}).map(([k,n])=>`${IT[k].n}×${n}`).join
 
 /* ===== アバター（約100しゅるい） ===== */
 const AVCAT_UI=()=>AVCAT.filter(([c])=>c!=='skin');
-const AVCAT=[['hair','髪型'],['hc','髪の色'],['skin','はだの色'],['hat','ぼうし'],['top','服'],['bot','ズボン・スカート'],['shoe','くつ'],['acc','アクセサリー'],['pet','ペット']];
+const AVCAT=[['hair','髪型'],['hc','髪の色'],['skin','はだの色'],['hat','ぼうし'],['top','服'],['bot','ズボン・スカート'],['shoe','くつ'],['acc','アクセサリー'],['pet','ペット'],['ride','乗り物']];
 const FXN={xp:'経験値',coin:'お金',cap:'仲間になりやすさ',time:'考える時間',drop:'どうぐの出やすさ'};
 const FX_MAX=10;
 const AV={};
@@ -1316,7 +1317,8 @@ avd('bot',[['b1','長ズボン',0,'pants:#2b2d6e:plain'],['b2','ポケット半�
 avd('shoe',[['sh1','白いスニーカー',0,'#f4f4f4'],['sh2','赤いスニーカー',0,'#e2412c'],['sh3','長ぐつ',100,'#f0c020','time',1],['sh4','げた',200,'#9a6a3a','coin',1],['sh5','ブーツ',400,'#6b4428','xp',2],['sh6','はやての靴',800,'#36b2c8','time',3],['sh7','忍者のたび',700,'#2b2d3e','cap',2],['sh8','ガラスの靴',1500,'#bfe8ff','drop',4],['sh9','金の靴',2500,'#e8c25a','coin',5],['sh10','ロケットシューズ',4000,'#ff6a00','xp',5]]);
 avd('acc',[['a0','なし',0,'none'],['a1','まるめがね',100,'glasses','xp',1],['a2','サングラス',200,'sun','time',1],['a3','マフラー',150,'scarf','coin',1],['a4','ランドセル',300,'rand','xp',2],['a5','リュック',250,'pack','drop',2],['a6','赤いマント',700,'cape','cap',3],['a7','星のペンダント',600,'pend','coin',2],['a8','木刀',900,'bokuto','time',3],['a9','大きな筆',1200,'fude','xp',4],['a10','魔法のつえ',1500,'wand','drop',4],['a11','天使のつばさ',2500,'angel','cap',5],['a12','金メダル',3000,'medal','coin',5],['a13','竜のつばさ',4000,'dwing','xp',5]]);
 avd('pet',[['p0','なし',0,'none'],['p1','ひよこ',300,'chick','xp',1],['p2','子ねこ',500,'kitten','cap',2],['p3','子いぬ',500,'puppy','coin',2],['p4','うさぎ',600,'rabbit','time',2],['p5','ペンギン',800,'penguin','coin',3],['p6','ふくろう',900,'owl','drop',3],['p7','きつね',1200,'fox','cap',4],['p8','子竜',3000,'drake','xp',5],['p9','不死鳥',5000,'phoenix','drop',5],['p10','白いおおかみ',4500,'wolf','time',5],['p11','雲のじゅうたん',6000,'cloud','cap',5]]);
-const AVDEF={m:{hair:'hs1',hc:'hc1',skin:'sk1',hat:'h0',top:'t1',bot:'b2',shoe:'sh1',acc:'a0',pet:'p0'},f:{hair:'hs2',hc:'hc2',skin:'sk1',hat:'h0',top:'t4',bot:'b3',shoe:'sh2',acc:'a0',pet:'p0'},x:{hair:'hs3',hc:'hc3',skin:'sk1',hat:'h1',top:'t3',bot:'b1',shoe:'sh1',acc:'a0',pet:'p0'}};
+avd('ride',[['r0','なし',0,'none']]);['p8','p9','p10','p11'].forEach(id=>{if(AV[id])AV[id].cat='ride'});
+const AVDEF={m:{hair:'hs1',hc:'hc1',skin:'sk1',hat:'h0',top:'t1',bot:'b2',shoe:'sh1',acc:'a0',pet:'p0',ride:'r0'},f:{hair:'hs2',hc:'hc2',skin:'sk1',hat:'h0',top:'t4',bot:'b3',shoe:'sh2',acc:'a0',pet:'p0',ride:'r0'},x:{hair:'hs3',hc:'hc3',skin:'sk1',hat:'h1',top:'t3',bot:'b1',shoe:'sh1',acc:'a0',pet:'p0',ride:'r0'}};
 const fxOf=eq=>{const o={xp:0,coin:0,cap:0,time:0,drop:0};for(const c in eq){const a=AV[eq[c]];if(a&&a.fx)for(const k in a.fx)o[k]+=a.fx[k]}for(const k in o)o[k]=Math.min(FX_MAX,o[k]);return o};
 const fx=k=>S&&S.av?(fxOf(S.av.eq)[k]+tFx(k))/100:0;
 const earn=c=>{c=Math.round(c*(1+fx('coin'))*((CFG.adm&&CFG.adm.rw)||1));S.coin+=c;return c};
@@ -1351,7 +1353,7 @@ function fix(s){
  if(!s.inv){s.inv={};if(s.fuda)s.inv.f1=s.fuda;if(s.snack)s.inv.s1=s.snack;s.inv.h1=(s.inv.h1||0)+3;s.inv.k1=2}delete s.fuda;delete s.snack;
  s.newInv=s.newInv||{};s.newDex=s.newDex||[];s.newTitles=s.newTitles||[];
  if(!s.gender)s.gender='x';if(s.furi==null)s.furi=s.year;
- if(!s.av)s.av={eq:Object.assign({},AVDEF[s.gender]),own:{}};for(const[c]of AVCAT)if(!AV[s.av.eq[c]])s.av.eq[c]=AVDEF[s.gender][c];s.av.eq.skin='sk1';for(const k in s.av.own)if(!AV[k])delete s.av.own[k];
+ if(!s.av)s.av={eq:Object.assign({},AVDEF[s.gender]),own:{}};if(s.av.eq.pet&&AV[s.av.eq.pet]&&AV[s.av.eq.pet].cat==='ride'){if(!s.av.eq.ride||s.av.eq.ride==='r0')s.av.eq.ride=s.av.eq.pet;s.av.eq.pet='p0'}for(const[c]of AVCAT)if(!AV[s.av.eq[c]])s.av.eq[c]=AVDEF[s.gender][c];s.av.eq.skin='sk1';for(const k in s.av.own)if(!AV[k])delete s.av.own[k];
  s.mons.forEach(m=>{delete m.ab;delete m.db});if(!s.bd){s.bd={};if(s.badges&&s.badges.length)s.bd[s.grade]=s.badges}delete s.badges;if(!s.kingG)s.kingG={};if(!s.daily)s.daily={day:'',streak:0,base:{},q:[],done:{}};
  s.wrong=(s.wrong||[]).filter(w=>{const[g,t,i]=w.split('|');return Q[g]&&Q[g][t]&&Q[g][t][+i]});return s;
 }
@@ -2851,9 +2853,10 @@ function makeAvatar(eq,raw){
  }
  if(bk==='hakama'){add(cyl(.33,.5,.6,16),M('#3b4a7a'),0,.37,0);for(let i=0;i<4;i++)add(box(.02,.55,.02),M('#2a3560'),-.24+i*.16,.37,.43)}
  const SKB=G.children.length;const SKS=new Set(G.children.slice(SKA,SKB));
- const SH=v.shoe,shoeM=M(SH,SH==='#ff6a00'?{emissive:'#ff4400',emissiveIntensity:.6}:SH==='#bfe8ff'?{roughness:.1,metalness:.3,transparent:true,opacity:.85}:SH==='#e8c25a'?{metalness:.7,roughness:.25}:{roughness:.55});
+ const [SH,SS]=String(v.shoe).split(':'),shoeM=M(SH,SH==='#ff6a00'?{emissive:'#ff4400',emissiveIntensity:.6}:SH==='#bfe8ff'?{roughness:.1,metalness:.3,transparent:true,opacity:.85}:SH==='#e8c25a'?{metalness:.7,roughness:.25}:{roughness:.55});
  for(const sx of[-1,1]){
-  if(SH==='#9a6a3a'){add(box(.2,.05,.34),shoeM,sx*.15,.12,.04);for(const z of[-.08,.12])add(box(.18,.08,.05),shoeM,sx*.15,.05,.04+z);add(cyl(.012,.012,.18,4),M('#c9283a'),sx*.15,.16,.1,Math.PI/2)}
+  if(SS){shoeDeco(SS,SH,shoeM,sx,add,cyl,sph,box)}
+  else if(SH==='#9a6a3a'){add(box(.2,.05,.34),shoeM,sx*.15,.12,.04);for(const z of[-.08,.12])add(box(.18,.08,.05),shoeM,sx*.15,.05,.04+z);add(cyl(.012,.012,.18,4),M('#c9283a'),sx*.15,.16,.1,Math.PI/2)}
   else if(SH==='#f0c020'||SH==='#6b4428'){const tall=SH==='#f0c020';add(cyl(.14,.15,tall?.38:.3,12),shoeM,sx*.15,tall?.19:.15,0);const toe=add(sph(.13,12,8),shoeM,sx*.15,.07,.12);toe.scale.set(1,.6,1.2);add(box(.24,.04,.38),M('#3a2a1e'),sx*.15,.02,.05);if(!tall)add(cyl(.155,.155,.04,12),M('#e8c25a',{metalness:.6}),sx*.15,.27,0)}
   else if(SH==='#2b2d3e'){const t=add(sph(.13,12,8),shoeM,sx*.15,.08,.05);t.scale.set(.95,.6,1.35);add(box(.02,.1,.08),M('#1d1d2a'),sx*.15,.1,.2)}
   else if(SH==='#bfe8ff'){const t=add(sph(.12,12,8),shoeM,sx*.15,.1,.08);t.scale.set(.9,.55,1.4);add(cyl(.02,.03,.12,6),shoeM,sx*.15,.05,-.08);add(new THREE.OctahedronGeometry(.035),M('#ffffff',{emissive:'#bfe8ff',emissiveIntensity:1}),sx*.15,.16,.18)}
@@ -2863,14 +2866,15 @@ function makeAvatar(eq,raw){
  }
  if(SH==='#ff6a00')for(const sx of[-1,1])add(new THREE.ConeGeometry(.08,.25,8),M('#ffd23f',{emissive:'#ffb000',emissiveIntensity:1}),sx*.15,-.08,-.12,Math.PI);
  /* 胴 */
- const topCol={tee:tc,stripe:'#ffffff',hood:tc,gym:'#ffffff',sailor:'#ffffff',gakuran:'#1d1d2a',yukata:'#2b3f8a',ninja:'#2b2d3e',robe:'#5a3a9a',knight:'#c8d0dc',samurai:'#b8322a',spacesuit:'#f4f4f4',prince:'#2f5fd0',legend:'#fffaf0'}[tk]||'#2f7de1';
+ const topCol={coat:tc,tee:tc,stripe:'#ffffff',hood:tc,gym:'#ffffff',sailor:'#ffffff',gakuran:'#1d1d2a',yukata:'#2b3f8a',ninja:'#2b2d3e',robe:'#5a3a9a',knight:'#c8d0dc',samurai:'#b8322a',spacesuit:'#f4f4f4',prince:'#2f5fd0',legend:'#fffaf0'}[tk]||'#2f7de1';
  const metal=tk==='knight'||tk==='samurai';
  const topM=M(topCol,metal?{metalness:.5,roughness:.35}:{roughness:.7});
+ const coatTx=tk==='coat'&&typeof COATPAT!=='undefined'&&COATPAT[tp]?COATPAT[tp](tc):null;if(coatTx){topM.map=coatTx;topM.color.set('#ffffff')}
  if(tk==='robe'){add(cyl(.32,.55,1.05,16),topM,0,.62,0);add(sph(.33,20,10),topM,0,1.2,0).scale.set(1.02,.4,1)}else{add(cyl(.33,.39,.72,20),topM,0,.92,0);add(sph(.33,20,10),topM,0,1.24,0).scale.set(1.02,.32,1)}
  add(cyl(.1,.11,.14,10),skin,0,1.34,0);
- for(const sx of[-1,1]){const sleeve=tk==='tee'||tk==='gym';const arm=new THREE.Group();arm.position.set(sx*.4,1.18,0);arm.rotation.z=sx*.25;arm.userData.arm=1;G.add(arm);
+ for(const sx of[-1,1]){const sleeve=tk==='tee'||tk==='gym'||(tk==='coat'&&(tp==='aloha'||tp==='tora'));const arm=new THREE.Group();arm.position.set(sx*.4,1.18,0);arm.rotation.z=sx*.25;arm.userData.arm=1;G.add(arm);
   const ua=mesh(cyl(.095,.085,.32,10),sleeve?skin:topM,0,-.2,0);arm.add(ua);const la=mesh(cyl(.085,.08,.3,10),sleeve?skin:topM,0,-.46,0);arm.add(la);la.userData.sleeveM=1;
-  if(!sleeve)arm.add(mesh(cyl(.092,.092,.05,10),M(dkC(topCol,.8)),0,-.6,0));
+  if(!sleeve)arm.add(mesh(cyl(tk==='coat'?.1:.092,tk==='coat'?.1:.092,tk==='coat'?.08:.05,10),tk==='coat'&&COATCUFF[tp]?M(COATCUFF[tp],{roughness:.9}):M(dkC(topCol,.8)),0,-.6,0));
   const hd=mesh(sph(.1,12,10),skin,0,-.68,0);hd.scale.set(.9,1,.8);hd.userData.handM=1;arm.add(hd);arm.add(mesh(sph(.04,8,6),skin,-sx*.06,-.64,.05));
   if(sleeve){arm.add(mesh(cyl(.13,.125,.2,12),topM,0,-.06,0));if(tp==='heart'){const fr=mesh(new THREE.TorusGeometry(.13,.035,6,14),M('#ffffff'),0,-.16,0);fr.rotation.x=Math.PI/2;arm.add(fr)}if(tp==='bolt')arm.add(mesh(cyl(.131,.131,.04,12),M('#2b2d3e'),0,-.15,0))}
  }
@@ -2885,6 +2889,7 @@ function makeAvatar(eq,raw){
   if(tp==='leaf'){add(box(.17,.17,.03),dk,.14,1.02,.375);const lf=add(sph(.07,8,6),M('#bff09a'),.14,1.12,.395);lf.scale.set(1,.5,.3);lf.rotation.z=.6}
   add(cyl(.395,.395,.05,20),dk,0,.58,0);
  }
+ if(tk==='coat')coatDeco(tp,tc,add,cyl,sph,box);
  if(tk==='stripe')for(let i=0;i<4;i++)add(cyl(.395-i*.015,.395-i*.015,.06,16),M('#2f7de1'),0,.66+i*.16,0);
  if(tk==='hood')add(new THREE.TorusGeometry(.3,.1,8,16),topM,0,1.3,-.12,Math.PI/2.4);
  {const prn2=fg=>{const cv=document.createElement('canvas');cv.width=cv.height=96;const x=cv.getContext('2d');fg(x);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(.4,.4),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(0,.94,.386);m.rotation.x=-.08;G.add(m)};
@@ -2936,9 +2941,11 @@ function makeAvatar(eq,raw){
  const hy=AF&&!COVER?2.34:v.hair==='bun'&&!hide?2.1:1.98;
  if(hk==='capb'){add(new THREE.SphereGeometry(.47,18,10,0,Math.PI*2,0,Math.PI/2),M(hcol),0,1.72,0);add(cyl(.25,.25,.04,16),M(hcol),0,1.76,-.42);add(sph(.05,8,6),M('#ffffff'),0,2.19,0);add(box(.16,.1,.02),M('#ffffff'),0,1.92,.44)}
  if(hk==='cap'){add(sph(.04,8,6),M(new THREE.Color(hcol).multiplyScalar(.7)),0,2.19,0);add(new THREE.SphereGeometry(.47,18,10,0,Math.PI*2,0,Math.PI/2),M(hcol),0,1.72,0);add(cyl(.25,.25,.04,16),M(hcol),0,1.76,.42)}
- if(hk==='knit'){add(new THREE.SphereGeometry(.47,18,10,0,Math.PI*2,0,Math.PI/2),M(hcol),0,1.72,0);if(hp!=='santa')add(sph(.13,8,6),M('#ffffff'),0,2.2,0)}
+ if(hk==='knit'){add(new THREE.SphereGeometry(.47,18,10,0,Math.PI*2,0,Math.PI/2),M(hcol),0,1.72,0);if(!/^santa/.test(hp||''))add(sph(.13,8,6),M('#ffffff'),0,2.2,0)}
  if(hk==='knit'&&hp==='fuku'){add(new THREE.TorusGeometry(.46,.05,8,24),M('#e8b923',{metalness:.4,roughness:.35}),0,1.76,0,Math.PI/2);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(sph(.045,8,6),M('#ffc8d6'),Math.cos(a)*.06,1.98+Math.sin(a)*.06,.44)}add(sph(.03,6,4),M('#ffd23f'),0,1.98,.46)}
- if(hk==='knit'&&hp==='santa'){add(new THREE.TorusGeometry(.46,.09,10,24),M('#ffffff',{roughness:.9}),0,1.74,0,Math.PI/2);const tp2=add(new THREE.ConeGeometry(.3,.6,16),M(hcol),.12,2.25,-.08,0,0,-.6);add(sph(.11,10,8),M('#ffffff',{roughness:.9}),.36,2.36,-.1)}
+ if(hk==='knit'&&hp==='santa')add(sph(.07,10,8),M('#ffcf3a',{metalness:.7,roughness:.25,emissive:'#7a5200',emissiveIntensity:.3}),.36,2.24,-.1);
+ if(hk==='knit'&&hp==='santaH'){for(const sx of[-1,1]){const lf=add(sph(.07,8,6),M('#2f9a4a',{roughness:.5}),.24+sx*.07,1.82,.38,0,0,sx*.6);lf.scale.set(1.6,.6,.3)}for(let i=0;i<3;i++)add(sph(.032,6,4),M('#e2202c',{roughness:.3}),.22+(i-1)*.035,1.86+(i%2)*.03,.42)}
+ if(hk==='knit'&&/^santa/.test(hp||'')){add(new THREE.TorusGeometry(.46,.09,10,24),M('#ffffff',{roughness:.9}),0,1.74,0,Math.PI/2);const tp2=add(new THREE.ConeGeometry(.3,.6,16),M(hcol),.12,2.25,-.08,0,0,-.6);add(sph(.11,10,8),M('#ffffff',{roughness:.9}),.36,2.36,-.1)}
  if(hk==='cap'&&hp==='koi'){const f=new THREE.Group();f.position.set(0,2.28,0);G.add(f);const bd=mesh(sph(.16,14,10),M(hcol),0,0,0);bd.scale.set(.75,.75,2.1);f.add(bd);const bl=mesh(sph(.12,10,8),M('#ffffff'),0,-.05,.05);bl.scale.set(.7,.5,1.8);f.add(bl);const tl=mesh(new THREE.ConeGeometry(.15,.25,4),M(hcol),0,0,-.42);tl.rotation.x=-Math.PI/2;tl.scale.x=.25;f.add(tl);for(const sx of[-1,1]){f.add(mesh(sph(.05,8,6),M('#ffffff'),sx*.09,.04,.26));f.add(mesh(sph(.028,6,4),M('#1d1a2e'),sx*.105,.045,.29))}f.add(mesh(new THREE.TorusGeometry(.07,.02,6,12),M('#e2412c'),0,0,.34))}
  if(hk==='oni'){for(const sx of[-1,1]){const hn=add(new THREE.ConeGeometry(.08,.38,10),M('#ffd23f',{roughness:.4}),sx*.2,2.15,.05,0,0,-sx*.25);add(new THREE.TorusGeometry(.085,.025,6,12),M(hcol),sx*.17,1.98,.05,Math.PI/2,0,-sx*.25)}add(new THREE.TorusGeometry(.46,.04,6,24),M('#2b2d3e'),0,1.8,0,Math.PI/2);for(let i=0;i<6;i++){const a=-.9+i*.36;add(box(.06,.09,.02),M('#ffd23f'),Math.sin(a)*.47,1.8,Math.cos(a)*.47,0,a,0)}}
  if(hk==='ribbon'&&hp==='hina'){const gy=AF?2.5:2.12,gz=AF?-.1:.08,gm=M('#e8b923',{metalness:.5,roughness:.3});add(cyl(.2,.23,.14,16),gm,0,gy,gz);add(new THREE.TorusGeometry(.215,.025,6,18),M('#e2412c'),0,gy-.03,gz,Math.PI/2);for(let i=0;i<5;i++)add(new THREE.ConeGeometry(.045,.16,5),gm,(i-2)*.08,gy+.14,gz+.12-Math.abs(i-2)*.03);add(sph(.04,8,6),M('#e2412c'),0,gy+.02,gz+.21);for(const sx of[-1,1]){add(new THREE.ConeGeometry(.2,.4,4),M(hcol),sx*.3,gy-.12,gz-.05,0,0,sx*Math.PI/2);add(cyl(.012,.012,.4,4),gm,sx*.36,gy-.32,gz+.12)}}
@@ -3003,13 +3010,13 @@ function avWalk(G,tt,mv,ride){
 function makePet(kind){
  if(!kind||kind==='none')return null;
  const G=new THREE.Group(),B=new THREE.Group();G.add(B);G.userData.B=B;
- if(RIDEABLE[kind]&&typeof makeMount==='function'){const m=makeMount(kind);m.scale.setScalar({drake:.36,phoenix:.36,wolf:.4,cloud:.34}[kind]||.4);B.add(m);G.userData.tick=m.userData.tick;G.userData.mount=1;return G}
+ if(RIDEABLE[kind]&&typeof makeMount==='function'){const m=makeMount(kind);m.scale.setScalar({drake:.36,phoenix:.36,wolf:.4,cloud:.34,reindeer:.4,sleigh:.4}[kind]||.4);B.add(m);G.userData.tick=m.userData.tick;G.userData.mount=1;return G}
  const add=(g,m,x,y,z,P=B)=>{const o=mesh(g,m,x,y,z);P.add(o);return o},S2=(r,a=14,b=10)=>new THREE.SphereGeometry(r,a,b),CG=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n),CY=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n);
  const W=new THREE.MeshBasicMaterial({color:'#ffffff'}),K=M('#1d1a2e',{roughness:.2}),PK=M('#ff9aae',{roughness:.6});
  const eyes=(y,z,sp=.1,s=1,P=B)=>{for(const sx of[-1,1]){const e=add(S2(.055*s,10,8),K,sx*sp,y,z,P);e.scale.set(.85,1.1,.6);add(S2(.02*s,6,4),W,sx*sp+.015*s,y+.025*s,z+.035*s,P)}};
  const cheeks=(y,z,sp=.17,P=B)=>{for(const sx of[-1,1]){const c=add(S2(.045,8,6),PK,sx*sp,y,z,P);c.scale.set(1,.6,.4)}};
- const feet=(col,sp=.13,z=.05,r=.075)=>{for(const sx of[-1,1])add(S2(r,10,8),col,sx*sp,.05,z).scale.set(1,.55,1.4)};
- const legs4=(col,y=.16,sx0=.16,sz0=.17,h=.26,r=.065)=>{for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){add(CY(r,r*.9,h),col,sx*sx0,y,sz*sz0);add(S2(r*1.15,8,6),col,sx*sx0,.04,sz*sz0+.02).scale.set(1,.6,1.2)}};
+ const feet=(col,sp=.13,z=.05,r=.075)=>{for(const sx of[-1,1]){const g=new THREE.Group();g.position.set(sx*sp,.12,z-.03);B.add(g);add(S2(r,10,8),col,0,-.07,.03,g).scale.set(1,.55,1.4);g.userData.ph=sx>0?0:Math.PI;g.userData.ft=1;PL.push(g)}};
+ const PL=[];const legs4=(col,y=.16,sx0=.16,sz0=.17,h=.26,r=.065)=>{for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const g=new THREE.Group();g.position.set(sx*sx0,y+h/2,sz*sz0);B.add(g);add(CY(r,r*.9,h),col,0,-h/2,0,g);add(S2(r*1.15,8,6),col,0,.04-y-h/2,.02,g).scale.set(1,.6,1.2);g.userData.ph=(sx*sz>0?0:Math.PI);PL.push(g)}};
  if(kind==='chick'){const y=M('#ffe04a',{roughness:.5}),o=M('#ff9a1a');
   add(S2(.34,18,14),y,0,.38,0).scale.set(1,.95,1);add(S2(.12,10,8),y,0,.75,-.02);for(let i=0;i<3;i++){const t=add(CG(.04,.14,5),y,(i-1)*.05,.82,0);t.rotation.z=(i-1)*.4}
   eyes(.45,.29,.11);cheeks(.38,.28,.2);const bk=add(CG(.06,.12,6),o,0,.37,.34);bk.rotation.x=Math.PI/2;
@@ -3048,21 +3055,23 @@ function makePet(kind){
   const bk=add(CG(.04,.1,6),o,0,.52,.32);bk.rotation.x=Math.PI/1.6;
   for(const sx of[-1,1]){const w=add(S2(.16,10,8),bm,sx*.32,.42,-.02);w.scale.set(.3,.9,.8);w.userData.wing=sx}feet(o,.1,.1,.06);
  }else{add(S2(.3),M('#ccc'),0,.35,0)}
+ const WG=[];B.traverse(o=>{if(o.userData&&o.userData.wing)WG.push(o)});
+ G.userData.tick=(t,mv)=>{const k=G.userData.rk=(G.userData.rk||0)+((mv?1:0)-(G.userData.rk||0))*.2;for(const g of PL)g.rotation.x=Math.sin(t*14+g.userData.ph)*(g.userData.ft?.55:.75)*k;for(const w of WG)w.rotation.z=w.userData.wing*(.1+Math.abs(Math.sin(t*(mv?16:3)))*(mv?.7:.15))};
  G.scale.setScalar(1.1);return G;
 }
 /* ===== 乗れるペット ===== */
-const RIDEABLE={drake:1,phoenix:1,wolf:1,cloud:1};
+const RIDEABLE={drake:1,phoenix:1,wolf:1,cloud:1,reindeer:1,sleigh:1};
 let RIDE=false,mountObj=null;
 function makeMount(kind){
  const G=new THREE.Group(),B=new THREE.Group();G.add(B);G.userData.B=B;
  const add=(g,m,x,y,z,P=B)=>{const o=mesh(g,m,x,y,z);P.add(o);return o},S2=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b),CG=(r,h,n=6)=>new THREE.ConeGeometry(r,h,n),CY=(a,b,h,n=10)=>new THREE.CylinderGeometry(a,b,h,n);
  const eyes=(P,x,y,z,s=1)=>{for(const sx of[-1,1]){const e=add(S2(.07*s,10,8),M('#1d1a2e',{roughness:.2}),x+sx*.17*s,y,z,P);e.scale.set(.8,1.1,.6);add(S2(.025*s,6,4),new THREE.MeshBasicMaterial({color:'#fff'}),x+sx*.17*s+.02*s,y+.03*s,z+.04*s,P)}};
  const saddle=(y,z,col)=>{add(CY(.42,.46,.1,16),M(col,{roughness:.5}),0,y,z);add(CY(.47,.47,.04,16),M('#e8c25a',{metalness:.6,roughness:.3}),0,y-.04,z)};
- const wings=[];let seat=1.15;
+ const wings=[],ML=[];let seat=1.15;const leg=(x,y,z,d)=>{const g=new THREE.Group();g.position.set(x,y,z);B.add(g);g.userData.ph=d>0?0:Math.PI;ML.push(g);return g};
  if(kind==='drake'){const bm=M('#4ab86a',{roughness:.4}),bl=M('#c9f2b0',{roughness:.5});
   add(S2(.75,20,14),bm,0,.95,0).scale.set(.9,.8,1.35);add(S2(.55,16,12),bl,0,.75,.25).scale.set(.85,.7,1.2);
   const nk=add(CY(.25,.35,.8),bm,0,1.45,.95);nk.rotation.x=.7;const hd=new THREE.Group();hd.position.set(0,1.85,1.35);B.add(hd);add(S2(.4,18,14),bm,0,0,0,hd).scale.set(1,.9,1.15);add(S2(.28,14,10),bm,0,-.1,.38,hd).scale.set(.9,.7,1);eyes(hd,0,.1,.32);for(const sx of[-1,1]){const h=add(CG(.07,.35),M('#f2ece0'),sx*.2,.38,-.1,hd);h.rotation.x=-.5}
-  for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){add(CY(.16,.13,.6),bm,sx*.42,.3,sz*.55);add(S2(.15,10,8),bm,sx*.42,.03,sz*.55+.08).scale.set(1,.5,1.3)}
+  for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const g=leg(sx*.42,.6,sz*.55,sx*sz);add(CY(.16,.13,.6),bm,0,-.3,0,g);add(S2(.15,10,8),bm,0,-.57,.08,g).scale.set(1,.5,1.3)}
   const tl=add(CG(.25,1.3,8),bm,0,.85,-1.45);tl.rotation.x=-1.35;
   for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.55,1.3,-.1);B.add(w);const f=add(CG(.55,1.5,4),M('#2f8a4a',{roughness:.4}),sx*.7,.2,0,w);f.rotation.z=-sx*1.25;f.scale.z=.18;w.userData.sx=sx;wings.push(w)}
   for(let i=0;i<4;i++){const sp=add(CG(.08,.28),M('#f2ece0'),0,1.55,.35-i*.4);sp.rotation.x=-.3}
@@ -3077,29 +3086,49 @@ function makeMount(kind){
   add(S2(.7,20,14),bm,0,1.1,-.05).scale.set(.85,.8,1.45);add(S2(.55,16,12),bm,0,1.25,.65).scale.set(1,1,.9);
   for(let i=0;i<8;i++){const m=add(CG(.13,.5,5),i%2?bm:dm,Math.sin(i)*.35,1.6,.6-i*.05);m.rotation.set(-1.2,0,Math.cos(i)*.4)}
   const hd=new THREE.Group();hd.position.set(0,1.6,1.15);B.add(hd);add(S2(.38,16,12),bm,0,0,0,hd);const mz=add(S2(.22,12,10),bm,0,-.1,.35,hd);mz.scale.set(.85,.7,1.3);add(S2(.06,8,6),M('#1d1a2e'),0,-.04,.62,hd);eyes(hd,0,.08,.3,.8);for(const sx of[-1,1]){const e=add(CG(.12,.3,4),bm,sx*.2,.35,-.05,hd);e.rotation.z=sx*-.2;add(CG(.06,.16,4),dm,sx*.2,.34,.0,hd).rotation.z=sx*-.2}
-  for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){add(CY(.13,.11,.9),bm,sx*.33,.45,sz*.6);add(S2(.13,10,8),bm,sx*.33,.04,sz*.6+.06).scale.set(1,.5,1.3);add(new THREE.TorusGeometry(.13,.03,6,12),bl,sx*.33,.25,sz*.6).rotation.x=Math.PI/2}
+  for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const g=leg(sx*.33,.9,sz*.6,sx*sz);add(CY(.13,.11,.9),bm,0,-.45,0,g);add(S2(.13,10,8),bm,0,-.86,.06,g).scale.set(1,.5,1.3);add(new THREE.TorusGeometry(.13,.03,6,12),bl,0,-.65,0,g).rotation.x=Math.PI/2}
   const tl=add(CG(.2,1.1,8),bm,0,1.15,-1.3);tl.rotation.x=-2.1;add(CG(.1,.3,6),bl,0,1.55,-1.7).rotation.x=-2.1;
   saddle(1.65,-.1,'#2f5fd0');seat=1.1;
+ }else if(kind==='reindeer'){const bm=M('#8a5a34',{roughness:.6}),lt=M('#e8d2b0',{roughness:.6}),an=M('#c9a46a',{roughness:.5}),nose=M('#ff3030',{emissive:'#ff2020',emissiveIntensity:.9,roughness:.3});
+  add(S2(.68,20,14),bm,0,1.15,-.05).scale.set(.8,.75,1.45);add(S2(.45,16,12),lt,0,1.0,.45).scale.set(.85,.8,1);
+  const nk=add(CY(.22,.3,.7),bm,0,1.55,.78);nk.rotation.x=.55;
+  const hd=new THREE.Group();hd.position.set(0,1.95,1.05);B.add(hd);add(S2(.32,16,12),bm,0,0,0,hd).scale.set(.95,.9,1.1);const mz=add(S2(.2,12,10),lt,0,-.1,.3,hd);mz.scale.set(.9,.75,1.2);add(S2(.09,12,10),nose,0,-.07,.53,hd);eyes(hd,0,.08,.24,.8);
+  for(const sx of[-1,1]){const e=add(S2(.09,8,6),bm,sx*.3,.12,-.05,hd);e.scale.set(1.6,.5,.8);e.rotation.z=sx*.3;
+   const A=new THREE.Group();A.position.set(sx*.14,.25,-.05);A.rotation.z=-sx*.35;hd.add(A);add(CY(.04,.05,.55,6),an,0,.27,0,A);for(let i=0;i<3;i++){const b=add(CY(.025,.035,.28-i*.04,6),an,sx*.06,.2+i*.14,.03,A);b.rotation.z=-sx*(.9-i*.1);b.position.x=sx*(.1+i*.02)}add(CY(.025,.035,.25,6),an,-sx*.05,.42,.06,A).rotation.z=sx*.7}
+  add(new THREE.TorusGeometry(.3,.06,8,18),M('#c9283a',{roughness:.5}),0,1.45,.75).rotation.x=Math.PI/2.6;add(S2(.09,10,8),M('#ffcf3a',{metalness:.7,roughness:.25}),0,1.3,1.0);
+  for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const g=leg(sx*.3,.85,sz*.55,sx*sz);add(CY(.09,.07,.85),bm,0,-.42,0,g);add(CY(.09,.1,.12,8),M('#3a2a1e'),0,-.82,.01,g)}
+  add(S2(.14,10,8),M('#ffffff',{roughness:.9}),0,1.35,-1.05).scale.set(1,.8,.6);
+  saddle(1.62,-.1,'#2f9a4a');seat=1.08;
+ }else if(kind==='sleigh'){const rd=M('#c9202c',{roughness:.35,metalness:.1}),gd=M('#ffcf3a',{metalness:.7,roughness:.25,emissive:'#6a4800',emissiveIntensity:.25}),gr=M('#2f8a4a',{roughness:.6});
+  const bx=(w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+  bx(1.1,.5,1.7,rd,0,.75,-.1);bx(1.14,.06,1.74,gd,0,1.02,-.1);bx(1.1,.75,.25,rd,0,1.05,-.9);bx(1.14,.06,.29,gd,0,1.44,-.9);
+  const fr=add(new THREE.TorusGeometry(.38,.2,10,20,Math.PI*1.2),rd,0,.95,.85);fr.rotation.y=Math.PI/2;fr.rotation.z=-.2;
+  for(const sx of[-1,1]){const rn=add(new THREE.TorusGeometry(.3,.045,6,16,Math.PI),gd,sx*.42,.32,1.05);rn.rotation.y=Math.PI/2;rn.rotation.z=-Math.PI/2;add(CY(.045,.045,2.0,8),gd,sx*.42,.03,-.05).rotation.x=Math.PI/2;for(const z of[-.6,.4])add(CY(.035,.035,.45,6),gd,sx*.42,.27,z)}
+  add(CY(.42,.42,.12,16),gr,0,1.05,-.25).scale.set(1.15,1,1.1);
+  const sk=add(S2(.42,14,10),M('#8a5a34',{roughness:.8}),0,1.45,-.62);sk.scale.set(1,.95,.8);add(new THREE.TorusGeometry(.12,.04,6,12),M('#ffcf3a'),0,1.85,-.62).rotation.x=Math.PI/2;
+  for(let i=0;i<3;i++){const c=['#2f7de1','#ffcf3a','#f07aa8'][i];bx(.22,.22,.22,M(c,{roughness:.5}),-.25+i*.25,1.95+(i%2)*.05,-.62)}
+  for(let i=0;i<6;i++){const sp=add(new THREE.OctahedronGeometry(.05),M('#fff6c8',{emissive:'#ffd23f',emissiveIntensity:1}),Math.cos(i)*.9,.2+(i%3)*.15,-1.1-i*.12);sp.userData.tw=i}
+  seat=.95;
  }else{/* cloud */const cm=M('#ffffff',{roughness:.9,emissive:'#e8f4ff',emissiveIntensity:.25});
   for(let i=0;i<11;i++){const a=i/11*6.28;add(S2(.42+((i*7)%4)*.07,12,10),cm,Math.cos(a)*.72,.55+((i*3)%3)*.06,Math.sin(a)*.95)}add(S2(.6,14,10),cm,0,.6,0).scale.set(1.3,.6,1.5);
   eyes(B,0,.66,1.32,1.2);const ms=add(new THREE.TorusGeometry(.07,.018,6,10,Math.PI),M('#7a3030'),0,.56,1.36);ms.rotation.z=Math.PI;
   for(let i=0;i<6;i++){const sp=add(new THREE.OctahedronGeometry(.05),M('#fff6c8',{emissive:'#ffd23f',emissiveIntensity:1}),Math.cos(i)*1.1,.3+(i%3)*.15,Math.sin(i*1.3)*1.2);sp.userData.tw=i}
   seat=.95;
  }
- G.userData.seat=seat;G.userData.tick=(t,mv)=>{for(const w of wings)w.rotation.z=w.userData.sx*Math.sin(t*(mv?8:3))*.35;B.position.y=kind==='phoenix'||kind==='cloud'?.25+Math.sin(t*2)*.12:Math.abs(Math.sin(t*(mv?10:0)))*.08};
+ G.userData.seat=seat;G.userData.tick=(t,mv)=>{const rk=G.userData.rk=(G.userData.rk||0)+((mv?1:0)-(G.userData.rk||0))*.15;for(const g of ML)g.rotation.x=Math.sin(t*11+g.userData.ph)*.7*rk;for(const w of wings)w.rotation.z=w.userData.sx*Math.sin(t*(mv?8:3))*.35;B.position.y=kind==='sleigh'?.08+Math.sin(t*2.2)*.05:kind==='phoenix'||kind==='cloud'?.25+Math.sin(t*2)*.12:Math.abs(Math.sin(t*(mv?10:0)))*.08};
  return G;
 }
-function rideCan(){const k=S&&AV[S.av.eq.pet]&&AV[S.av.eq.pet].v;return!!(k&&RIDEABLE[k])}
+function rideCan(){const k=S&&AV[S.av.eq.ride]&&AV[S.av.eq.ride].v;return!!(k&&RIDEABLE[k])}
 function rideApply(){
  if(mountObj){player.remove(mountObj);mountObj=null}
  const on=RIDE&&rideCan()&&!inBattle&&S;
- if(on){mountObj=makeMount(AV[S.av.eq.pet].v);player.add(mountObj)}
+ if(on){mountObj=makeMount(AV[S.av.eq.ride].v);player.add(mountObj)}
  if(avatarObj)avatarObj.position.y=on?mountObj.userData.seat:0;
- if(petObj)petObj.visible=!on;
+ if(petObj)petObj.visible=true;
  rideBtn();
 }
-function rideBtn(){let b=document.getElementById('rideB');if(!b){b=document.createElement('button');b.id='rideB';b.onclick=()=>{if(busy()||inBattle)return;RIDE=!RIDE;if(S){S.ride=RIDE;save()}rideApply();sfx('sel');toast(RIDE?'ペットに 乗った！ はやく 動けるよ':'ペットから おりた')};document.getElementById('app').appendChild(b)}
- const can=S&&rideCan()&&!inBattle&&$('#hud').style.display!=='none';b.style.display=can?'block':'none';b.textContent=RIDE?'🐾 おりる':'🐾 のる';b.classList.toggle('on',RIDE)}
+function rideBtn(){let b=document.getElementById('rideB');if(!b){b=document.createElement('button');b.id='rideB';b.onclick=()=>{if(busy()||inBattle)return;RIDE=!RIDE;if(S){S.ride=RIDE;save()}rideApply();sfx('sel');toast(RIDE?'乗り物に 乗った！ はやく 動けるよ':'乗り物から おりた')};document.getElementById('app').appendChild(b)}
+ const can=S&&rideCan()&&!inBattle&&$('#hud').style.display!=='none';b.style.display=can?'block':'none';b.textContent=RIDE?'🛷 おりる':'🛷 のる';b.classList.toggle('on',RIDE)}
 
 let avatarObj=null,petObj=null;
 function makePlayer(){return new THREE.Group()}
@@ -3120,11 +3149,49 @@ function bindAvRot(id,getEq){const img=document.getElementById(id);if(!img)retur
 function previewAvatar(eq,rot){
  try{
   if(!AVR){AVR={r:new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,.8,.1,60)};AVR.r.setSize(200,250);AVR.r.outputEncoding=THREE.sRGBEncoding;AVR.sc.add(new THREE.HemisphereLight('#ffffff','#8a7a66',.9));const d=new THREE.DirectionalLight('#fff4e0',.7);d.position.set(3,5,6);AVR.sc.add(d)}
-  const g=new THREE.Group();g.rotation.y=rot||0;const o=makeAvatar(eq);o.rotation.y=.45;g.add(o);const p=makePet(AV[eq.pet]&&AV[eq.pet].v);if(p){p.position.set(.75,0,.4);p.rotation.y=-.3;g.add(p)}AVR.sc.add(g);
+  const g=new THREE.Group();g.rotation.y=rot||0;const o=makeAvatar(eq);o.rotation.y=.45;g.add(o);const p=makePet(AV[eq.pet]&&AV[eq.pet].v);if(p){p.position.set(.75,0,.4);p.rotation.y=-.3;g.add(p)}{const rk=AV[eq.ride]&&AV[eq.ride].v;if(rk&&RIDEABLE[rk]){const m=makeMount(rk);m.scale.setScalar(.42);m.position.set(-.85,0,-.45);m.rotation.y=.6;g.add(m)}}AVR.sc.add(g);
   AVR.cam.position.set(0,1.35,6.2);AVR.cam.lookAt(0,1.1,0);AVR.r.render(AVR.sc,AVR.cam);const url=AVR.r.domElement.toDataURL();AVR.sc.remove(g);return url;
  }catch(e){return'data:image/gif;base64,R0lGODlhAQABAAAAACw='}
 }
 
+
+/* ===== 季節の 限定アバター（イベント中だけ ショップで 買える）===== */
+const COATCUFF={santa:'#ffffff'};
+const COATPAT={};
+function coatDeco(tp,tc,add,cyl,sph,box){
+ const W=M('#ffffff',{roughness:.95}),T=M(tc,{roughness:.7});
+ if(tp==='santa'){
+  add(cyl(.4,.47,.2,20),T,0,.47,0);add(cyl(.48,.48,.07,24),W,0,.37,0);
+  add(box(.13,.78,.04),W,0,.86,.385);add(new THREE.TorusGeometry(.17,.065,8,20),W,0,1.31,.02,Math.PI/2.3);
+  add(cyl(.402,.402,.09,24),M('#1d1d22',{roughness:.5}),0,.8,0);add(box(.15,.12,.04),M('#ffcf3a',{metalness:.7,roughness:.25}),0,.8,.405);add(box(.08,.06,.045),M('#1d1d22'),0,.8,.41);
+  for(let i=0;i<2;i++)add(sph(.028,8,6),M('#1d1d22',{roughness:.4}),0,1.0+i*.14,.41);
+ }
+}
+function shoeDeco(ss,col,sm,sx,add,cyl,sph,box){
+ if(ss==='santa'){add(cyl(.14,.15,.36,12),sm,sx*.15,.19,0);const t=add(sph(.13,12,8),sm,sx*.15,.07,.12);t.scale.set(1,.6,1.25);add(box(.25,.04,.4),M('#3a2a1e',{roughness:.6}),sx*.15,.02,.05);add(cyl(.175,.175,.08,14),M('#ffffff',{roughness:.95}),sx*.15,.38,0);add(box(.16,.03,.02),M('#ffcf3a',{metalness:.6}),sx*.15,.22,.15);return}
+ const t=add(sph(.13,12,8),sm,sx*.15,.09,.06);t.scale.set(.95,.62,1.4);
+}
+[['es_x1','hat','サンタの ぼうし',400,'knit:#d8202c:santaH','coin',2],['es_x2','top','サンタの ふく',600,'coat:#d8202c:santa','xp',2],['es_x3','bot','サンタの ズボン',400,'pants:#d8202c:santa','time',2],['es_x4','shoe','サンタの ブーツ',400,'#1d1d22:santa','drop',2],
+ ['es_xp1','ride','トナカイ',1500,'reindeer','cap',3],['es_xp2','ride','サンタの そり',1800,'sleigh','coin',3]]
+ .forEach(([id,cat,n,p,v,f,x])=>AV[id]={id,cat,n,p,v,fx:{[f]:x},es:'xms'});
+if(AV.ev8)AV.ev8.n='金の すずの サンタぼうし';
+const ESET={xms:{n:'サンタ',ids:['es_x1','es_x2','es_x3','es_x4'],pets:['es_xp1','es_xp2'],c:'#fff3b0',c2:'#ff5a5a'}};
+const esOnSale=a=>{const e=typeof curEvent==='function'?curEvent():null;return !!(a&&a.es&&e&&e.id===a.es)};
+const setDone=eq=>{for(const k in ESET){const s=ESET[k];if(s.ids.every(id=>Object.values(eq||{}).includes(id)))return Object.assign({k},s)}return null};
+/* セットが そろうと キラキラ */
+let SPKTX=null;
+function setSparkle(G,st){
+ if(!SPKTX){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);x.fillStyle='rgba(255,255,255,.95)';x.fillRect(30,2,4,60);x.fillRect(2,30,60,4);SPKTX=new THREE.CanvasTexture(c)}
+ const n=CFG.lite?14:30,pos=new Float32Array(n*3),sd=[];for(let i=0;i<n;i++)sd.push([Math.random()*6.28,.45+Math.random()*.35,Math.random()*2.4,.5+Math.random()]);
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const mk=(col,sz)=>{const p=new THREE.Points(gg,new THREE.PointsMaterial({map:SPKTX,color:col,size:sz,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));p.frustumCulled=false;p.userData.fx=1;G.add(p);return p};
+ const p1=mk(st.c,.16),p2=mk(st.c2,.09);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.58,32),new THREE.MeshBasicMaterial({color:st.c,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;ring.userData.fx=1;G.add(ring);
+ const tick=tt=>{for(let i=0;i<n;i++){const s=sd[i],a=s[0]+tt*.8*s[3],h=(s[2]+tt*.55*s[3])%2.4;pos[i*3]=Math.cos(a)*s[1];pos[i*3+1]=h;pos[i*3+2]=Math.sin(a)*s[1]}gg.attributes.position.needsUpdate=true;p1.material.size=.13+Math.sin(tt*7)*.04;p2.material.opacity=.6+Math.sin(tt*5)*.3;ring.material.opacity=.35+Math.sin(tt*2.5)*.15;ring.rotation.z=tt*.5};
+ tick(1.3);G.userData.spk=tick;
+}
+{const _ma=makeAvatar;makeAvatar=function(eq,raw){const G=_ma(eq,raw);try{const st=setDone(eq);if(st)setSparkle(G,st)}catch(e){}return G}}
+{const _aw=avWalk;avWalk=function(G,tt,mv,ride){if(G&&G.userData.spk)G.userData.spk(tt);return _aw(G,tt,mv,ride)}}
 /* フィールド構築 */
 const ISL=72,VIL=13;
 function jit(g,a,rnd=Math.random){const p=g.attributes.position,map={};for(let i=0;i<p.count;i++){const k=p.getX(i).toFixed(3)+','+p.getY(i).toFixed(3)+','+p.getZ(i).toFixed(3);const d=map[k]||(map[k]=[(rnd()-.5)*a*2,(rnd()-.5)*a*2,(rnd()-.5)*a*2]);p.setXYZ(i,p.getX(i)+d[0],p.getY(i)+d[1],p.getZ(i)+d[2])}g.computeVertexNormals();return g}
@@ -3469,7 +3536,7 @@ function loop(now){
   {const pv=near;near=null;let bd=1e9;for(const s of SPOTS){const d=Math.hypot(s.x-player.position.x,s.z-player.position.z);if(d<(s===pv?4.8:4.2)&&d<bd){bd=d;near=s}}}
   if(ARRIVE&&!tgt&&!busy()){const s=ARRIVE;ARRIVE=null;walkMark(false);if(near===s)s.fn()}
   const a=$('#act');if(near&&!busy()){actN=near;if(a.style.display!=='block')a.style.display='block';const tx='▶ '+near.name;if(a.textContent!==tx)a.textContent=tx}else if(a.style.display!=='none'&&performance.now()-actT>600)a.style.display='none';
-  if(petObj){const ry=player.rotation.y,px=player.position.x-Math.sin(ry)*.6+Math.cos(ry)*1.15,pz=player.position.z-Math.cos(ry)*.6-Math.sin(ry)*1.15,vx=px-petObj.position.x,vz=pz-petObj.position.z,d=Math.hypot(vx,vz);if(d>.15){const k=Math.min(1,dt*(d>4?8:4));petObj.position.x+=vx*k;petObj.position.z+=vz*k;petObj.rotation.y=Math.atan2(vx,vz)}if(petObj.userData.tick)petObj.userData.tick(tt,d>.3);petObj.userData.B.position.y=(d>.3?Math.abs(Math.sin(tt*10))*(petObj.userData.mount?.08:.2):0)+(/drake|phoenix|owl/.test(AV[S.av.eq.pet].v)?.8+Math.sin(tt*3)*.15:0)}
+  if(petObj){const ry=player.rotation.y,px=player.position.x-Math.sin(ry)*1.5,pz=player.position.z-Math.cos(ry)*1.5,vx=px-petObj.position.x,vz=pz-petObj.position.z,d=Math.hypot(vx,vz);if(d>.15){const k=Math.min(1,dt*(d>4?8:4));petObj.position.x+=vx*k;petObj.position.z+=vz*k;petObj.rotation.y=Math.atan2(vx,vz)}if(petObj.userData.tick)petObj.userData.tick(tt,d>.3);petObj.userData.B.position.y=(d>.3?Math.abs(Math.sin(tt*14))*.05:0)+(/owl/.test(AV[S.av.eq.pet].v)?.8+Math.sin(tt*3)*.15:0)}
   seasonTick(dt,tt);gfxTick(dt,tt,cam);sunFollow();R.render(field,cam);if(tt-mapT>.1){mapT=tt;drawMini()}
  }
  requestAnimationFrame(loop);
@@ -3813,7 +3880,7 @@ const SEI=[
 /* ===== バトル ===== */
 let B=null;
 const mkB=(sp,lv,hp,u)=>{const s=stat(sp,lv);let a=s.atk,d=s.def;return{sp,lv,max:s.max,atk:a,def:d,hp:hp===undefined?s.max:hp,u}};
-const SK={read:{n:'読みパンチ',p:40},write:{n:'書きキック',p:60},bushu:{n:'守りのたて',p:24},yoji:{n:'必殺わざ',p:100}};
+const SK={read:{n:'読みパンチ',p:40},write:{n:'書きキック',p:60},bushu:{n:'守りのたて',p:24},yoji:{n:'必殺わざ',p:160}};
 const skD=(k,g)=>k==='read'?'<b class="dmL m">中ダメージ</b> <span class="skd">読み方の問題</span>':k==='write'?'<b class="dmL l">大ダメージ</b> <span class="skd">漢字を書く問題（手書き正解は 1.5倍）</span>':k==='bushu'?'<b class="dmL s">小ダメージ＋たて</b> <span class="skd">'+TYG(g,'bushu')+'・次のダメージ半分</span>':'<b class="dmL xl">特大ダメージ</b> <span class="skd">'+TYG(g,'yoji')+'・ゲージ3で使える</span>';
 function sideMon(s){return s.mons[s.act]}
 const strongMode=()=>B&&(B.mode==='cpu'||B.mode==='dojo'||B.mode==='sei'||B.mode==='online'||B.mode==='friend'||(B.mode==='wild'&&(SPX(B.w.sp).rare||SPX(B.w.sp).leg)));
@@ -4168,8 +4235,10 @@ function openQuests(){
 }
 /* ショップ */
 let shopTab='item',shopCat='hat',tryEq=null;
-const avIcon=a=>{const v=String(a.v),col=/^#/.test(v)?v:(v.split(':')[1]||null);const ch={hair:'髪',hc:'色',skin:'肌',hat:'帽',top:'服',bot:'下',shoe:'靴',acc:'飾',pet:'友'}[a.cat];return`<span class="ii k" style="background:${col||(a.p>=2000?'#e0a100':a.p>=500?'#8a3fd1':'#5d8fc9')}">${a.cat==='hc'||a.cat==='skin'?'':ch}</span>`};
+const avIcon=a=>{const v=String(a.v),col=/^#/.test(v)?v.split(':')[0]:(v.split(':')[1]||null);const ch={hair:'髪',hc:'色',skin:'肌',hat:'帽',top:'服',bot:'下',shoe:'靴',acc:'飾',pet:'友',ride:'乗'}[a.cat];return`<span class="ii k" style="background:${col||(a.p>=2000?'#e0a100':a.p>=500?'#8a3fd1':'#5d8fc9')}">${a.cat==='hc'||a.cat==='skin'?'':ch}</span>`};
 const fxText=f=>f?Object.entries(f).filter(([k,v])=>v>0).map(([k,v])=>`${FXN[k]}+${v}%`).join(' '):'';
+function esShopHTML(eq){const e=typeof curEvent==='function'?curEvent():null,st=e&&ESET[e.id];if(!st)return'';const ids=st.ids.concat(st.pets||[]);
+ return`<div class="esBox"><div class="row" style="gap:6px;align-items:center"><b>🎁 期間限定 ${st.n}セット</b><span class="muted">（${e.t[0]}/${e.t[1]}まで）</span><button class="ghost" id="esTry" data-k="${e.id}" style="margin-left:auto">セットで 試着</button></div><p class="muted" style="margin:4px 0">ぼうし・ふく・ズボン・くつの 4つを ぜんぶ 着ると キラキラ 光るよ！ 買った ものは 期間が おわっても ずっと 使えるよ。</p>`+ids.map(id=>{const a=AV[id],o=owned(id),on=S.av.eq[a.cat]===id;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${avIcon(a)}<div><b>${a.n}</b> ${a.fx?`<span class="fx">${fxText(a.fx)}</span>`:''}${a.cat==='ride'?'<span class="fx" style="background:#e8f6ff;color:#1a64b0">🛷 乗れる</span>':''}<p>${a.p}漢${o?'・持っている':''}${on?'・装備中':''}</p></div></div><div class="row" style="gap:4px"><button class="ghost" data-try="${id}">試着</button>${o?(on?'<span class="muted">装備中</span>':`<button class="sec" data-eq="${id}">着る</button>`):`<button class="pri" data-ba="${id}" ${S.coin<a.p?'disabled':''}>買う</button>`}</div></div>`}).join('')+'</div>'}
 const owned=id=>(AV[id].p===0&&!AV[id].ev)||!!S.av.own[id];
 const sellP=id=>{const x=IT[id];return x&&x.p>0&&id!=='f4'?Math.floor(x.p/2):0};
 function openShop(){
@@ -4181,15 +4250,16 @@ function openShop(){
   body=`<p class="muted">いらない 道具を 売れるよ。売る ねだんは 買う ねだんの 半分。マスター仲間札は 売れないよ。</p>`+(ids.length?ids.map(id=>{const x=IT[id],v=sellP(id),n=invN(id);return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${itemIcon(id,1)}<div><b>${x.n}</b>　<span class="muted">持っている ${n}</span><p>${v?`1こ ${COIN}${v}漢で 売れる`:'売れない 道具だよ'}</p></div></div>${v?`<div class="row" style="gap:4px"><button class="sec" data-sl="${id}" data-n="1">1こ 売る</button>${n>1?`<button class="ghost" data-sl="${id}" data-n="${n}">ぜんぶ（${n}こ）</button>`:''}</div>`:'<span class="muted">🚫</span>'}</div>`}).join(''):'<p class="muted">売れる 道具を 持っていないよ。</p>')}
  else{const eq=tryEq||S.av.eq;
   body=`<div class="dress">${avRotHTML('shPrev',eq)}<div style="flex:1"><div class="row" style="gap:4px;margin-bottom:6px">${AVCAT_UI().map(([c,l])=>`<button class="tab ${shopCat===c?'pri':'ghost'}" data-sc="${c}">${l}</button>`).join('')}</div><p class="muted">今の効果：${fxText(fxOf(S.av.eq))||'なし'}（1しゅるい 最大${FX_MAX}%）${tryEq?'　<button class="ghost" id="shReset">試着をやめる</button>':''}</p></div></div>`+
-  Object.values(AV).filter(a=>a.cat===shopCat&&!a.ev).map(a=>{const o=owned(a.id),on=S.av.eq[a.cat]===a.id;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${avIcon(a)}<div><b>${a.n}</b> ${a.fx?`<span class="fx">${fxText(a.fx)}</span>`:''}${a.cat==='pet'&&RIDEABLE[a.v]?'<span class="fx" style="background:#e8f6ff;color:#1a64b0">🐾 背中に 乗れる（村や 島を はやく 移動）</span>':''}<p>${a.p?a.p+'漢':'無料'}${o?'・持っている':''}${on?'・装備中':''}</p></div></div><div class="row" style="gap:4px"><button class="ghost" data-try="${a.id}">試着</button>${o?(on?'<span class="muted">装備中</span>':`<button class="sec" data-eq="${a.id}">着る</button>`):(maxBadge()<avNeed(a)?`<span class="muted">🔒 字印${avNeed(a)}つ</span>`:`<button class="pri" data-ba="${a.id}" ${S.coin<a.p?'disabled':''}>買う</button>`)}</div></div>`}).join('')}
+  esShopHTML(eq)+Object.values(AV).filter(a=>a.cat===shopCat&&!a.ev&&!a.es).map(a=>{const o=owned(a.id),on=S.av.eq[a.cat]===a.id;return`<div class="q-l"><div class="row" style="gap:8px;flex-wrap:nowrap">${avIcon(a)}<div><b>${a.n}</b> ${a.fx?`<span class="fx">${fxText(a.fx)}</span>`:''}${a.cat==='ride'?'<span class="fx" style="background:#e8f6ff;color:#1a64b0">🛷 乗れる（村や 島を はやく 移動）</span>':''}<p>${a.p?a.p+'漢':'無料'}${o?'・持っている':''}${on?'・装備中':''}</p></div></div><div class="row" style="gap:4px"><button class="ghost" data-try="${a.id}">試着</button>${o?(on?'<span class="muted">装備中</span>':`<button class="sec" data-eq="${a.id}">着る</button>`):(maxBadge()<avNeed(a)?`<span class="muted">🔒 字印${avNeed(a)}つ</span>`:`<button class="pri" data-ba="${a.id}" ${S.coin<a.p?'disabled':''}>買う</button>`)}</div></div>`}).join('')}
  openPanel('ショップ',tabs+body,()=>{tryEq=null});
  bindAvRot('shPrev',()=>tryEq||S.av.eq);
+ const esT=$('#pb').querySelector('#esTry');if(esT)esT.onclick=()=>{const st=ESET[esT.dataset.k];tryEq=Object.assign({},S.av.eq);st.ids.forEach(id=>tryEq[AV[id].cat]=id);openShop()};
  const conf=(b,f)=>{if(b.dataset.ok){f();return}b.dataset.ok=1;b.textContent=b.dataset.sl?'本当に売る？':'本当に買う？';b.classList.add('pri');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok}},4000)};
  $('#pb').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.st;tryEq=null;openShop()});
  $('#pb').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.sc;openShop()});
  $('#pb').querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>conf(b,()=>{if(b.dataset.done)return;b.dataset.done=1;const id=b.dataset.sl,v=sellP(id),n=Math.min(+b.dataset.n,invN(id));if(!v||n<1)return openShop();S.inv[id]-=n;if(!S.inv[id])delete S.inv[id];S.coin+=v*n;S.st.sold=(S.st.sold||0)+n;sfx('coin');toast(`${IT[id].n}を ${n}こ 売って ${v*n}漢 もらった`);save();hud();openShop()}));
  $('#pb').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>conf(b,()=>{const id=b.dataset.b,n=+b.dataset.n,c=IT[id].p*n;if(maxBadge()<itemNeed(id))return toast('まだ 買えないよ');if(S.coin<c)return toast('お金が たりないよ');S.coin-=c;giveItem(id,n);sfx('coin');toast(`${IT[id].n}を ${n}こ 買った！`);save();hud();openShop()}));
- $('#pb').querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>conf(b,()=>{const a=AV[b.dataset.ba];if(maxBadge()<avNeed(a))return toast('まだ 買えないよ');if(S.coin<a.p)return toast('お金が たりないよ');S.coin-=a.p;S.av.own[a.id]=1;S.av.eq[a.cat]=a.id;tryEq=null;sfx('coin');toast(`${a.n}を 買って 着たよ！`,true);rebuildAvatar();checkTitles();save();hud();openShop()}));
+ $('#pb').querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>conf(b,()=>{const a=AV[b.dataset.ba];if(a.es&&!esOnSale(a))return toast('この 期間は おわったよ');if(maxBadge()<avNeed(a))return toast('まだ 買えないよ');if(S.coin<a.p)return toast('お金が たりないよ');S.coin-=a.p;S.av.own[a.id]=1;S.av.eq[a.cat]=a.id;tryEq=null;sfx('coin');toast(`${a.n}を 買って 着たよ！`,true);rebuildAvatar();checkTitles();save();hud();openShop()}));
  $('#pb').querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{const a=AV[b.dataset.try];tryEq=Object.assign({},tryEq||S.av.eq,{[a.cat]:a.id});$('#shPrev').src=previewAvatar(tryEq,AVROT)});
  $('#pb').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const a=AV[b.dataset.eq];S.av.eq[a.cat]=a.id;tryEq=null;rebuildAvatar();save();openShop()});
  const r=$('#shReset');if(r)r.onclick=()=>{tryEq=null;openShop()};
