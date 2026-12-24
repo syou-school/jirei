@@ -5591,7 +5591,7 @@ function goHome(){
 /* ===== アップデートの おしらせ（タイトル画面）。「今後 表示しない」は タブレットごと ===== */
 const NEWS=[{id:'nushi1',t:'ぬしの塔が できたよ！',img:()=>typeof previewNushi==='function'?previewNushi('火'):'',
  L:[['🗼','「試験の塔」の 中に、4つ目の 塔「ぬしの塔」が 入ったよ'],['🐍','八つの 首を もつ 大蛇「ヤマタノオロチ」が、毎週 すがたを かえて あらわれる'],['🤝','みんなで 力を 合わせて たおそう！ ひとりでも ちょうせん できるよ'],['⚔️','読みの塔・書きの塔・部首の塔を 上に 上るほど、ぬしへの ダメージが 上がる（最大1.5倍）'],['🎁','たおすと 限定の 字霊「チビオロチ」と 称号が もらえる']]}];
-const NEWS_ON=false;/* 見本 確認中：OKが 出たら true */
+const NEWS_ON=true;/* 見本 確認中：OKが 出たら true */
 function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
  if(!$('#start')||$('#start').style.display==='none')return;CFG.newsOff=CFG.newsOff||{};const n=NEWS.find(x=>!CFG.newsOff[x.id]);if(!n||$('#newsOv'))return;
  const ov=document.createElement('div');ov.id='newsOv';
