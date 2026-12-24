@@ -5063,13 +5063,13 @@ async function openNushi(){
  <p style="margin:4px;background:#2b1a4a;color:#ffe98a;border-radius:10px;padding:6px 10px"><b style="font-size:20px">⚔️ 今の ダメージ ×${mul.toFixed(2)}倍</b><br><small style="color:#fff">（読み・書き・部首の塔 合計 ${nuFloors()}/90階。上るほど 最大1.5倍まで 上がるよ）</small></p><p style="margin:2px">今日 ちょうせん できるのは あと <b>${left}回</b></p></div>`;
  const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
  const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 今週の ぬしを たおした！':`のこり HP ${so.hp}/${NU_SOLO}`}</p>${bar(so.hp,NU_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-nu="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
- openPanel('👹 ぬしの塔',head+`<div id="nuAll" class="q-l"><div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">${nuOnline()?'サーバーに つないでいるよ…':'アプリ版（インターネット）で 遊べるよ'}</p></div></div>`+soloH+`<p style="text-align:center"><button class="ghost" id="nuBack">◀ 塔を えらぶ</button></p>`);
+ openPanel('👹 ぬしの塔',head+`<div id="nuAll" class="q-l"><div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">${nuOnline()?'サーバーに つないでいるよ…':(window.FBCONF?'先生の 設定で 今は お休み中だよ':'この 画面では できないよ。<b>ホーム画面に 入れた アプリ</b>（syou-school.github.io/jirei）で 開くと みんなで ちょうせん できるよ')}</p></div></div>`+soloH+`<p style="text-align:center"><button class="ghost" id="nuBack">◀ 塔を えらぶ</button></p>`);
  $('#nuBack').onclick=()=>openTest();
  document.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>nuRun(b.dataset.nu));
  if(!nuOnline())return;
  if(!FBX){await ensureRoom()}
  const st=FBX?await nuFetch(w):null;let box=$('#nuAll');if(!box)return;
- if(!st){box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">サーバーに つながらなかったよ。あとで もう一度 ためしてね</p></div>`;return}
+ if(!st){box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">サーバーに つながらなかったよ。インターネットに つながっているか 見てから もう一度 ためしてね</p></div><button class="sec" id="nuRetry">もう一度</button>`;const rb=$('#nuRetry');if(rb)rb.onclick=()=>openNushi();return}
  const draw=st=>{box=$('#nuAll');if(!box)return;const dead=st.hp<=0,got=S.nuW&&S.nuW[w];
  box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b> <small class="muted">参加 ${st.n}人</small><p>${dead?'🎉 みんなで ぬしを たおした！':`のこり HP ${st.hp.toLocaleString()} / ${st.max.toLocaleString()}`}　<small>あなたの ダメージ ${st.mine.toLocaleString()}</small></p>${bar(st.hp,st.max,'linear-gradient(90deg,#b07aff,#ff7ad0)')}<p class="muted" style="font-size:11px;margin:0">たおしたら 1問でも 正解した 全員に 限定の 字霊と 称号！</p></div>`+(dead?(st.mine>0&&!got?`<button class="pri" id="nuGet">ごほうびを 受け取る</button>`:got?'<span class="muted">受け取りずみ</span>':''):`<button class="pri" data-nu="all" ${!left?'disabled':''}>ちょうせん</button>`);
  const g2=$('#nuGet');if(g2)g2.onclick=()=>{nuLiveOff();S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true);openNushi()};
