@@ -5151,10 +5151,15 @@ TMETA['ぬしを たおした字士']={r:3,i:'👹',c:'#7a3ab0',fx:{atk:3}};
 /* ぬしの こうげき：まちがえると くらう。2問ごとに 上がる（10→14→18→22→26 上限）。小1・2年は ×0.8。自分の HP 100 */
 const NU_PHP=100,nuPow=i=>Math.round(Math.min(26,10+Math.floor(i/2)*4)*((S.year||6)<=2?.8:1));
 const NU_RUNS=3,NU_Q=10,NU_MISS=3,NU_BASE=100,NU_SOLO=3000,NU_PER=3000;
-const nuWeek=()=>{const t=Date.now()+9*3600e3;return'w'+Math.floor((t/86400e3+3)/7)};/* 月曜はじまり（日本時間）*/
+/* ぬしは 級ごとに 別（HP・ごほうびも 別）。キー＝'w'+(週×10＋級番号)。12/21の週の 7級だけ 前からの 'w2973' を つづけて 使う */
+const NU_GI=['10','9','8','7','6','5','4','3'];
+const nuWk=()=>{const t=Date.now()+9*3600e3;return Math.floor((t/86400e3+3)/7)};/* 月曜はじまり（日本時間）*/
+const nuWeek=()=>{const k=nuWk(),gi=Math.max(0,NU_GI.indexOf(String(S&&S.grade)));return(k===2973&&gi===3)?'w2973':'w'+(k*10+gi)};
+const nuWnum=w=>{const n=+String(w).slice(1);return n>=10000?Math.floor(n/10):n};
+const nuGr=w=>{const n=+String(w).slice(1);return n>=10000?NU_GI[n%10]:'7'};
 /* みんなの ぬしの HP（固定）：12/21の週 50000、12/28の週から 80000 */
-const nuMax=w=>(+String(w).slice(1))<=2973?50000:80000;
-const nuEl=w=>NU_EL[(+String(w).slice(1))%NU_EL.length];
+const nuMax=w=>nuWnum(w)<=2973?50000:80000;
+const nuEl=w=>NU_EL[nuWnum(w)%NU_EL.length];
 const nuName=w=>'ヤマタノオロチ（'+nuEl(w)+'）';
 const nuFloors=()=>{const T=twOf(S.grade);return(T.read||0)+(T.write||0)+(T.bushu||0)};
 const nuMul=()=>1+.5*Math.min(1,nuFloors()/90);
@@ -5175,7 +5180,7 @@ function nuReward(kind,w){
  const tn='ぬしを たおした字士';if(!S.titles.includes(tn)){S.titles.push(tn);S.newTitles.push(tn)}m+=`　称号「${tn}」`;return m}
 async function openNushi(){
  const w=nuWeek(),el=nuEl(w),so=nuSolo(w),dy=nuDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
- const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el)}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b></div><p class="muted" style="font-size:12px;margin:2px">八つの首を もつ 大蛇の ぬし。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ まちがえると ぬしの こうげきを くらうよ（HP100）。ぬしは だんだん 強くなる（1回＝${NU_Q}問）。</p>
+ const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el)}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b> <span style="background:#5a2a8a;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px">${nuGr(w)}級の ぬし</span></div><p class="muted" style="font-size:12px;margin:2px">八つの首を もつ 大蛇の ぬし。級ごとに 別の ぬしが いて、たおした ごほうびも その級だけ。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ まちがえると ぬしの こうげきを くらうよ（HP100）。ぬしは だんだん 強くなる（1回＝${NU_Q}問）。</p>
  <p style="margin:4px;background:#2b1a4a;color:#ffe98a;border-radius:10px;padding:6px 10px"><b style="font-size:20px">⚔️ 今の ダメージ ×${mul.toFixed(2)}倍</b><br><small style="color:#fff">（読み・書き・部首の塔 合計 ${nuFloors()}/90階。上るほど 最大1.5倍まで 上がるよ）</small></p><p style="margin:2px">今日 ちょうせん できるのは あと <b>${left}回</b></p></div>`;
  const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
  const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 今週の ぬしを たおした！':`のこり HP ${so.hp}/${NU_SOLO}`}</p>${bar(so.hp,NU_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-nu="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
