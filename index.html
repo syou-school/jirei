@@ -352,7 +352,7 @@ body.portrait #act{bottom:auto;top:auto;bottom:calc(22px + 120px + 34px + env(sa
  <div id="slots" style="display:none"><div class="svh"><b>セーブデータを 選んでね</b><span class="muted">（3つまで）</span></div><div id="slotL"></div></div>
  <div id="newg" style="display:none">
   <p>漢字の 力で 動く 精霊「字霊」が すむ 島へ ようこそ！ 問題に 正解すると、字霊が わざを 出すよ。</p>
-  <div class="row"><label for="iName">名前</label><input id="iName" maxlength="10" value="旅人" style="width:8em"><label for="iYear">何年生？</label><select id="iYear"></select><span class="muted" id="iYG"></span></div>
+  <div class="row"><label for="iName">名前</label><input id="iName" maxlength="10" value="旅人" style="width:8em"><label for="iYear">がんばる級</label><select id="iYear"></select><span class="muted" id="iYG"></span></div>
   <p class="muted" style="margin:6px 0 0">主人公（あとで 着替えられるよ）</p><div class="gen" id="iGen"></div>
   <p class="muted" style="margin:6px 0 0">最初の 相棒を 選んでね</p><div class="starters" id="stl"></div>
   <div class="muted" id="stInfo"></div>
@@ -432,6 +432,8 @@ const kzCount=g=>S&&S.kz?Object.keys(S.kz.c).filter(k=>isK(k)&&(g===undefined?KJ
 const gradeTotal=g=>KJ.filter(x=>x.g===g).length;
 const HIDDEN_AT=100;const hiddenOpen=()=>kzCount()>=HIDDEN_AT;
 const YG={1:'10',2:'9',3:'8',4:'7',5:'6',6:'5'};
+/* 学年は 設定しない：がんばる級から 決める（10級＝小1 … 5級より上＝小6）*/
+const G2Y=g=>({'10':1,'9':2,'8':3,'7':4,'6':5}[String(g)]||6);
 const kata2hira=t=>[...t].map(c=>c>='ァ'&&c<='ヶ'?String.fromCharCode(c.charCodeAt(0)-96):c).join('');
 const readsOf=x=>[...x.kun.map(t=>t.replace(/[()]/g,'')),...x.on.map(kata2hira)];
 const mainReads=x=>{const r=[];if(x.kun.length&&!KADD.includes(x.k+'k'))r.push(x.kun[0].replace(/[()]/g,''));if(x.on.length)r.push(kata2hira(x.on[0]));return r};
@@ -1350,7 +1352,7 @@ function save(){
  if(typeof csMark==='function')csMark();clearTimeout(saveT);saveT=setTimeout(()=>{if(dbRef&&uid)dbRef.doc(cloudPath()).set({json:JSON.stringify(S),t:S.t}).catch(()=>{})},4000);
 }
 function fix(s){
- if(!s||s.v!==1)return null;if(s.easy===undefined)s.easy=(s.year||6)<=2?1:0;if(!s.kz)s.kz={c:{},s:{}};if(!s.year)s.year={'10':1,'9':2,'8':3,'7':4,'6':5}[s.grade]||6;if(!GRADES.includes(s.grade))s.grade=s.grade==='p2'?'3':'7';
+ if(!s||s.v!==1)return null;if(s.easy===undefined)s.easy=(s.year||6)<=2?1:0;if(!s.kz)s.kz={c:{},s:{}};if(!s.year)s.year={'10':1,'9':2,'8':3,'7':4,'6':5}[s.grade]||6;if(!GRADES.includes(s.grade))s.grade=s.grade==='p2'?'3':'7';s.year=G2Y(s.grade);
  if(!s.inv){s.inv={};if(s.fuda)s.inv.f1=s.fuda;if(s.snack)s.inv.s1=s.snack;s.inv.h1=(s.inv.h1||0)+3;s.inv.k1=2}delete s.fuda;delete s.snack;
  s.newInv=s.newInv||{};s.newDex=s.newDex||[];s.newTitles=s.newTitles||[];
  if(!s.gender)s.gender='x';if(s.furi==null)s.furi=s.year;
@@ -4618,7 +4620,7 @@ async function runReview(list,isDue){
 }
 const FURI_OPT=[[0,'なし'],[1,'小1より上の字'],[2,'小2より上の字'],[3,'小3より上の字'],[4,'小4より上の字'],[5,'小5より上の字'],[6,'小6より上の字'],[7,'すべての字']];
 function openSettings(){
- openPanel('設定',`<h3 style="margin-top:0">✏️ 名前（ニックネーム）</h3><div class="row"><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:10em;font-size:17px" aria-label="名前"><button class="sec" id="sNm">名前を かえる</button><span class="muted" style="font-size:12px">本名は 使わないでね（10文字まで）</span></div><h3>学年・がんばる級</h3><div class="row"><label for="sY">学年</label><select id="sY">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===S.year?'selected':''}>小学${y}年生</option>`).join('')}</select><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}${g===S.grade?'（いま）':S.arc&&S.arc[g]?'（続きから）':'（新しく はじめる）'}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
+ openPanel('設定',`<h3 style="margin-top:0">✏️ 名前（ニックネーム）</h3><div class="row"><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:10em;font-size:17px" aria-label="名前"><button class="sec" id="sNm">名前を かえる</button><span class="muted" style="font-size:12px">本名は 使わないでね（10文字まで）</span></div><h3>がんばる級</h3><div class="row"><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}${g===S.grade?'（いま）':S.arc&&S.arc[g]?'（続きから）':'（新しく はじめる）'}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
  <h3>やさしい表示</h3><div class="row"><button class="${S.easy?'pri':'ghost'}" id="sEz">やさしい表示 ${S.easy?'オン':'オフ'}</button><span class="muted">ぜんぶの漢字に ふりがな・せつめいを みじかく・字を 大きく（1・2年生に おすすめ）</span></div>
  <h3>手書きの 問題</h3><div class="row"><select id="sHd">${[[0,'なし'],[.2,'すこし'],[.4,'ふつう'],[.7,'たくさん']].map(([v,l])=>`<option value="${v}" ${v===handRate()?'selected':''}>${l}</option>`).join('')}</select><span class="muted">「書き」の 問題で、指で 漢字を 書くよ。書き順と 書く 向きも 正しく 書こう</span></div>
  <h3>今 やること</h3><div class="row"><button class="${S.goalOff?'ghost':'pri'}" id="sGoal">今やること ${S.goalOff?'非表示':'表示'}</button><span class="muted">画面の 上に 次の 目標を 1つ 出すよ</span></div>
@@ -4628,7 +4630,7 @@ function openSettings(){
  <h3>音・画面</h3><div class="row"><button class="${CFG.bgm?'pri':'ghost'}" id="sBgm">BGM ${CFG.bgm?'オン':'オフ'}</button><button class="${CFG.se?'pri':'ghost'}" id="sSe">効果音 ${CFG.se?'オン':'オフ'}</button><button class="${CFG.lite?'pri':'ghost'}" id="sLite">軽量化モード ${CFG.lite?'オン':'オフ'}</button><button class="${CFG.fps?'pri':'ghost'}" id="sFps">fps表示 ${CFG.fps?'オン':'オフ'}</button></div><p class="muted">動きが 重い時は 軽量化モードを オンにしてね（かげ・画質・字霊の数を へらす）。</p>
  <h3>遊び方</h3><p class="ezOnly" style="font-size:16px">① 島を あるいて 字霊に さわる<br>② わざを えらぶ<br>③ 漢字の 問題に こたえる<br>④ 正解すると こうげき！<br>⑤ 弱らせて「仲間にする」</p><p class="ezHide" style="font-size:14px">島を 歩いて、字霊に さわると バトル！ わざを 選ぶと 漢字の 問題が 出るよ。正解すると 攻撃。6秒 いないなら 会心の 一撃！ まちがえると 相手の 攻撃が かならず 当たるよ。「守りのたて」は 次の ダメージを 半分に、3問 正解で たまる ゲージで「必殺わざ」。弱らせて「仲間にする」で 仲間に。村の「漢字八道場」で 字印を 集めよう。</p>
  <h3>データ</h3><p class="muted">セーブ ${SLOT+1}番に 保存しています（このブラウザ${dbRef?'とアカウント':''}${typeof csOn==='function'&&csOn()?'＋クラウド':''}）。</p><div class="row"><button class="ghost" id="sTitle">タイトルに もどる</button><button class="ghost" id="sProm">📜 やくそくを 読む</button></div><p class="muted" style="font-size:11px">セーブを 消す時は おうちの人に たのんでね。</p><div class="muted nf" style="font-size:10px;margin-top:24px;line-height:1.6">「漢検」「漢字検定」は 公益財団法人 日本漢字能力検定協会の 登録商標です。このゲームは 協会とは 関係の ない 個人の 学習用ゲームで、問題は すべて オリジナルです。<br>書き順データ：KanjiVG（© Ulrich Apel、CC BY-SA 3.0、https://kanjivg.tagaini.net/）を もとに 形を 変えて 作成。書き順データ部分は CC BY-SA 3.0（https://creativecommons.org/licenses/by-sa/3.0/）で 利用できます。<br>3D表示：three.js（© three.js authors、MIT License）。フォント：Zen Maru Gothic・しっぽり明朝 B1（SIL Open Font License）。読みの基準：常用漢字表（文化庁）。</div><div style="text-align:right;margin-top:16px"><a href="#" id="sAdm" class="adm">管理</a></div>`);
- $('#sSave').onclick=()=>{S.name=$('#sN').value.trim().slice(0,10)||'旅人';const ny=+$('#sY').value;let ng=$('#sG').value;if(ny!==S.year){S.year=ny;ng=YG[ny];S.easy=ny<=2?1:0;furiRefresh()}save();hud();if(ng!==S.grade){switchGrade(ng,ok=>{if(!ok)openSettings()});return}openSettings();toast('保存しました')};
+ $('#sSave').onclick=()=>{S.name=$('#sN').value.trim().slice(0,10)||'旅人';let ng=$('#sG').value;save();hud();if(ng!==S.grade){switchGrade(ng,ok=>{if(!ok)openSettings()});return}openSettings();toast('保存しました')};
  $('#sNm').onclick=()=>{const v=$('#sN').value.trim().slice(0,10);if(!v)return toast('名前を 入れてね');S.name=v;save();hud();toast(`名前を「${v}」に かえたよ`);openSettings()};
  $('#sEz').onclick=()=>{S.easy=S.easy?0:1;save();hud();furiRefresh();openSettings()};
  $('#sGoal').onclick=()=>{S.goalOff=S.goalOff?0:1;save();hud();openSettings()};$('#sNx').onclick=()=>{S.nxOff=S.nxOff?0:1;if(!S.nxOff)S.nxAsk={};save();openSettings()};
@@ -5616,7 +5618,7 @@ function switchGrade(g,done){
   const arc=S.arc||{};delete S.arc;S.pos=[+player.position.x.toFixed(1),+player.position.z.toFixed(1)];arc[S.grade]=JSON.stringify(S);
   let ns=null;if(arc[g]){try{ns=fix(JSON.parse(arc[g]))}catch(e){}}
   if(!ns)ns=fresh(S.name,g,sp,S.year,S.gender);
-  delete arc[g];for(const k of GPROF)if(S[k]!==undefined)ns[k]=S[k];else delete ns[k];ns.grade=g;ns.arc=arc;
+  delete arc[g];for(const k of GPROF)if(S[k]!==undefined)ns[k]=S[k];else delete ns[k];ns.grade=g;ns.year=G2Y(g);ns.arc=arc;
   closePanel();clearTimeout(saveT);S=ns;save();
   for(const w of wild)field.remove(w.o);wild.length=0;try{for(const w of LEGW)field.remove(w.o);LEGW.length=0}catch(e){}
   enterWorld();toast(`${GN[g]}の ぼうけん ${sp==null?'の 続きから':'が はじまった！'}`,true);done&&done(true);
@@ -5718,16 +5720,16 @@ function goTitle(noSave){
 function showSlots(){$('#newg').style.display='none';titleScreen()}
 function newGame(){
  $('#slots').style.display='none';$('#newg').style.display='block';$('#tGo').style.display='none';$('#tBox').style.display='block';$('#start').classList.add('boxon');
- $('#iYear').innerHTML=[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===4?'selected':''}>小学${y}年生</option>`).join('');
+ $('#iYear').innerHTML=GRADES.map(g=>`<option value="${g}" ${g==='7'?'selected':''}>${GN[g]}</option>`).join('');
  let gender='x';
- const yg=()=>{titleFuri=+$('#iYear').value;$('#iYG').textContent='→ '+GN[YG[+$('#iYear').value]]+'から スタート';furiRefresh()};$('#iYear').onchange=yg;
+ const yg=()=>{titleFuri=G2Y($('#iYear').value);$('#iYG').textContent='';furiRefresh()};$('#iYear').onchange=yg;
  const gdraw=()=>{$('#iGen').innerHTML=[['m','男の子'],['f','女の子'],['x','えらばない']].map(([v,l])=>`<button data-g="${v}" class="${gender===v?'on':''}"><img src="${previewAvatar(AVDEF[v])}" alt="">${l}</button>`).join('');$('#iGen').querySelectorAll('button').forEach(b=>b.onclick=()=>{gender=b.dataset.g;gdraw()})};gdraw();
  let pick=baseOf('木');
  const draw=()=>{$('#stl').innerHTML=ELS.map(e=>{const i=baseOf(e),s=SPX(i);return`<button data-i="${i}" class="${i===pick?'on':''}"><img src="${preview(i)}" alt="${s.n}"><span class="g k" style="color:${ELC[s.e]}">${s.g}</span>${s.n}<span class="el" style="background:${ELC[e]}">${e}</span></button>`}).join('');$('#stl').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick=+b.dataset.i;draw()});
   const s1=SPX(pick),s2=SPX(s1.evo),s3=SPX(s2.evo);$('#stInfo').innerHTML=`<b>${s1.n}</b> ${elTag(s1.e)}　${s1.d}<div class="evo">${[[s1,'最初'],[s2,'Lv'+s1.evl+'で 進化'],[s3,'Lv'+s2.evl+'で 進化']].map(([x,l],k)=>`${k?'<span class="ar">▶</span>':''}<div><img src="${preview(SP.indexOf(x))}" alt="${x.n}"><b>${x.n}</b><small><span class="k" style="color:${ELC[x.e]};font-size:15px">${x.g}</span> ${isK(x.g)?KJ[KI[x.g]].st+'画':''}</small><small>${l}</small></div>`).join('')}</div>${aishoHTML()}`};
  draw();yg();
  $('#bBack').onclick=showSlots;
- $('#bGo').onclick=()=>{const yr=+$('#iYear').value;S=fresh($('#iName').value.trim().slice(0,10)||'旅人',YG[yr],pick,yr,gender);audioInit();enterWorld()};
+ $('#bGo').onclick=()=>{const g0=$('#iYear').value,yr=G2Y(g0);S=fresh($('#iName').value.trim().slice(0,10)||'旅人',g0,pick,yr,gender);audioInit();enterWorld()};
 }
 async function boot(){
  try{genQ();genQ2()}catch(e){console.error(e)}
