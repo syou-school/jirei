@@ -1704,13 +1704,14 @@ function resamp(p,n=20){
 const plen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
 /* 1画を くらべる：0 = ちがう、1 = 合う、-1 = 向きが 反対 */
 function strokeMatch(u,m,loose){
- const lm=plen(m),lu=plen(u),A=resamp(u),B=resamp(m),tol=(loose?1.25:1)*(HJ.v>=2?1.12:1);
+ const lm=plen(m),lu=plen(u),A=resamp(u),B=resamp(m),tol=(loose||HJ.wide?1.25:1)*(HJ.v>=2?1.12:1);
  const avg=(X,Y)=>X.reduce((s,p,i)=>s+Math.hypot(p[0]-Y[i][0],p[1]-Y[i][1]),0)/X.length;
  if(lm<14){ // 点や 短い線
   const cu=A[10],cm=B[10];return Math.hypot(cu[0]-cm[0],cu[1]-cm[1])<24*tol&&lu<60?1:0}
  if(lu<lm*(HJ.v>=2?.28:.35)||lu>lm*2.6+20)return 0;
  const f=avg(A,B),Br=B.slice().reverse(),r=avg(A,Br);
  const se=(X,Y)=>Math.hypot(X[0][0]-Y[0][0],X[0][1]-Y[0][1])<30*tol&&Math.hypot(X[19][0]-Y[19][0],X[19][1]-Y[19][1])<30*tol;
+ if(HJ.v>=5&&r<f*.8&&r<19*tol&&se(A,Br)&&lu<lm*1.7+12)return -1;/* v5：逆向きの 方が よく 合う */
  if(f<19*tol&&se(A,B))return 1;
  if(r<19*tol&&se(A,Br)&&(HJ.v<3||lu<lm*1.7+12))return -1;
  return 0;
@@ -1725,7 +1726,7 @@ function fitXf(pairs){ // 書いた 線 → 見本 の 大きさ・位置の ず
  return p=>p.map(([x,y])=>[mx+(x-ux)*sc,my+(y-uy)*sc]);
 }
 /* 1画の 判定（パッドと テストで 共通）。acc/pairs を 更新して 'ok'|'dirOk'|'orderOk'|'dir'|'order'|'bad' を かえす */
-const HJ={v:4,
+const HJ={v:5,
  allow:n=>HJ.v>=2?Math.max(1,Math.ceil(n/5)):Math.max(1,Math.ceil(n/8)),
  judge1(u0,st,acc,pairs,e,loose){
   const raw=u0;let u=fitXf(pairs)(u0);const t2=HJ.v>=2;
@@ -1743,6 +1744,8 @@ const HJ={v:4,
   if(m===-1)return'dir';
   if(tryMerge())return'merged';
 
+  /* v5：書き順は きびしく、形は 少し ゆるく。ほかの まだ 書いていない 画の 方が 合う ときは みとめない */
+  if(HJ.v>=5&&!loose){HJ.wide=1;try{const mw=strokeMatch(u,st[e],false);if(mw===1){const se=stkScore(u,st[e]);let oth=false;for(let i=0;i<st.length;i++){if(acc[i]||i===e||(stkTwin(st[i],st[e])&&twinNear(u,st[e],st[i])))continue;if(strokeMatch(u,st[i],false)&&stkScore(u,st[i])<se){oth=true;break}}if(!oth){HJ.wide=0;acc[e]=true;pairs.push([raw,st[e]]);return'ok'}}else if(mw===-1){HJ.wide=0;return'dir'}}finally{HJ.wide=0}}
   let best=-1,bs=1e9;st.forEach((p,i)=>{if(acc[i]||i===e)return;const mm=strokeMatch(u,p,loose);if(mm){const sc=stkScore(u,p);if(sc<bs){bs=sc;best=i}}});
   if(best>=0&&stkTwin(st[best],st[e])&&twinNear(u,st[e],st[best])){acc[e]=true;pairs.push([raw,st[e]]);return'ok'}
   if(best>=0){if(loose){acc[best]=true;pairs.push([raw,st[best]]);return'orderOk'}HJ.best=best;return'order'}
@@ -1932,7 +1935,7 @@ const HSENT={};`下|つくえの [した]に ねこが いる。
 function askHand(q,grade,type,opt,res){
  const c=$('#qc');let hinted=false;const t0=performance.now();
  const hs=opt.noHint?[]:['k1','k2','k3'].filter(invN);
- const strict=S.hjun!==0;
+ const strict=true;/* 書き順は いつも きびしく（設定なし）*/
  c.innerHTML=`<div class="qt"><span>${esc(opt.label||q.lab||TYG(grade,type)+'の問題')}　✍️手書き</span><span>${GN[grade]}</span></div><div class="qs">${q._sent?esc(q._sent).replace(/\[(.+?)\]/,'<u class="nf">$1</u>'):q.s}</div>${(()=>{const hh=q._sent?null:handHint(q);q._hh=hh;return hh?`<div class="hhint">💡 ${esc(hh.h)}<br><small>（同じ 読みの 字が ほかにも あるよ）</small></div>`:''})()}<div class="qa">せんのところを 漢字で 書こう（${Array.from(q.ans).length}文字）</div><div class="hp"></div>${opt.quit?`<div style="text-align:right"><button class="ghost qQuit" style="font-size:12px;min-height:0;padding:4px 10px">🚪 ${esc(opt.quit)}</button></div>`:''}${hs.length?`<div class="hrow">${hs.slice(0,1).map(h=>`<button data-h="${h}" class="ghost">${itemIcon(h)} ヒント（見本を うすく 出す）×${invN(h)}</button>`).join('')}</div>`:''}<div class="ex"></div>`;
  $('#qz').style.display='flex';
  const canSw=Array.isArray(q.ch)&&q.ch.length>=2&&q.ch.includes(q.ans);
@@ -1959,7 +1962,7 @@ function askHand(q,grade,type,opt,res){
 function practiceKanji(k){
  const d=document.createElement('div');d.className='ordWrap';d.innerHTML=`<div class="ordBox"><b>「${k}」を 書いてみよう</b><div class="hp"></div><div class="row" style="justify-content:center"><button class="ghost" id="prOrd">書き順を 見る</button><button class="pri" id="prX">とじる</button></div></div>`;
  document.body.appendChild(d);
- const go=tr=>handPad(d.querySelector('.hp'),k,{strict:S.hjun!==0,trace:tr,onDone:r=>{const m=d.querySelector('.hpMsg');m.innerHTML=(r.miss||r.order?'書けたね！ もう一回 やってみよう':'かんぺき！ 見ないで 書けるかな？')+` <button class="sec" id="prAg">もう一回</button>`;m.style.color='#2b8a44';d.querySelector('#prAg').onclick=()=>go(false);S.st.practice=(S.st.practice||0)+1;save()}});
+ const go=tr=>handPad(d.querySelector('.hp'),k,{strict:true,trace:tr,onDone:r=>{const m=d.querySelector('.hpMsg');m.innerHTML=(r.miss||r.order?'書けたね！ もう一回 やってみよう':'かんぺき！ 見ないで 書けるかな？')+` <button class="sec" id="prAg">もう一回</button>`;m.style.color='#2b8a44';d.querySelector('#prAg').onclick=()=>go(false);S.st.practice=(S.st.practice||0)+1;save()}});
  go(true);d.querySelector('#prOrd').onclick=()=>showOrder(k);d.querySelector('#prX').onclick=()=>d.remove();
 }
 
@@ -4617,7 +4620,7 @@ const FURI_OPT=[[0,'なし'],[1,'小1より上の字'],[2,'小2より上の字']
 function openSettings(){
  openPanel('設定',`<h3 style="margin-top:0">✏️ 名前（ニックネーム）</h3><div class="row"><input id="sN" maxlength="10" value="${esc(S.name)}" style="width:10em;font-size:17px" aria-label="名前"><button class="sec" id="sNm">名前を かえる</button><span class="muted" style="font-size:12px">本名は 使わないでね（10文字まで）</span></div><h3>学年・がんばる級</h3><div class="row"><label for="sY">学年</label><select id="sY">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y===S.year?'selected':''}>小学${y}年生</option>`).join('')}</select><label for="sG">がんばる級</label><select id="sG">${GRADES.map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}${g===S.grade?'（いま）':S.arc&&S.arc[g]?'（続きから）':'（新しく はじめる）'}</option>`).join('')}</select><button class="sec" id="sSave">保存</button></div>
  <h3>やさしい表示</h3><div class="row"><button class="${S.easy?'pri':'ghost'}" id="sEz">やさしい表示 ${S.easy?'オン':'オフ'}</button><span class="muted">ぜんぶの漢字に ふりがな・せつめいを みじかく・字を 大きく（1・2年生に おすすめ）</span></div>
- <h3>手書きの 問題</h3><div class="row"><select id="sHd">${[[0,'なし'],[.2,'すこし'],[.4,'ふつう'],[.7,'たくさん']].map(([v,l])=>`<option value="${v}" ${v===handRate()?'selected':''}>${l}</option>`).join('')}</select><button class="${S.hjun!==0?'pri':'ghost'}" id="sHj">書き順 ${S.hjun!==0?'きびしく':'ゆるく'}</button><span class="muted">「書き」の 問題で、指で 漢字を 書くよ。「ゆるく」は 書き順が ちがっても 形が 合えば OK</span></div>
+ <h3>手書きの 問題</h3><div class="row"><select id="sHd">${[[0,'なし'],[.2,'すこし'],[.4,'ふつう'],[.7,'たくさん']].map(([v,l])=>`<option value="${v}" ${v===handRate()?'selected':''}>${l}</option>`).join('')}</select><span class="muted">「書き」の 問題で、指で 漢字を 書くよ。書き順と 書く 向きも 正しく 書こう</span></div>
  <h3>今 やること</h3><div class="row"><button class="${S.goalOff?'ghost':'pri'}" id="sGoal">今やること ${S.goalOff?'非表示':'表示'}</button><span class="muted">画面の 上に 次の 目標を 1つ 出すよ</span></div>
  <div class="row"><button class="${S.nxOff?'ghost':'pri'}" id="sNx">次の級の お知らせ ${S.nxOff?'出さない':'出す'}</button><span class="muted">字王＋字霊杯 合格で 次の級を すすめるよ</span></div>
  <h3>がんばり日数</h3>${pdCalHTML()}
@@ -4630,7 +4633,7 @@ function openSettings(){
  $('#sEz').onclick=()=>{S.easy=S.easy?0:1;save();hud();furiRefresh();openSettings()};
  $('#sGoal').onclick=()=>{S.goalOff=S.goalOff?0:1;save();hud();openSettings()};$('#sNx').onclick=()=>{S.nxOff=S.nxOff?0:1;if(!S.nxOff)S.nxAsk={};save();openSettings()};
  $('#sHd').onchange=()=>{S.hand=+$('#sHd').value;save()};
- $('#sHj').onclick=()=>{S.hjun=S.hjun!==0?0:1;save();openSettings()};
+ 
  $('#sF').onchange=()=>{S.furi=+$('#sF').value;save();furiRefresh()};
  $('#sBgm').onclick=()=>{CFG.bgm=CFG.bgm?0:1;saveCfg();setVol();openSettings()};
  $('#sSe').onclick=()=>{CFG.se=CFG.se?0:1;saveCfg();setVol();openSettings()};
