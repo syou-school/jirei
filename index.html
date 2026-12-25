@@ -2868,6 +2868,10 @@ function makeOrochi(el,cute){
   for(const [o,a,i,k] of auraT){if(k===1){o.position.y=.3+((tt*.6+i*.37)%3.2)}else if(k===2){o.material.opacity=.4+Math.sin(tt*2)*.15}else{o.position.y=.4+(i%3)*.5+Math.sin(tt+i)*.2;o.material.opacity=.5+Math.sin(tt*1.5+i)*.2}}};
  G.userData.legTick(1.2);return G}
 const NU_IDS=[];NU_EL.forEach((el,i)=>{const L=SP[LEG_IDS[i]]||SP[LEG_IDS[0]];const s={e:el,hp:Math.round(L.hp*.72*100)/100,at:Math.round(L.at*.72*100)/100,df:Math.round(L.df*.72*100)/100,nu:1,g:'蛇',on:'ジャ',kun:'へび',n:'チビオロチ・'+NU_ELN[el],d:'ぬしの塔で みんなと 力を 合わせた しるし。八つの首の ぬしの 子ども。'};NU_IDS.push(SP.length);SP.push(s)});
+/* チビオロチ Lv50 → ヤマタノオロチ（伝説と 同じくらいの 強さ。対戦では 伝説と 同じく 1体まで）*/
+const NU_BIG=[];NU_EL.forEach((el,i)=>{const L=SP[LEG_IDS[i]]||SP[LEG_IDS[0]],c=SP[NU_IDS[i]];const s={e:el,hp:L.hp,at:L.at,df:L.df,nuB:1,g:'蛇',on:'ジャ',kun:'へび',n:'ヤマタノオロチ・'+NU_ELN[el],d:'チビオロチが 大きく 育った すがた。八つの 首で にらみつける、伝説に ならぶ 力を もつ 大蛇。'};NU_BIG.push(SP.length);SP.push(s);c.evo=SP.length-1;c.evl=50});
+const isLegP=sp=>isLeg(sp)||(!isK(sp)&&!!(SP[+sp]&&SP[+sp].nuB));
+{const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nuB){const o=makeOrochi(s.e,0);o.scale.multiplyScalar(.55);return o}return _mm(sp,lv)}}
 {const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nu){const o=makeOrochi(s.e,1);o.scale.multiplyScalar(.6);return o}return _mm(sp,lv)}}
 let NPR=null;const NPC={};
 function previewNushi(el){if(NPC[el])return NPC[el];try{
@@ -4046,8 +4050,8 @@ const blog=t=>{$('#blog').textContent=t};
 function enterBattle(){inBattle=true;try{rideApply()}catch(e){}battleAvatar();try{placeMaster()}catch(e){}{const bo=$('#bOrd');if(bo)bo.remove()}$('#bt').style.display='block';$('#hud').style.display=$('#pmini').style.display=$('#hint').style.display='none';$('#act').style.display='none';tgt=null;bgm(strongMode()?'boss':'battle')}
 function exitBattle(){fxClear();inBattle=false;$('#bt').style.display='none';$('#hud').style.display='flex';$('#pmini').style.display='flex';$('#hint').style.display='block';bMons.forEach(o=>o&&bsc.remove(o));bMons=[null,null];cool=2.5;try{legSpawnAll()}catch(e){}try{rideApply()}catch(e){}hud();save();if(window.__kingNext){const f=window.__kingNext;window.__kingNext=null;setTimeout(f,400)}if(SND.cur&&SND.cur.c.s.once){SND.after='field';SND.want='field'}else bgm('field')}
 const pMax=()=>maxBadge()>=4?4:3;
-function pvpUids(){const out=[];let lg=0;const rest=S.mons.filter(m=>!S.party.includes(m.u)).sort((a,b)=>b.lv-a.lv).map(m=>m.u);for(const u of S.party.concat(rest)){const m=monBy(u);if(!m)continue;if(isLeg(m.sp)){if(lg)continue;lg++}out.push(u);if(out.length>=3)break}return out}
-const legCap=list=>{let lg=0;return list.filter(p=>!isLeg(p[0])||!lg++)};
+function pvpUids(){const out=[];let lg=0;const rest=S.mons.filter(m=>!S.party.includes(m.u)).sort((a,b)=>b.lv-a.lv).map(m=>m.u);for(const u of S.party.concat(rest)){const m=monBy(u);if(!m)continue;if(isLegP(m.sp)){if(lg)continue;lg++}out.push(u);if(out.length>=3)break}return out}
+const legCap=list=>{let lg=0;return list.filter(p=>!isLegP(p[0])||!lg++)};
 function partySide(pvp){return{name:S.name,grade:S.grade,gauge:0,shield:false,act:0,mons:(pvp?pvpUids():S.party.slice(0,pMax())).map(u=>{const m=monBy(u);return mkB(m.sp,m.lv,m.hp,u)})}}
 function beginB(msg,first=0){enterBattle();setBMon(0,sideMon(B.sides[0]).sp,sideMon(B.sides[0]).lv);setBMon(1,sideMon(B.sides[1]).sp,sideMon(B.sides[1]).lv);renderB();blog(msg);setTimeout(()=>humanTurn(first),1000)}
 function startWild(w){
@@ -5134,7 +5138,7 @@ function readCode(t){
  t=String(t).toLowerCase().replace(/[^0-9a-z]/g,'');if(t.length<6||(t.length-1)%5)return null;
  const b=t.slice(0,-1),c=[...b].reduce((a,ch)=>a+ch.charCodeAt(0),0)%36;if(c.toString(36)!==t.slice(-1))return null;
  const out=[];for(let i=0;i<b.length;i+=5){const sp=decId(b.slice(i,i+3)),lv=parseInt(b.slice(i+3,i+5),36);if(sp===null||!(lv>=1&&lv<=LV_MAX))return null;out.push([sp,lv])}
- if(out.filter(p=>isLeg(p[0])).length>1)return null;
+ if(out.filter(p=>isLegP(p[0])).length>1)return null;
  return out.length&&out.length<=3?out:null;
 }
 const FR_MAX=3;
@@ -5632,7 +5636,8 @@ function goHome(){
  try{sfx('heal')}catch(e){}toast('🏠 村に もどったよ');if(innerWidth<700){CFG.menu=0;saveCfg();applyMenu()}
 }
 /* ===== アップデートの おしらせ（タイトル画面）。「今後 表示しない」は タブレットごと ===== */
-const NEWS=[{id:'nushi1',t:'ぬしの塔が できたよ！',img:()=>typeof previewNushi==='function'?previewNushi('火'):'',
+const NEWS=[{id:'orochiEvo1',t:'チビオロチが 進化するよ！',img:()=>{try{return[preview(NU_IDS[1],20),previewNushi('火')]}catch(e){return['','']}},
+ L:[['🐍','ぬしの塔で もらえる「チビオロチ」を レベル50まで 育てると…'],['✨','「ヤマタノオロチ」に 進化する！'],['💪','進化すると 伝説の 字霊に 負けない 強さに なるよ'],['⚔️','オンライン対戦では 伝説と 同じく チームに 1体まで']]},{id:'nushi1',t:'ぬしの塔が できたよ！',img:()=>typeof previewNushi==='function'?previewNushi('火'):'',
  L:[['🗼','「試験の塔」の 中に、4つ目の 塔「ぬしの塔」が 入ったよ'],['🐍','八つの 首を もつ 大蛇「ヤマタノオロチ」が、毎週 すがたを かえて あらわれる'],['🤝','みんなで 力を 合わせて たおそう！ ひとりでも ちょうせん できるよ'],['⚔️','読みの塔・書きの塔・部首の塔を 上に 上るほど、ぬしへの ダメージが 上がる（最大1.5倍）'],['🎁','たおすと 限定の 字霊「チビオロチ」と 称号が もらえる']]}];
 const NEWS_ON=true;/* 見本 確認中：OKが 出たら true */
 function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
@@ -5642,7 +5647,7 @@ function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
  ov.innerHTML=`<div style="width:min(460px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(#2a1238,#140820);color:#fff;border:3px solid #ffcf3a;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:14px 16px;text-align:center">
   <div style="display:inline-block;background:#ff4a6a;color:#fff;font-weight:900;border-radius:99px;padding:2px 12px;font-size:13px">🆕 アップデート</div>
   <h2 style="margin:6px 0 4px;font-size:22px;color:#ffe98a;text-shadow:0 2px 0 #6a2a00">${n.t}</h2>
-  <img src="${n.img()}" style="width:100%;max-width:340px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412)">
+  ${(()=>{const im=n.img();return Array.isArray(im)?`<div style="display:flex;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412);padding:4px"><img src="${im[0]}" style="width:34%"><span style="font-size:30px;color:#ffe98a">➜</span><img src="${im[1]}" style="width:56%"></div><div style="display:flex;justify-content:space-around;font-size:13px;color:#ffe98a"><span>チビオロチ Lv50</span><span>ヤマタノオロチ</span></div>`:`<img src="${im}" style="width:100%;max-width:340px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412)">`})()}
   <div style="text-align:left;margin:8px 4px;font-size:15px;line-height:1.55">${n.L.map(([i,t])=>`<div style="display:flex;gap:8px;margin:4px 0"><span>${i}</span><span>${t}</span></div>`).join('')}</div>
   <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="pri" id="nwOk" style="min-width:8em;font-size:16px">とじる</button><button class="ghost" id="nwOff" style="font-size:14px">今後 表示しない</button></div></div>`;
  document.body.appendChild(ov);
