@@ -5371,6 +5371,10 @@ async function towerRun(k){
 }
 /* ===== ぬしの塔：週がわりの 字霊のぬし（みんなで 協力 ／ ひとりで）===== */
 TMETA['ぬしを たおした字士']={r:3,i:'👹',c:'#7a3ab0',fx:{atk:3}};
+/* ぬしごと・回数ごとの 称号 */
+TMETA['オロチぬしを たおした字士']={r:3,i:'🐍',c:'#6a2a9a',fx:{atk:3}};TMETA['九尾ぬしを たおした字士']={r:3,i:'🦊',c:'#c8621a',fx:{xp:3}};
+TMETA['ぬしハンター']={r:4,i:'⚔️',c:'#2a6ac8',fx:{atk:4}};TMETA['ぬしの 天敵']={r:5,i:'👑',c:'#b8860b',fx:{atk:5}};
+const NU_TT=[[5,'ぬしハンター'],[15,'ぬしの 天敵']];
 /* ぬしの こうげき：まちがえると くらう。2問ごとに 上がる（10→14→18→22→26 上限）。小1・2年は ×0.8。自分の HP 100 */
 const NU_PHP=100,nuPow=i=>Math.round(Math.min(26,10+Math.floor(i/2)*4)*((S.year||6)<=2?.8:1));
 const NU_RUNS=3,NU_Q=10,NU_MISS=3,NU_BASE=100,NU_SOLO=3000,NU_PER=3000;
@@ -5403,10 +5407,13 @@ function nuReward(kind,w){
  /* みんなで たおした：参加した 全員に 同じ 限定字霊＋称号、お金は 正解数で 少し 上乗せ（上限300）*/
  const nc=(S.nuC&&S.nuC[w])||0,c=earn(Math.min(300,50+nc*5));let m=`ごほうび：${c}漢`;
  const sp=nuRewIds(w)[NU_EL.indexOf(nuEl(w))],lv=Math.min(20,lvCap());if(sp!=null){const u=S.uid++;S.mons.push({u,sp,lv,xp:0,hp:stat(sp,lv).max});const isNew=!S.dex.c[sp];S.dex.c[sp]=1;if(isNew&&!S.newDex.includes(String(sp)))S.newDex.push(String(sp));if(S.party.length<pMax())S.party.push(u);m+=`と 限定の 字霊「${SP[sp].n}」Lv${lv}`}
- const tn='ぬしを たおした字士';if(!S.titles.includes(tn)){S.titles.push(tn);S.newTitles.push(tn)}m+=`　称号「${tn}」`;return m}
+ const gv=t=>{if(S.titles.includes(t))return false;S.titles.push(t);S.newTitles.push(t);return true};const got=[];
+ const tn=nuKind(w)==='kyubi'?'九尾ぬしを たおした字士':'オロチぬしを たおした字士';if(gv(tn))got.push(tn);
+ const cnt=Object.keys(S.nuW||{}).length;for(const[n,t]of NU_TT)if(cnt>=n&&gv(t))got.push(t);
+ m+=got.length?`　称号「${got.join('」「')}」`:'';m+=`　（ぬしを たおした 回数：${cnt}回）`;return m}
 async function openNushi(){
  const w=nuWeek(),el=nuEl(w),so=nuSolo(w),dy=nuDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
- const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el,nuKind(w))}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b> <span style="background:#5a2a8a;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px">${nuGr(w)}級の ぬし</span></div><p class="muted" style="font-size:12px;margin:2px">${nuKind(w)==='kyubi'?'九本の しっぽと 狐火を あやつる ぬし。':'八つの首を もつ 大蛇の ぬし。'}オロチぬしと 九尾ぬしが 毎週 交代するよ。級ごとに 別の ぬしが いて、たおした ごほうびも その級だけ。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ まちがえると ぬしの こうげきを くらうよ（HP100）。ぬしは だんだん 強くなる（1回＝${NU_Q}問）。</p>
+ const head=`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el,nuKind(w))}" style="width:260px;max-width:100%"></div><div style="font-size:18px"><b>👹 ${esc(nuName(w))}</b> <span style="background:#5a2a8a;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px">${nuGr(w)}級の ぬし</span></div><p class="muted" style="font-size:12px;margin:2px">${nuKind(w)==='kyubi'?'九本の しっぽと 狐火を あやつる ぬし。':'八つの首を もつ 大蛇の ぬし。'}オロチぬしと 九尾ぬしが 毎週 交代するよ。たおした 回数が 5回で 称号「ぬしハンター」、15回で「ぬしの 天敵」（いまの 級で ${Object.keys(S.nuW||{}).length}回）。級ごとに 別の ぬしが いて、たおした ごほうびも その級だけ。毎週 月曜に すがた（属性）が かわるよ。正解すると ダメージ！ まちがえると ぬしの こうげきを くらうよ（HP100）。ぬしは だんだん 強くなる（1回＝${NU_Q}問）。</p>
  <p style="margin:4px;background:#2b1a4a;color:#ffe98a;border-radius:10px;padding:6px 10px"><b style="font-size:20px">⚔️ 今の ダメージ ×${mul.toFixed(2)}倍</b><br><small style="color:#fff">（読み・書き・部首の塔 合計 ${nuFloors()}/90階。上るほど 最大1.5倍まで 上がるよ）</small></p><p style="margin:2px">今日 ちょうせん できるのは あと <b>${left}回</b></p></div>`;
  const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
  const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 今週の ぬしを たおした！':`のこり HP ${so.hp}/${NU_SOLO}`}</p>${bar(so.hp,NU_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-nu="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
@@ -5456,7 +5463,7 @@ function nuNotify(){const w=NU_PEND;if(!w||!S)return;if(S.nuW&&S.nuW[w]){NU_PEND
  NU_PEND=null;const el=nuEl(w),sp=nuRewIds(w)[NU_EL.indexOf(el)];
  openPanel('🎉 みんなで ぬしを たおした！',`<div style="text-align:center"><div style="background:radial-gradient(#3a1a4a,#120818);border-radius:12px;padding:4px"><img src="${previewNushi(el,nuKind(w))}" style="width:240px;max-width:100%;filter:grayscale(.6) brightness(.8)"></div>
  <p style="font-size:17px"><b>${esc(nuName(w))}</b>を みんなの 力で たおしたよ！</p><p>あなたも 正解して いっしょに たたかったので、ごほうびが もらえるよ。</p>
- <div class="row" style="justify-content:center;gap:10px;align-items:center"><img src="${preview(sp,20)}" style="width:90px"><div style="text-align:left">🎁 限定の 字霊「${esc(SP[sp].n)}」<br>🏷️ 称号「ぬしを たおした字士」<br>💰 正解した 数に おうじた 漢</div></div>
+ <div class="row" style="justify-content:center;gap:10px;align-items:center"><img src="${preview(sp,20)}" style="width:90px"><div style="text-align:left">🎁 限定の 字霊「${esc(SP[sp].n)}」<br>🏷️ 称号「${nuKind(w)==='kyubi'?'九尾':'オロチ'}ぬしを たおした字士」<br>💰 正解した 数に おうじた 漢</div></div>
  <p><button class="pri" id="nuGet2" style="font-size:18px;min-width:12em">ごほうびを 受け取る</button></p></div>`);
  $('#nuGet2').onclick=()=>{if(S.nuW&&S.nuW[w])return closePanel();S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();closePanel();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true)};
 }
@@ -5979,8 +5986,8 @@ function goHome(){
  try{sfx('heal')}catch(e){}toast('🏠 村に もどったよ');if(innerWidth<700){CFG.menu=0;saveCfg();applyMenu()}
 }
 /* ===== アップデートの おしらせ（タイトル画面）。「今後 表示しない」は タブレットごと ===== */
-const NEWS=[{id:'kyubi1',t:'新しい ぬし「九尾ぬし」が 登場！',img:()=>{try{return[previewNushi('火','kyubi'),previewNushi('水','orochi')]}catch(e){return['','']}},cap:['九尾ぬし','オロチぬし'],
- L:[['🦊','九本の しっぽと 狐火を あやつる「九尾ぬし」が 新しく 登場！'],['🔁','「オロチぬし」と「九尾ぬし」が 毎週 交代で あらわれるよ'],['🎨','ぬしは 属性ごとに 色と すがたが ぜんぜん ちがう！'],['🎁','たおすと「ミニ九尾」や「ミニオロチ」が もらえる。レベル50で ぬしの すがたに 進化！'],['⚔️','読みの塔・書きの塔・部首の塔を 上るほど、ぬしへの ダメージが 上がる（最大1.5倍）'],['🏅','ぬしは 級ごとに ちがうよ。自分の 級の ぬしを みんなで たおそう']]}];
+const NEWS=[{id:'kyubi2',t:'新しい ぬし「九尾ぬし」が 登場！',img:()=>{try{return[previewNushi('火','kyubi'),previewNushi('水','orochi')]}catch(e){return['','']}},cap:['九尾ぬし','オロチぬし'],
+ L:[['🦊','九本の しっぽと 狐火を あやつる「九尾ぬし」が 新しく 登場！'],['🔁','「オロチぬし」と「九尾ぬし」が 毎週 交代で あらわれるよ'],['🎨','ぬしは 属性ごとに 色と すがたが ぜんぜん ちがう！'],['🎁','たおすと「ミニ九尾」や「ミニオロチ」が もらえる。レベル50で ぬしの すがたに 進化！'],['⚔️','読みの塔・書きの塔・部首の塔を 上るほど、ぬしへの ダメージが 上がる（最大1.5倍）'],['🏅','ぬしは 級ごとに ちがうよ。自分の 級の ぬしを みんなで たおそう'],['🏷️','称号は「オロチぬしを たおした字士」「九尾ぬしを たおした字士」。たおした 回数 5回で「ぬしハンター」、15回で「ぬしの 天敵」！'],['✍️','手書きで、にた 字（未と末 など）に 見えると 不正解に なるよ。線の 長さや つき出る ところに 気をつけよう']]}];
 const NEWS_ON=true;/* 見本 確認中：OKが 出たら true */
 function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
  if(!$('#start')||$('#start').style.display==='none')return;CFG.newsOff=CFG.newsOff||{};const n=NEWS.find(x=>!CFG.newsOff[x.id]);if(!n||$('#newsOv'))return;
@@ -5990,8 +5997,8 @@ function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
   <div style="display:inline-block;background:#ff4a6a;color:#fff;font-weight:900;border-radius:99px;padding:2px 12px;font-size:13px">🆕 アップデート</div>
   <h2 style="margin:6px 0 4px;font-size:22px;color:#ffe98a;text-shadow:0 2px 0 #6a2a00">${n.t}</h2>
   ${(()=>{const im=n.img();return Array.isArray(im)?`<div style="display:flex;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412);padding:4px"><img src="${im[0]}" style="width:${n.cap?48:34}%"><span style="font-size:30px;color:#ffe98a">${n.cap?'＆':'➜'}</span><img src="${im[1]}" style="width:${n.cap?44:56}%"></div><div style="display:flex;justify-content:space-around;font-size:13px;color:#ffe98a"><span>${(n.cap||[])[0]||''}</span><span>${(n.cap||[])[1]||''}</span></div>`:`<img src="${im}" style="width:100%;max-width:340px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412)">`})()}
-  <div style="text-align:left;margin:8px 4px;font-size:15px;line-height:1.55">${n.L.map(([i,t])=>`<div style="display:flex;gap:8px;margin:4px 0"><span>${i}</span><span>${t}</span></div>`).join('')}</div>
-  <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="pri" id="nwOk" style="min-width:8em;font-size:16px">とじる</button><button class="ghost" id="nwOff" style="font-size:14px">今後 表示しない</button></div></div>`;
+  <div style="text-align:left;margin:8px 4px;font-size:14px;line-height:1.5">${n.L.map(([i,t])=>`<div style="display:flex;gap:8px;margin:4px 0"><span>${i}</span><span>${t}</span></div>`).join('')}</div>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;position:sticky;bottom:-14px;background:#140820;padding:8px 0 10px;border-top:1px solid #4a2a5a"><button class="pri" id="nwOk" style="min-width:8em;font-size:16px">とじる</button><button class="ghost" id="nwOff" style="font-size:14px">今後 表示しない</button></div></div>`;
  document.body.appendChild(ov);
  const close=off=>{if(off){CFG.newsOff[n.id]=1;saveCfg()}ov.remove();try{sfx('ok')}catch(e){}};
  $('#nwOk').onclick=()=>close(0);$('#nwOff').onclick=()=>close(1);
