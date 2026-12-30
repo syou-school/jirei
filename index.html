@@ -5385,9 +5385,18 @@ const nuWeek=()=>{const k=nuWk(),gi=Math.max(0,NU_GI.indexOf(String(S&&S.grade))
 const nuWnum=w=>{const n=+String(w).slice(1);return n>=10000?Math.floor(n/10):n};
 const nuGr=w=>{const n=+String(w).slice(1);return n>=10000?NU_GI[n%10]:'7'};
 /* みんなの ぬしの HP（固定）：12/21の週 50000、12/28の週から 80000 */
+/* 名前なしの 順位：自分だけ 色つきの 棒グラフ（名前は サーバーに 送らない）*/
+const nuRankHTML=st=>{if(!st.arr||!st.arr.length)return'';const top=st.arr[0][0]||1,show=st.arr.slice(0,12);if(st.rank>12)show.push(st.arr[st.rank-1]);
+ return`<div style="margin:6px 0 2px;font-size:13px">${st.rank?`🏅 あなたは <b>${st.n}人中 ${st.rank}位</b>`:'まだ ダメージを あたえていないよ'}</div><div style="display:flex;flex-direction:column;gap:2px">${show.map(([x,me],i)=>{const r=me?st.rank:i+1;return`<div style="display:flex;align-items:center;gap:4px;font-size:11px"><span style="width:2.6em;text-align:right">${r}位</span><div style="flex:1;background:#eee;border-radius:4px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(3,x/top*100)}%;background:${me?'linear-gradient(90deg,#ff7a2a,#ffd23f)':'#b8a8d0'}"></i></div><span style="width:6.5em;white-space:nowrap;${me?'font-weight:900;color:#d0501a':''}">${x.toLocaleString()}${me?' あなた':''}</span></div>`}).join('')}${st.n>show.length?`<div class="muted" style="font-size:11px">ほか ${st.n-show.length}人</div>`:''}</div>`};
 /* みんなの ぬしの HP：参加人数 × 6000（最低 1万・最高 8万）。12/28より前の 週は 固定 */
 const NU_HPP=6000,NU_MIN=10000,NU_CAP=80000;
-const nuMax=(w,n)=>nuWnum(w)<=2973?50000:Math.min(NU_CAP,Math.max(NU_MIN,NU_HPP*(n||0)));
+/* その週の HP は 週の はじめに 決めて 途中で かえない（参加しても HPが ふえないので「入らないで」が おきない）。
+   = 先週 その級に 参加した 人数 × 6000。級ごとに 分ける 前の 週（2974）は 7級 36000・ほかの級 10000 */
+const NU_PREV={};
+const nuMax=(w,n)=>{const wn=nuWnum(w);if(wn<=2973)return 50000;if(wn===2974)return nuGr(w)==='7'?36000:NU_MIN;
+ const p=NU_PREV[w];if(p===undefined)return 0;/* まだ 読みこみ中 */return Math.min(NU_CAP,Math.max(NU_MIN,NU_HPP*(p||0)))};
+async function nuPrevLoad(w){if(NU_PREV[w]!==undefined||typeof FBX==='undefined'||!FBX||!FBX.db)return;const wn=nuWnum(w);if(wn<=2974)return;
+ const pk='w'+((wn-1)*10+NU_GI.indexOf(nuGr(w)));try{const sn=await FBX.db.ref('nu/'+pk+'/d').get();const v=sn.val()||{};NU_PREV[w]=Object.values(v).filter(x=>x&&+x.v>0).length}catch(e){NU_PREV[w]=0}}
 const nuEl=w=>NU_EL[nuWnum(w)%NU_EL.length];
 /* ぬしの しゅるい：週ごとに オロチぬし と 九尾ぬし が 交代 */
 const nuKind=w=>nuWnum(w)%2?'kyubi':'orochi';
@@ -5398,8 +5407,8 @@ const nuMul=()=>1+.5*Math.min(1,nuFloors()/90);
 const nuDay=()=>{S.nuN=S.nuN&&S.nuN.d===today()?S.nuN:{d:today(),n:0};return S.nuN};
 const nuSolo=w=>{if(!S.nuS||S.nuS.w!==w)S.nuS={w,hp:NU_SOLO,win:0};return S.nuS};
 const nuOnline=()=>!!(window.FBCONF&&ADM().arena!==0);
-const nuStat=(w,v)=>{v=v||{};let sum=0,n=0,mine=0;for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++}if(u===FBX.me)mine=x}const max=nuMax(w,n);let hp=Math.max(0,max-sum);if(S&&S.nuW&&S.nuW[w])hp=0;/* 一度 たおしたら 人数が ふえても 復活しない */return{sum,n,mine,max,hp}};
-async function nuFetch(w){if(!FBX)return null;try{const v=(await Promise.race([FBX.db.ref('nu/'+w+'/d').get(),sleep(8000).then(()=>{throw 0})])).val();return nuStat(w,v)}catch(e){return null}}
+const nuStat=(w,v)=>{v=v||{};let sum=0,n=0,mine=0;const arr=[];for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++;arr.push([x,u===FBX.me])}if(u===FBX.me)mine=x}arr.sort((a,b)=>b[0]-a[0]);const rank=mine>0?arr.findIndex(a=>a[1])+1:0;const max0=nuMax(w,n),max=max0||Math.max(NU_MIN,sum+1);let hp=max0?Math.max(0,max-sum):Math.max(1,max-sum);if(S&&S.nuW&&S.nuW[w])hp=0;/* 一度 たおしたら 人数が ふえても 復活しない */return{sum,n,mine,max,hp,arr,rank}};
+async function nuFetch(w){if(!FBX)return null;try{await nuPrevLoad(w);const v=(await Promise.race([FBX.db.ref('nu/'+w+'/d').get(),sleep(8000).then(()=>{throw 0})])).val();return nuStat(w,v)}catch(e){return null}}
 /* 画面を 開いている 間は HPを 自動で 更新（読むだけ。ルールは 今のままで よい） */
 let NU_LIVE=null;function nuLiveOff(){if(NU_LIVE){try{NU_LIVE.ref.off('value',NU_LIVE.cb)}catch(e){}NU_LIVE=null}}
 function nuLiveOn(w,draw){nuLiveOff();if(!FBX)return;const ref=FBX.db.ref('nu/'+w+'/d'),cb=snap=>{if(!$('#nuAll')||!$('#ov')||$('#ov').style.display!=='flex'){nuLiveOff();return}draw(nuStat(w,snap.val()))};NU_LIVE={ref,cb};ref.on('value',cb,()=>nuLiveOff())}
@@ -5427,7 +5436,7 @@ async function openNushi(){
  const st=FBX?await nuFetch(w):null;let box=$('#nuAll');if(!box)return;
  if(!st){box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">サーバーに つながらなかったよ。インターネットに つながっているか 見てから もう一度 ためしてね</p></div><button class="sec" id="nuRetry">もう一度</button>`;const rb=$('#nuRetry');if(rb)rb.onclick=()=>openNushi();return}
  const draw=st=>{box=$('#nuAll');if(!box)return;const dead=st.hp<=0,got=S.nuW&&S.nuW[w];
- box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b> <small class="muted">参加 ${st.n}人（HPは 参加 1人ごとに 6,000 ふえるよ）</small><p>${dead?'🎉 みんなで ぬしを たおした！':`のこり HP ${st.hp.toLocaleString()} / ${st.max.toLocaleString()}`}　<small>あなたの ダメージ ${st.mine.toLocaleString()}</small></p>${bar(st.hp,st.max,'linear-gradient(90deg,#b07aff,#ff7ad0)')}<p class="muted" style="font-size:11px;margin:0">たおしたら 1問でも 正解した 全員に 限定の 字霊と 称号！</p></div>`+(dead?(st.mine>0&&!got?`<button class="pri" id="nuGet">ごほうびを 受け取る</button>`:got?'<span class="muted">受け取りずみ</span>':''):`<button class="pri" data-nu="all" ${!left?'disabled':''}>ちょうせん</button>`);
+ box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b> <small class="muted">参加 ${st.n}人（今週の HPは 先週の 参加人数で 決まるよ。だれが 入っても 今週の HPは ふえない）</small><p>${dead?'🎉 みんなで ぬしを たおした！':`のこり HP ${st.hp.toLocaleString()} / ${st.max.toLocaleString()}`}　<small>あなたの ダメージ ${st.mine.toLocaleString()}</small></p>${bar(st.hp,st.max,'linear-gradient(90deg,#b07aff,#ff7ad0)')}<p class="muted" style="font-size:11px;margin:0">たおしたら 1問でも 正解した 全員に 限定の 字霊と 称号！</p>${nuRankHTML(st)}</div>`+(dead?(st.mine>0&&!got?`<button class="pri" id="nuGet">ごほうびを 受け取る</button>`:got?'<span class="muted">受け取りずみ</span>':''):`<button class="pri" data-nu="all" ${!left?'disabled':''}>ちょうせん</button>`);
  const g2=$('#nuGet');if(g2)g2.onclick=()=>{nuLiveOff();S.nuW=S.nuW||{};S.nuW[w]=1;const m=nuReward('all',w);save();hud();checkTitles();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true);openNushi()};
  box.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>{nuLiveOff();nuRun('all')})};
  draw(st);nuLiveOn(w,draw);
@@ -5457,7 +5466,7 @@ async function nuRun(mode){
 let NU_W=null,NU_PEND=null;
 function nuWatch(){
  if(!S||!nuOnline()||typeof FBX==='undefined'||!FBX)return;const w=nuWeek();
- if(!NU_W||NU_W.w!==w){if(NU_W){try{NU_W.ref.off('value',NU_W.cb)}catch(e){}}const ref=FBX.db.ref('nu/'+w+'/d'),cb=snap=>{const st=nuStat(w,snap.val());if(st.hp<=0&&st.mine>0&&!(S.nuW&&S.nuW[w]))NU_PEND=w};NU_W={w,ref,cb};ref.on('value',cb,()=>{NU_W=null})}
+ if(!NU_W||NU_W.w!==w){if(NU_W){try{NU_W.ref.off('value',NU_W.cb)}catch(e){}}nuPrevLoad(w);const ref=FBX.db.ref('nu/'+w+'/d'),cb=snap=>{const st=nuStat(w,snap.val());if(!nuMax(w))return;if(st.hp<=0&&st.mine>0&&!(S.nuW&&S.nuW[w]))NU_PEND=w};NU_W={w,ref,cb};ref.on('value',cb,()=>{NU_W=null})}
  if(NU_PEND)nuNotify();
 }
 function nuNotify(){const w=NU_PEND;if(!w||!S)return;if(S.nuW&&S.nuW[w]){NU_PEND=null;return}
