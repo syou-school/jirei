@@ -5676,10 +5676,20 @@ function omikuji(){if(typeof clockBack==='function'&&clockBack())return toast('�
    if(!S.otoshi){S.otoshi=1;const c2=earn(500);ex+=`<p style="font-size:18px;color:#d8202c;font-weight:900">🧧 お年玉 ${c2}漢！</p>`}
    save();hud();try{(o[0]==='大吉'?jingle('lvl'):sfx('ok'))}catch(e){}show(o,ex);b.textContent='また あした 引けるよ'},1300)}}
 /* ---- 入口：メニューの いちばん上に イベントボタン（期間中だけ）---- */
-function sheepUI(){const m=$('#mHome');if(!m)return;let b=$('#mSheep');const on=!!(S&&sheepOn());
+function sheepUI(){try{meeField()}catch(e){console.warn(e)}const m=$('#mHome');if(!m)return;let b=$('#mSheep');const on=!!(S&&sheepOn());
  if(!b){if(!on)return;b=document.createElement('button');b.id='mSheep';b.innerHTML='<span class="mi">🐑</span>ひつじ年';b.style.cssText='background:linear-gradient(90deg,#d8202c,#ff7a3a);color:#fff;border-color:#ffcf3a';b.onclick=()=>{if(S&&!inBattle&&!busy())openSheep()};m.parentNode.insertBefore(b,m)}
  b.style.display=on?'':'none'}
 {const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{sheepUI()}catch(e){}return r}}
+
+/* 試験の塔（ぬしの塔）の 前に メェ王が 立つ（期間中だけ）。さわると イベント画面 */
+let MEEF=null;
+function meeField(){const on=!!(S&&sheepOn()&&typeof field!=='undefined'&&field);
+ if(on&&!MEEF){const x=2.7,z=-6.3,o=makeSheepBoss();o.scale.setScalar(.6);o.position.set(x,0,z);o.rotation.y=Math.atan2(-x,-z)+.35;field.add(o);try{mergeStatic(o)}catch(e){}
+  const lb=labelSprite('🐑 メェ王 出現中！','#d8202c',2.2);lb.position.set(x,3.9,z);lb.renderOrder=5;field.add(lb);
+  const sp={name:'メェ王',x,z,fn:()=>openSheep()};SPOTS.push(sp);MEEF={o,lb,sp}}
+ if(MEEF){MEEF.o.visible=MEEF.lb.visible=on;const i=SPOTS.indexOf(MEEF.sp);if(on&&i<0)SPOTS.push(MEEF.sp);if(!on&&i>=0)SPOTS.splice(i,1)}}
+{const _on=openNushi;openNushi=function(){const r=_on.apply(this,arguments);try{if(sheepOn()&&$('#ov')&&!$('#nuMee')){const pc=document.querySelector('#ov .pc')||document.querySelector('#ov .panel')||document.querySelector('#ov > div');const box=document.createElement('div');box.id='nuMee';box.innerHTML=`<div style="display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#b8121c,#7a0a12);border:3px solid #ffcf3a;border-radius:14px;padding:6px 10px;margin:4px 0 8px;color:#fff"><img src="${SHEEP_IMG()}" style="width:110px;border-radius:10px;background:radial-gradient(#5a1a2a,#1a0610)"><div style="flex:1;text-align:left"><div style="font-size:11px;color:#ffe98a">🎍 1月15日まで 期間限定</div><b style="font-size:17px">🐑 メェ王も 出現中！</b><div style="font-size:12px">たおすと 限定の 字霊「ミニひつじ」と 称号が もらえるよ</div></div><button class="pri" id="nuMeeGo">ちょうせん</button></div>`;
+ const tgt=$('#ov').querySelector('.q-l');if(tgt&&tgt.parentNode){const hd=tgt.parentNode.firstElementChild;tgt.parentNode.insertBefore(box,hd)}$('#nuMeeGo').onclick=()=>{nuLiveOff();openMee()}}}catch(e){console.warn(e)}return r}}
 const encId=id=>(isK(id)?3000+KI[id]:+id).toString(36).padStart(3,'0');
 const decId=t=>{const n=parseInt(t,36);return n>=3000?(KJ[n-3000]?KJ[n-3000].k:null):(SP[n]?n:null)};
 function friendCode(){const b=myParty().map(([sp,lv])=>encId(sp)+Math.min(1295,lv).toString(36).padStart(2,'0')).join('');const c=[...b].reduce((a,ch)=>a+ch.charCodeAt(0),0)%36;return(b+c.toString(36)).toUpperCase().match(/.{1,4}/g).join('-')}
