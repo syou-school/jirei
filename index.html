@@ -2971,12 +2971,69 @@ const isLegP=sp=>isLeg(sp)||(!isK(sp)&&!!(SP[+sp]&&SP[+sp].nuB));
 /* 九尾ぬし の ごほうび：ミニ九尾（Lv50 → 九尾ぬし）*/
 const NU_KIDS=[],NU_KBIG=[];NU_EL.forEach((el,i)=>{const L=SP[LEG_IDS[i]]||SP[LEG_IDS[0]];const s={e:el,hp:Math.round(L.hp*.72*100)/100,at:Math.round(L.at*.72*100)/100,df:Math.round(L.df*.72*100)/100,nu:1,kyu:1,g:'尾',on:'ビ',kun:'お',n:'ミニ九尾・'+NU_ELN[el],d:'ぬしの塔で みんなと 力を 合わせた しるし。九本の しっぽを もつ 九尾ぬしの 子ども。'};NU_KIDS.push(SP.length);SP.push(s)});
 NU_EL.forEach((el,i)=>{const L=SP[LEG_IDS[i]]||SP[LEG_IDS[0]],c=SP[NU_KIDS[i]];const s={e:el,hp:L.hp,at:L.at,df:L.df,nuB:1,kyu:1,g:'尾',on:'ビ',kun:'お',n:'九尾ぬし・'+NU_ELN[el],d:'ミニ九尾が 大きく 育った すがた。九本の しっぽと 狐火を あやつる、伝説に ならぶ 力を もつ 字霊。'};NU_KBIG.push(SP.length);SP.push(s);c.evo=SP.length-1;c.evl=50});
+/* ひつじ年イベント：ミニひつじ（Lv50 → メェ王）。土属性・字は「羊」 */
+const NU_SHEEP=SP.length;{const L=SP[LEG_IDS[2]]||SP[LEG_IDS[0]];SP.push({e:'土',hp:Math.round(L.hp*.72*100)/100,at:Math.round(L.at*.72*100)/100,df:Math.round(L.df*.72*100)/100,nu:1,shp:1,g:'羊',on:'ヨウ',kun:'ひつじ',n:'ミニひつじ',d:'ひつじ年の お正月に メェ王を たおした しるし。もこもこの 毛と 金の すずが じまん。'});
+ SP.push({e:'土',hp:L.hp,at:L.at,df:L.df,nuB:1,shp:1,g:'羊',on:'ヨウ',kun:'ひつじ',n:'メェ王',d:'ミニひつじが 大きく 育った すがた。金の 巻き角と 紅白の しめなわを もつ、ひつじ年の 王。'});SP[NU_SHEEP].evo=NU_SHEEP+1;SP[NU_SHEEP].evl=50}
 {const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nuB){const o=s.kyu?makeKyubi(s.e,0):makeOrochi(s.e,0);o.scale.multiplyScalar(s.kyu?.45:.55);return o}return _mm(sp,lv)}}
 {const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.nu){const o=s.kyu?makeKyubi(s.e,1):makeOrochi(s.e,1);o.scale.multiplyScalar(s.kyu?.75:.6);return o}return _mm(sp,lv)}}
+{const _mm=makeMon;makeMon=function(sp,lv){const s=!isK(sp)&&SP[+sp];if(s&&s.shp){let o;if(s.nuB){o=makeSheepBoss();o.scale.multiplyScalar(.46)}else{o=makePet('sheep');o.scale.multiplyScalar(1.7)}return o}return _mm(sp,lv)}}
 let NPR=null;const NPC={};
 function previewNushi(el,kind){const key=el+(kind||'');if(NPC[key])return NPC[key];try{
  if(!NPR){NPR={r:new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(32,1.25,.1,80)};NPR.r.setSize(400,320);NPR.r.outputEncoding=THREE.sRGBEncoding;NPR.sc.add(new THREE.HemisphereLight('#8a70b0','#300810',.55));const d=new THREE.DirectionalLight('#ffd0c0',.7);const rr=new THREE.PointLight('#ff3a1a',1.2,14);rr.position.set(0,.5,3.5);NPR.sc.add(rr);d.position.set(3,6,6);NPR.sc.add(d);const r2=new THREE.DirectionalLight('#9a4aff',.6);r2.position.set(-4,2,-3);NPR.sc.add(r2);NPR.cam.position.set(0,3.6,11.5);NPR.cam.lookAt(0,2.1,0)}
- const ky=kind==='kyubi',o=ky?makeKyubi(el,0):makeOrochi(el,0);o.rotation.y=ky?.6:.25;if(ky){NPR.cam.position.set(0,4.6,13.5);NPR.cam.lookAt(0,2.7,0)}else{NPR.cam.position.set(0,3.6,11.5);NPR.cam.lookAt(0,2.1,0)}NPR.sc.add(o);NPR.r.render(NPR.sc,NPR.cam);const u=NPR.r.domElement.toDataURL();NPR.sc.remove(o);return NPC[key]=u}catch(e){console.warn(e);return''}}
+ const ky=kind==='kyubi'||kind==='hitsuji',o=kind==='hitsuji'?makeSheepBoss():kind==='kyubi'?makeKyubi(el,0):makeOrochi(el,0);o.rotation.y=kind==='hitsuji'?.5:ky?.6:.25;if(ky){NPR.cam.position.set(0,4.6,13.5);NPR.cam.lookAt(0,2.7,0)}else{NPR.cam.position.set(0,3.6,11.5);NPR.cam.lookAt(0,2.1,0)}NPR.sc.add(o);NPR.r.render(NPR.sc,NPR.cam);const u=NPR.r.domElement.toDataURL();NPR.sc.remove(o);return NPC[key]=u}catch(e){console.warn(e);return''}}
+
+/* ===== ひつじ年の 特別ぬし「メェ王」：金の 巻き角・もこもこの 毛・紅白の しめなわ ===== */
+function makeSheepBoss(){
+ const G=new THREE.Group(),B=new THREE.Group();G.add(B);G.userData.B=B;
+ const add=(g,m,x,y,z,P=B)=>{const o=mesh(g,m,x,y,z);P.add(o);return o};
+ const SG=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b),CN=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n),CY=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n);
+ const wool=M('#3a3444',{roughness:.9}),woolS=M('#262030',{roughness:.85,metalness:.15}),face=M('#2e2236',{roughness:.5}),gold=M('#ffcf3a',{metalness:.75,roughness:.28,emissive:'#5a3a00',emissiveIntensity:.35}),
+  horn=M('#e9b84a',{metalness:.55,roughness:.3,emissive:'#3a2200',emissiveIntensity:.25}),red=M('#d8202c',{roughness:.45}),wh=M('#ffffff',{roughness:.5}),eye=new THREE.MeshBasicMaterial({color:'#ff2a1a'}),hoof=M('#1a1218',{roughness:.4,metalness:.3}),straw=M('#c9a24a',{roughness:.8});
+ /* 体：大きな 毛の かたまり */
+ const body=add(SG(1.5,20,16),wool,0,2.1,-.2);body.scale.set(1.05,.9,1.25);
+ for(let k=0;k<46;k++){const a=k*2.399,t=(k+.5)/46,yy=Math.cos(t*Math.PI),r=Math.sqrt(1-yy*yy);const x=Math.cos(a)*r*1.5,y=yy*1.3,z=Math.sin(a)*r*1.85;if(y<-.9)continue;add(SG(.42+((k*7)%5)*.04,10,8),k%4?wool:woolS,x,2.1+y,-.2+z)}
+ /* 足（黒い ひづめ）*/
+ for(const[lx,lz]of[[-.7,.7],[.7,.7],[-.7,-1.1],[.7,-1.1]]){add(CY(.22,.18,1.2),face,lx,.75,lz);add(CY(.24,.26,.25),hoof,lx,.12,lz);add(SG(.36,10,8),wool,lx,1.35,lz)}
+ /* 頭 */
+ const H=new THREE.Group();H.position.set(0,3.55,2.6);H.rotation.x=.18;H.scale.setScalar(1.45);B.add(H);
+ add(SG(.62,18,14),face,0,0,0,H).scale.set(.9,1,1.15);const sn=add(SG(.42,14,12),face,0,-.32,.45,H);sn.scale.set(.9,.75,1);
+ add(SG(.06,8,6),M('#120a10'),-.12,-.3,.86,H);add(SG(.06,8,6),M('#120a10'),.12,-.3,.86,H);
+ for(let k=0;k<9;k++)add(SG(.26,10,8),wool,(k-4)*.13,.5-Math.abs(k-4)*.04,-.05-Math.abs(k-4)*.03,H);
+ for(const sx of[-1,1]){const e=add(SG(.11,12,10),eye,sx*.28,.1,.6,H);e.scale.set(1.7,.6,.6);e.rotation.z=sx*-.35;
+  const br=add(new THREE.BoxGeometry(.42,.1,.12),gold,sx*.28,.25,.64,H);br.rotation.z=sx*.55;
+  const ear=add(SG(.16,10,8),face,sx*.62,.05,-.05,H);ear.scale.set(1.8,.5,.8);ear.rotation.z=sx*-.35;
+  /* 金の 巻き角（らせん）*/
+  const pts=[];for(let i=0;i<=40;i++){const u=i/40,a=1.2+u*Math.PI*2.15,r=.78*(1-u*.62);pts.push(new THREE.Vector3(sx*(.38+Math.pow(u,.6)*.62),.02+Math.sin(a)*r,-.28+Math.cos(a)*r))}
+  const cv=new THREE.CatmullRomCurve3(pts),TS=60,RS=10,geo=new THREE.TubeGeometry(cv,TS,1,RS,false),P=geo.attributes.position,C=new THREE.Vector3();
+  for(let i=0;i<=TS;i++){const u=i/TS,rad=.3*(1-u*.85)+.03;cv.getPointAt(u,C);for(let j=0;j<=RS;j++){const q=i*(RS+1)+j;P.setXYZ(q,C.x+(P.getX(q)-C.x)*rad,C.y+(P.getY(q)-C.y)*rad,C.z+(P.getZ(q)-C.z)*rad)}}
+  P.needsUpdate=true;geo.computeVertexNormals();const hm=new THREE.Mesh(geo,horn);hm.castShadow=true;H.add(hm);
+  for(let k=1;k<8;k++){const q=cv.getPointAt(k/9),tg=cv.getTangentAt(k/9);const rg=new THREE.Mesh(new THREE.TorusGeometry(.3*(1-k/9*.85)+.04,.028,5,14),gold);rg.position.copy(q);rg.lookAt(q.x+tg.x,q.y+tg.y,q.z+tg.z);H.add(rg)}}
+ /* 金の かんむりと 宝玉 */
+ const cr=new THREE.Group();cr.position.set(0,.98,-.12);cr.scale.setScalar(.85);H.add(cr);add(CY(.36,.4,.18,16),gold,0,0,0,cr);
+ for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const c=add(CN(.07,.32,5),gold,Math.cos(a)*.36,.22,Math.sin(a)*.36,cr);add(SG(.045,8,6),k%2?red:M('#3ad0ff',{emissive:'#1a8ab0',emissiveIntensity:.6}),Math.cos(a)*.36,.4,Math.sin(a)*.36,cr)}
+ /* 紅白の しめなわ と しで（かみ） */
+ for(let k=0;k<2;k++){const t=add(new THREE.TorusGeometry(.95,.14,8,32),k?wh:red,0,2.95-k*.1,2.0+k*.03);t.rotation.x=Math.PI/2-.35}
+ const rope=add(new THREE.TorusGeometry(1.02,.11,8,32),straw,0,2.8,2.0);rope.rotation.x=Math.PI/2-.35;
+ for(let k=0;k<5;k++){const x=(k-2)*.42;const sd=new THREE.Group();sd.position.set(x,2.6-Math.abs(k-2)*.06,2.95-Math.abs(k-2)*.22);B.add(sd);for(let j=0;j<3;j++){const p=add(new THREE.BoxGeometry(.18,.22,.02),wh,(j%2?.05:-.05),-j*.2,0,sd);p.rotation.z=j%2?.3:-.3}}
+ add(SG(.32,14,12),gold,0,2.25,2.85);add(new THREE.TorusGeometry(.32,.05,6,16),M('#b07d00',{metalness:.6}),0,2.25,2.85);
+ /* 金の よろい：むね・かた・すね */
+ const ch=add(new THREE.SphereGeometry(1.05,20,14,0,Math.PI*2,0,Math.PI*.55),gold,0,2.0,1.05);ch.rotation.x=Math.PI/2;ch.scale.set(1,1,.55);
+ for(const sx of[-1,1]){const sh=add(new THREE.SphereGeometry(.62,16,12,0,Math.PI*2,0,Math.PI/2),gold,sx*1.35,3.0,.75);sh.rotation.z=sx*-.5;for(let k=0;k<3;k++){const sp=add(CN(.11,.55,6),M('#fff0b0',{metalness:.8,roughness:.2}),sx*(1.45+k*.18),3.35-k*.12,.95-k*.3);sp.rotation.z=sx*-.7}}
+ for(const[lx,lz]of[[-.7,.7],[.7,.7],[-.7,-1.1],[.7,-1.1]])add(CY(.27,.3,.42,10),gold,lx,.5,lz);
+ /* しっぽ */
+ add(SG(.38,10,8),wool,0,2.3,-2.3);
+ /* オーラ：金と 赤の 輪・ただよう 光 */
+ const ring=add(new THREE.RingGeometry(2.4,2.75,48),new THREE.MeshBasicMaterial({color:'#ffcf3a',transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}),0,.03,0);ring.rotation.x=-Math.PI/2;
+ const ring2=add(new THREE.RingGeometry(2.95,3.05,48),new THREE.MeshBasicMaterial({color:'#ff4a3a',transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}),0,.035,0);ring2.rotation.x=-Math.PI/2;
+ const sparks=[],steam=[];if(!window.__GLT){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g2=x.createRadialGradient(16,16,0,16,16,16);g2.addColorStop(0,'rgba(255,255,255,1)');g2.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g2;x.fillRect(0,0,32,32);window.__GLT=new THREE.CanvasTexture(c)}
+ for(let k=0;k<10;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__GLT,color:k%2?'#ffe066':'#ff7a5a',transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(.5+(k%3)*.2);sp.userData.a=k/10*Math.PI*2;B.add(sp);sparks.push(sp)}
+ for(const sx of[-1,1]){const gw=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__GLT,color:'#ff3a1a',transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));gw.position.set(sx*.28,.1,.72);gw.scale.setScalar(.28);H.add(gw)}
+ for(let k=0;k<4;k++){const st=new THREE.Sprite(new THREE.SpriteMaterial({map:window.__GLT,color:'#ffffff',transparent:true,opacity:.5,depthWrite:false}));H.add(st);steam.push(st)}
+ const crack=add(new THREE.RingGeometry(.2,3.4,40,1),new THREE.MeshBasicMaterial({color:'#2a0606',transparent:true,opacity:.45,depthWrite:false}),0,.02,0);crack.rotation.x=-Math.PI/2;
+ for(let k=0;k<9;k++){const an=k/9*Math.PI*2+.3,rk=add(new THREE.DodecahedronGeometry(.18+(k%3)*.08,0),M('#4a3a34',{roughness:.9}),Math.cos(an)*(2.2+(k%2)*.5),.12,Math.sin(an)*(2.2+(k%2)*.5));rk.rotation.set(k,k*2,0)}
+ G.userData.leg=1;G.userData.legTick=tt=>{steam.forEach((st,i)=>{const u=(tt*.8+i/4)%1,sx=i%2?1:-1;st.position.set(sx*(.14+u*.25),-.38-u*.15,.9+u*.7);st.scale.setScalar(.15+u*.4);st.material.opacity=.55*(1-u)});H.rotation.z=Math.sin(tt*1.1)*.05;H.position.y=3.55+Math.sin(tt*1.6)*.05;body.scale.y=.9+Math.sin(tt*1.3)*.012;ring.material.opacity=.45+Math.sin(tt*2)*.15;
+  sparks.forEach((sp,i)=>{const a=sp.userData.a+tt*.45;sp.position.set(Math.cos(a)*2.9,1+((i*37)%30)/10+Math.sin(tt*2+i)*.3,Math.sin(a)*2.6)})};
+ G.userData.legTick(1.2);return G}
 /* ===== 九尾（きゅうび）：ぬしの もう1体。属性ごとの すがた ===== */
 function makeKyubi(el,cute){if(!cute&&typeof makeKyubiBoss==='function')return makeKyubiBoss(el);
  const G=new THREE.Group(),B=new THREE.Group();G.add(B);G.userData.B=B;
@@ -3354,6 +3411,19 @@ function makePet(kind){
   eyes(.03,.2,.09,1.05,hd);cheeks(-.05,.19,.15,hd);add(S2(.03,8,6),pk,0,-.04,.24,hd);add(S2(.1,10,8),bm,0,.28,-.33);
   for(const sx of[-1,1])add(S2(.09,10,8),bm,sx*.14,.06,.1).scale.set(.9,.6,1.6);
   add(S2(.05,8,6),M('#ffd23f'),0,.33,.2).scale.set(1,1,.5);add(CG(.04,.14,6),M('#ff8a2a'),0,.33,.27).rotation.x=Math.PI/2;
+ }else if(kind==='sheep'){const wo=M('#fffaf0',{roughness:.95}),fc=M('#4a3a4a',{roughness:.6}),hn=M('#e8c070',{metalness:.4,roughness:.35}),rd=M('#e2412c',{roughness:.5}),gd=M('#ffcf3a',{metalness:.6,roughness:.3});
+  /* もこもこの 体（毛の かたまり）*/
+  for(let k=0;k<14;k++){const a=k/14*Math.PI*2,r=.2+(k%3)*.03;add(S2(.15,10,8),wo,Math.cos(a)*r*.9,.36+Math.sin(k*1.7)*.07,Math.sin(a)*r*1.05)}
+  add(S2(.27,16,12),wo,0,.38,0).scale.set(1,.85,1.15);
+  const hd=new THREE.Group();hd.position.set(0,.6,.27);B.add(hd);add(S2(.16,14,12),fc,0,0,.02,hd).scale.set(.95,1.05,1.1);
+  for(let k=0;k<6;k++)add(S2(.08,8,6),wo,(k-2.5)*.05,.13+Math.abs(k-2.5)*-.012,-.02,hd);
+  eyes(.03,.15,.07,1,hd);cheeks(-.04,.14,.1,hd);add(S2(.03,8,6),PK,0,-.07,.17,hd);
+  for(const sx of[-1,1]){const h=add(new THREE.TorusGeometry(.07,.028,8,16,Math.PI*1.6),hn,sx*.15,.06,-.01,hd);h.rotation.set(0,sx*Math.PI/2,sx>0?.6:Math.PI-.6);
+   const ear=add(S2(.05,8,6),fc,sx*.17,-.01,.0,hd);ear.scale.set(1.6,.6,.8);ear.rotation.z=sx*.4}
+  /* 紅白の ひもと 金の すず（お正月）*/
+  add(new THREE.TorusGeometry(.17,.025,6,20),rd,0,.5,.17).rotation.x=Math.PI/2-.3;add(new THREE.TorusGeometry(.17,.012,6,20),M('#ffffff'),0,.53,.16).rotation.x=Math.PI/2-.3;
+  add(S2(.045,10,8),gd,0,.43,.33);
+  legs4(fc,.1,.12,.14,.2,.045);add(S2(.07,8,6),wo,0,.42,-.3);
  }else if(kind==='penguin'){const bm=M('#2b2d3e',{roughness:.4}),wh=M('#ffffff',{roughness:.5}),o=M('#ffb21e');
   add(S2(.32,18,14),bm,0,.42,0).scale.set(.95,1.15,.9);add(S2(.27,16,12),wh,0,.4,.08).scale.set(.85,1.05,.85);
   add(S2(.22,16,12),bm,0,.85,0);const f=add(S2(.16,12,10),wh,0,.83,.08);f.scale.set(1.1,.85,.9);
@@ -5418,21 +5488,21 @@ const NU_HPP=6000,NU_MIN=10000,NU_CAP=80000;
 /* その週の HP は 週の はじめに 決めて 途中で かえない（参加しても HPが ふえないので「入らないで」が おきない）。
    = 先週 その級に 参加した 人数 × 6000。級ごとに 分ける 前の 週（2974）は 7級 36000・ほかの級 10000 */
 const NU_PREV={};
-const nuMax=(w,n)=>{const wn=nuWnum(w);if(wn<=2973)return 50000;if(wn===2974)return nuGr(w)==='7'?36000:NU_MIN;
+const nuMax=(w,n)=>{const wn=nuWnum(w);if(wn>=27000)return nuGr(w)==='7'?MEE_HP7:MEE_HP;if(wn<=2973)return 50000;if(wn===2974)return nuGr(w)==='7'?36000:NU_MIN;
  const p=NU_PREV[w];if(p===undefined)return 0;/* まだ 読みこみ中 */return Math.min(NU_CAP,Math.max(NU_MIN,NU_HPP*(p||0)))};
-async function nuPrevLoad(w){if(NU_PREV[w]!==undefined||typeof FBX==='undefined'||!FBX||!FBX.db)return;const wn=nuWnum(w);if(wn<=2974)return;
+async function nuPrevLoad(w){if(NU_PREV[w]!==undefined||typeof FBX==='undefined'||!FBX||!FBX.db)return;const wn=nuWnum(w);if(wn<=2974||wn>=27000)return;
  const pk='w'+((wn-1)*10+NU_GI.indexOf(nuGr(w)));try{const sn=await FBX.db.ref('nu/'+pk+'/d').get();const v=sn.val()||{};NU_PREV[w]=Object.values(v).filter(x=>x&&+x.v>0).length}catch(e){NU_PREV[w]=0}}
 const nuEl=w=>NU_EL[nuWnum(w)%NU_EL.length];
 /* ぬしの しゅるい：週ごとに オロチぬし と 九尾ぬし が 交代 */
-const nuKind=w=>nuWnum(w)%2?'kyubi':'orochi';
-const nuName=w=>(nuKind(w)==='kyubi'?'九尾ぬし（':'オロチぬし（')+nuEl(w)+'）';
+const nuKind=w=>nuWnum(w)>=27000?'hitsuji':nuWnum(w)%2?'kyubi':'orochi';
+const nuName=w=>nuKind(w)==='hitsuji'?'メェ王':(nuKind(w)==='kyubi'?'九尾ぬし（':'オロチぬし（')+nuEl(w)+'）';
 const nuRewIds=w=>nuKind(w)==='kyubi'?NU_KIDS:NU_IDS;
 const nuFloors=()=>{const T=twOf(S.grade);return(T.read||0)+(T.write||0)+(T.bushu||0)};
 const nuMul=()=>1+.5*Math.min(1,nuFloors()/90);
 const nuDay=()=>{S.nuN=S.nuN&&S.nuN.d===today()?S.nuN:{d:today(),n:0};return S.nuN};
 const nuSolo=w=>{if(!S.nuS||S.nuS.w!==w)S.nuS={w,hp:NU_SOLO,win:0};return S.nuS};
 const nuOnline=()=>!!(window.FBCONF&&ADM().arena!==0);
-const nuStat=(w,v)=>{v=v||{};let sum=0,n=0,mine=0;const arr=[];for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++;arr.push([x,u===FBX.me])}if(u===FBX.me)mine=x}arr.sort((a,b)=>b[0]-a[0]);const rank=mine>0?arr.findIndex(a=>a[1])+1:0;const max0=nuMax(w,n),max=max0||Math.max(NU_MIN,sum+1);let hp=max0?Math.max(0,max-sum):Math.max(1,max-sum);if(S&&S.nuW&&S.nuW[w])hp=0;/* 一度 たおしたら 人数が ふえても 復活しない */return{sum,n,mine,max,hp,arr,rank}};
+const nuStat=(w,v)=>{v=v||{};let sum=0,n=0,mine=0;const arr=[];for(const u in v){const x=+(v[u]&&v[u].v)||0;if(x>0){sum+=x;n++;arr.push([x,u===FBX.me])}if(u===FBX.me)mine=x}arr.sort((a,b)=>b[0]-a[0]);const rank=mine>0?arr.findIndex(a=>a[1])+1:0;const max0=nuMax(w,n),max=max0||Math.max(NU_MIN,sum+1);let hp=max0?Math.max(0,max-sum):Math.max(1,max-sum);if(S&&S.meW&&S.meW[w])hp=0;if(S&&S.nuW&&S.nuW[w])hp=0;/* 一度 たおしたら 人数が ふえても 復活しない */return{sum,n,mine,max,hp,arr,rank}};
 async function nuFetch(w){if(!FBX)return null;try{await nuPrevLoad(w);const v=(await Promise.race([FBX.db.ref('nu/'+w+'/d').get(),sleep(8000).then(()=>{throw 0})])).val();return nuStat(w,v)}catch(e){return null}}
 /* 画面を 開いている 間は HPを 自動で 更新（読むだけ。ルールは 今のままで よい） */
 let NU_LIVE=null;function nuLiveOff(){if(NU_LIVE){try{NU_LIVE.ref.off('value',NU_LIVE.cb)}catch(e){}NU_LIVE=null}}
@@ -5467,11 +5537,11 @@ async function openNushi(){
  draw(st);nuLiveOn(w,draw);
 }
 async function nuRun(mode){
- const w=nuWeek(),dy=nuDay();if(dy.n>=NU_RUNS)return toast('今日の ちょうせんは おわり。また あした！');
+ const ev=mode.startsWith('mee');if(ev)mode=mode.slice(4);const w=ev?meeKey():nuWeek(),dy=ev?meeDay():nuDay();if(dy.n>=NU_RUNS)return toast('今日の ちょうせんは おわり。また あした！');
  closePanel();dy.n++;save();const mul=nuMul(),types=['read','write','bushu'];let dmg=0,ok=0,hp=NU_PHP,pow0=0;
  for(let i=0;i<NU_Q&&hp>0;i++){
   const pw=nuPow(i),up=pw>pow0&&i>0;pow0=pw;
-  const lab=`👹 ${nuName(w)}　${i+1}/${NU_Q}　ダメージ合計 ${dmg}　❤️ HP ${hp}/${NU_PHP}　ぬしの こうげき ${pw}`;
+  const lab=`${ev?'🐑':'👹'} ${nuName(w)}　${i+1}/${NU_Q}　ダメージ合計 ${dmg}　❤️ HP ${hp}/${NU_PHP}　ぬしの こうげき ${pw}`;
   const pr=ask(S.grade,types[i%3],{label:lab,quit:'やめる',noAuto:1});
   setTimeout(()=>{const q=$('#qz .qt');if(q&&!$('#nuMul'))q.insertAdjacentHTML('beforebegin',`<div id="nuMul" style="background:#2b1a4a;color:#ffe98a;font-weight:900;font-size:17px;text-align:center;border-radius:10px;padding:5px;margin-bottom:6px">⚔️ 塔の 力で ダメージ ×${mul.toFixed(2)}倍 <small style="color:#fff;font-weight:700">（読み・書き・部首の塔 ${nuFloors()}/90階）</small></div>`)},20);
   if(up)setTimeout(()=>{const q=$('#qz .qt');if(q&&!$('#nuPow')){q.insertAdjacentHTML('beforebegin',`<div id="nuPow" style="background:linear-gradient(90deg,#5a0a2a,#c4301c,#5a0a2a);color:#ffe98a;font-weight:900;font-size:20px;text-align:center;border-radius:10px;padding:6px;margin-bottom:6px;animation:nuShake .5s 2">🔥 ぬしの 力が さらに みなぎっている…！<br><small style="font-size:14px;color:#fff">ぬしの こうげき ${pw} に 上がった</small></div>`);try{sfx('ng')}catch(e){}}},30);
@@ -5482,9 +5552,9 @@ async function nuRun(mode){
  }
  if(hp<=0)toast('ぬしの こうげきで たおれてしまった…',true);
  const c=ok&&mode==='solo'?earn(ok*2):0;if(mode!=='solo'&&ok){S.nuC=S.nuC||{};S.nuC[w]=(S.nuC[w]||0)+ok}let msg=`${nuName(w)}に ${dmg}ダメージ！（${ok}問 正解${c?`・${c}漢`:''}）`;
- if(mode==='solo'){const so=nuSolo(w);if(so.hp>0){so.hp=Math.max(0,so.hp-dmg);if(so.hp<=0){msg+=`　🎉 ぬしを たおした！ `+nuReward('solo');try{jingle('lvl')}catch(e){}}}}
+ if(mode==='solo'){const so=ev?meeSolo():nuSolo(w);if(so.hp>0){so.hp=Math.max(0,so.hp-dmg);if(so.hp<=0){msg+=`　🎉 ${ev?'メェ王':'ぬし'}を たおした！ `+(ev?meeReward('solo',w):nuReward('solo'));try{jingle('lvl')}catch(e){}}}}
  else{const okW=await nuAdd(w,dmg);if(!okW)msg+='　（サーバーに 送れなかったよ）'}
- save();hud();checkTitles();toast(msg,true);setTimeout(()=>{if(!$('#ov')||$('#ov').style.display!=='flex')openNushi()},1200);
+ save();hud();checkTitles();toast(msg,true);setTimeout(()=>{if(!$('#ov')||$('#ov').style.display!=='flex')(ev?openMee:openNushi)()},1200);
 }
 
 /* みんなの ぬしが たおれたら：参加した子に すぐ お知らせ（アプリを 開いた とき・遊んでいる とちゅう）*/
@@ -5517,6 +5587,99 @@ function nextGradeCheck(){
  $('#nxGo').onclick=()=>{off();closePanel();switchGrade(nx)};
  $('#nxLater').onclick=()=>{off();closePanel()};
 }
+
+/* ===================== ひつじ年 お正月イベント（2027/1/1〜1/15） ===================== */
+const MEE_HP7=30000,MEE_HP=8000,MEE_SOLO=4000,SIM_Q=10,SIM_RUNS=3;
+const sheepOn=()=>{if(CFG.adm&&CFG.adm.ev===0)return false;if(window.__sheepTest)return true;const d=new Date(Date.now());return d>=new Date(2027,0,1)&&d<new Date(2027,0,16)};
+const meeKey=()=>'w'+(270100+Math.max(0,NU_GI.indexOf(String(S.grade))));
+const meeDay=()=>{S.meN=S.meN&&S.meN.d===today()?S.meN:{d:today(),n:0};return S.meN};
+const meeSolo=()=>{if(!S.meS)S.meS={hp:MEE_SOLO};return S.meS};
+TMETA['メェ王を たおした字士']={r:4,i:'🐑',c:'#d8202c',fx:{coin:4}};
+TMETA['にた字 見ぬき名人']={r:3,i:'🔍',c:'#2a6ac8',fx:{time:3}};
+function meeReward(kind,w){const got=[];let m='ごほうび：';
+ const c=earn(kind==='solo'?150:Math.min(300,50+((S.nuC&&S.nuC[w])||0)*5));m+=`${c}漢`;
+ if(!S.meeGot){S.meeGot=1;const sp=NU_SHEEP,lv=Math.min(20,lvCap()),u=S.uid++;S.mons.push({u,sp,lv,xp:0,hp:stat(sp,lv).max});const isNew=!S.dex.c[sp];S.dex.c[sp]=1;if(isNew&&!S.newDex.includes(String(sp)))S.newDex.push(String(sp));if(S.party.length<pMax())S.party.push(u);m+=`と 限定の 字霊「ミニひつじ」Lv${lv}（Lv50で メェ王に 進化！）`}
+ const t='メェ王を たおした字士';if(!S.titles.includes(t)){S.titles.push(t);S.newTitles.push(t);m+=`　称号「${t}」`}return m}
+const SHEEP_IMG=()=>{try{return previewNushi('土','hitsuji')}catch(e){return''}};
+function sheepHead(sub){return`<div style="text-align:center;background:linear-gradient(#b8121c,#7a0a12);color:#fff;border-radius:14px;padding:6px 8px;border:3px solid #ffcf3a"><div style="font-size:12px;color:#ffe98a">🎍 2027年 ひつじ年 お正月イベント 🎍　1月1日〜1月15日</div>${sub||''}</div>`}
+function openSheep(){if(!sheepOn())return toast('イベントは 1月1日〜15日だよ');
+ const md=meeDay(),omi=S.omi===today(),sd=simDay();
+ openPanel('🐑 ひつじ年イベント',sheepHead(`<img src="${SHEEP_IMG()}" style="width:240px;max-width:80%;border-radius:12px;background:radial-gradient(#5a1a2a,#1a0610)"><div style="font-size:20px;font-weight:900;color:#ffe98a;text-shadow:0 2px 0 #5a0000">メェ王が あらわれた！</div>`)+
+ `<div class="q-l"><div style="flex:1"><b>🐑 とくべつな ぬし「メェ王」</b><p class="muted">みんなで、または ひとりで たおすと 限定の 字霊「ミニひつじ」（Lv50で メェ王に 進化）と 称号が もらえるよ。今日 あと ${Math.max(0,NU_RUNS-md.n)}回</p></div><button class="pri" id="shMee">ちょうせん</button></div>
+ <div class="q-l"><div style="flex:1"><b>🔍 にた字チャレンジ</b><p class="muted">「未」と「末」みたいに 形の にた 字を 見ぬこう！ ${SIM_Q}問。全問 正解で 称号「にた字 見ぬき名人」。今日 あと ${Math.max(0,SIM_RUNS-sd.n)}回${S.simB!=null?`　（さいこう ${S.simB}/${SIM_Q}）`:''}</p></div><button class="pri" id="shSim" ${sd.n>=SIM_RUNS?'disabled':''}>ちょうせん</button></div>
+ <div class="q-l"><div style="flex:1"><b>🎍 おみくじ${S.otoshi?'':'・お年玉'}</b><p class="muted">${S.otoshi?'':'はじめて 引くと お年玉 500漢！ '}1日1回 おみくじが 引けるよ。${omi?'今日は もう 引いたよ（'+esc(S.omiR||'')+'）':''}</p></div><button class="pri" id="shOmi">${omi?'見る':'引く'}</button></div>`);
+ $('#shMee').onclick=()=>openMee();$('#shSim').onclick=()=>simRun();$('#shOmi').onclick=()=>omikuji();}
+async function openMee(){
+ const w=meeKey(),so=meeSolo(),dy=meeDay(),mul=nuMul(),left=Math.max(0,NU_RUNS-dy.n);
+ const bar=(hp,max,col)=>`<div class="bar" style="height:12px;margin:4px 0"><i style="width:${Math.max(0,hp/max*100)}%;background:${col}"></i></div>`;
+ const head=sheepHead(`<img src="${SHEEP_IMG()}" style="width:230px;max-width:80%"><div style="font-size:18px;font-weight:900">🐑 メェ王 <span style="background:#ffcf3a;color:#5a0000;border-radius:99px;padding:1px 8px;font-size:13px">${nuGr(w)}級</span></div><p style="font-size:12px;margin:2px">金の 巻き角を もつ ひつじ年の 王。正解すると ダメージ、まちがえると こうげきを くらうよ（HP100）。ダメージの 倍率は ふつうの ぬしと 同じ（今 ×${mul.toFixed(2)}倍）。</p>`)+`<p style="text-align:center;margin:4px">今日 ちょうせん できるのは あと <b>${left}回</b></p>`;
+ const soloH=`<div class="q-l"><div style="flex:1"><b>🧍 ひとりで ちょうせん</b><p>${so.hp<=0?'🎉 メェ王を たおした！':`のこり HP ${so.hp}/${MEE_SOLO}`}</p>${bar(so.hp,MEE_SOLO,'linear-gradient(90deg,#ff7a7a,#ffd23f)')}</div><button class="pri" data-me="solo" ${so.hp<=0||!left?'disabled':''}>ちょうせん</button></div>`;
+ openPanel('🐑 メェ王',head+`<div id="meAll" class="q-l"><div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">${nuOnline()?'サーバーに つないでいるよ…':(window.FBCONF?'先生の 設定で 今は お休み中だよ':'この 画面では できないよ。ホーム画面に 入れた アプリで 開くと みんなで ちょうせん できるよ')}</p></div></div>`+soloH+`<p style="text-align:center"><button class="ghost" id="meBack">◀ イベントに もどる</button></p>`);
+ $('#meBack').onclick=()=>openSheep();
+ document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>nuRun('mee-'+b.dataset.me));
+ if(!nuOnline())return;if(!FBX){await ensureRoom()}
+ const st=FBX?await nuFetch(w):null;let box=$('#meAll');if(!box)return;
+ if(!st){box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b><p class="muted">サーバーに つながらなかったよ</p></div><button class="sec" id="meRetry">もう一度</button>`;$('#meRetry').onclick=()=>openMee();return}
+ const draw=st=>{box=$('#meAll');if(!box)return;const dead=st.hp<=0,got=S.meW&&S.meW[w];
+  box.innerHTML=`<div style="flex:1"><b>🤝 みんなで 協力</b> <small class="muted">参加 ${st.n}人（HPは 期間中 かわらないよ）</small><p>${dead?'🎉 みんなで メェ王を たおした！':`のこり HP ${st.hp.toLocaleString()} / ${st.max.toLocaleString()}`}　<small>あなたの ダメージ ${st.mine.toLocaleString()}</small></p>${bar(st.hp,st.max,'linear-gradient(90deg,#ff4a3a,#ffcf3a)')}${nuRankHTML(st)}</div>`+(dead?(st.mine>0&&!got?`<button class="pri" id="meGet">ごほうびを 受け取る</button>`:got?'<span class="muted">受け取りずみ</span>':''):`<button class="pri" data-me="all" ${!left?'disabled':''}>ちょうせん</button>`);
+  const g=$('#meGet');if(g)g.onclick=()=>{nuLiveOff();S.meW=S.meW||{};S.meW[w]=1;const m=meeReward('all',w);save();hud();checkTitles();try{jingle('lvl')}catch(e){}toast('🎉 '+m,true);openMee()};
+  box.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{nuLiveOff();nuRun('mee-all')})};
+ draw(st);nuLiveOn(w,draw)}
+/* ---- にた字チャレンジ：[答え, 熟語（□が 答え）, 読み, えらび, 見分け方] ---- */
+const SIMQ=[
+ ['未','□来','みらい','未末木本','「未」は 上の 横線が 短い。「末」は 上が 長い'],['末','週□','しゅうまつ','末未木本','「末」は 上の 横線が 長い。「未」は 上が 短い'],
+ ['土','□地','とち','土士工上','「土」は 下の 横線が 長い。「士」は 上が 長い'],['士','武□','ぶし','士土工干','「士」は 上の 横線が 長い。「土」は 下が 長い'],
+ ['人','□口','じんこう','人入八大','「人」は 左の はらいが 長い。「入」は 右が 長い'],['入','□口','いりぐち','入人八大','「入」は 右の はらいが 長くて 上に とび出す'],
+ ['天','□気','てんき','天夫失大','「天」は 上の 横線から つき出ない。「夫」は つき出る'],['夫','□人','ふじん','夫天失大','「夫」は たて線が 上に つき出る'],
+ ['午','□前','ごぜん','午牛干千','「午」は たて線が 上に つき出ない。「牛」は つき出る'],['牛','□肉','ぎゅうにく','牛午生半','「牛」は たて線が 上に つき出る'],
+ ['千','□円','せんえん','千干午十','「千」は 上が ななめの ノ。「干」は 横線'],['干','□物','ひもの','干千午于','「干」は 上も 横線。「千」は 上が ノ'],
+ ['力','体□','たいりょく','力刀万方','「力」は 左の はらいが 上に つき出る。「刀」は つき出ない'],['刀','木□','ぼくとう','刀力万刃','「刀」は 左の はらいが 上に つき出ない'],
+ ['田','□んぼ','たんぼ','田由甲申','「田」は どこも つき出ない'],['由','自□','じゆう','由田甲申','「由」は たて線が 上に つき出る。「甲」は 下に つき出る'],
+ ['矢','□印','やじるし','矢失午天','「矢」は 上が ノで、たて線が つき出ない'],['失','□敗','しっぱい','失矢夫天','「失」は たて線が 上に つき出る'],
+ ['大','□きい','おおきい','大犬太天','点が ないのが「大」'],['犬','子□','こいぬ','犬太大天','「犬」は 右上に 点'],['太','□陽','たいよう','太犬大丈','「太」は 下に 点'],
+ ['王','□様','おうさま','王玉主生','点が ないのが「王」'],['玉','□ねぎ','たまねぎ','玉王主宝','「玉」は 右下に 点'],
+ ['日','□曜日','にちようび','日目白旧','「日」は 中の 横線が 1本'],['目','□玉','めだま','目日自具','「目」は 中の 横線が 2本'],['白','□鳥','はくちょう','白日百自','「白」は 上に 点（ノ）'],
+ ['右','□手','みぎて','右石左古','「右」は 中が「口」で ノから 書く'],['石','□油','せきゆ','石右古岩','「石」は 一から 書いて ノが 長い'],
+ ['待','□つ','まつ','待持特侍','「待」は ぎょうにんべん（彳）'],['持','□つ','もつ','持待特時','「持」は てへん（扌）'],
+ ['間','時□','じかん','間問開聞','「間」は 門の 中が「日」'],['問','□題','もんだい','問間聞開','「問」は 門の 中が「口」'],
+ ['鳥','白□','はくちょう','鳥島烏馬','「鳥」は 下が 点4つ'],['島','□国','しまぐに','島鳥烏嶋','「島」は 下が「山」'],
+ ['休','□日','きゅうじつ','休体木本','「休」は にんべん＋木'],['体','□力','たいりょく','体休本作','「体」は にんべん＋本'],
+ ['今','□日','きょう','今令会合','「今」は 下が ㇇（つ）'],['令','命□','めいれい','令今冷合','「令」は 下が 点と ㇇'],
+ ['住','□所','じゅうしょ','住注柱往','「住」は にんべん'],['注','□意','ちゅうい','注住柱汁','「注」は さんずい'],
+ ['晴','□天','せいてん','晴清情精','「晴」は ひへん（日）'],['清','□水','しみず','清晴情精','「清」は さんずい'],
+ ['低','□い','ひくい','低底氏紙','「低」は にんべん'],['底','海□','かいてい','底低店庭','「底」は まだれ（广）'],
+ ['積','面□','めんせき','積績責債','「積」は のぎへん（禾）'],['績','成□','せいせき','績積責続','「績」は いとへん（糸）']];
+const simDay=()=>{S.simN=S.simN&&S.simN.d===today()?S.simN:{d:today(),n:0};return S.simN};
+async function simRun(){const dy=simDay();if(dy.n>=SIM_RUNS)return toast('今日の にた字チャレンジは おわり。また あした！');
+ closePanel();dy.n++;save();const yr=G2Y(S.grade);
+ let pool=SIMQ.filter(r=>{const k=KI[r[0]];const g=k!==undefined&&KJ[k]?KJ[k].g:6;return g<=Math.max(2,yr)});if(pool.length<SIM_Q)pool=SIMQ.slice();
+ pool=pool.slice().sort(()=>Math.random()-.5).slice(0,SIM_Q);let ok=0;
+ for(let i=0;i<pool.length;i++){const[a,wd,rd,ch,ex]=pool[i];const chs=Array.from(ch).sort(()=>Math.random()-.5);
+  const q={id:'K|'+a,type:'write',s:`「<b class="nf" style="font-size:1.3em">${esc(wd)}</b>」（${esc(rd)}）の □に 入る 字は？`,a:'',ans:a,ch:chs,ex:'💡 見分け方：'+ex};
+  const r=await ask(S.grade,'write',{q,label:`🔍 にた字チャレンジ　${i+1}/${pool.length}　正解 ${ok}`,quit:'やめる',noAuto:1,noHandw:1,noHint:1});
+  if(r.quit)break;if(r.ok)ok++}
+ const c=ok?earn(ok*5):0;S.simB=Math.max(S.simB||0,ok);let msg=`にた字チャレンジ：${ok}/${pool.length}問 正解！${c?`　${c}漢`:''}`;
+ if(ok===pool.length&&pool.length>=SIM_Q){const t='にた字 見ぬき名人';if(!S.titles.includes(t)){S.titles.push(t);S.newTitles.push(t);msg+=`　称号「${t}」！`;try{jingle('lvl')}catch(e){}}}
+ save();hud();checkTitles();toast(msg,true);setTimeout(()=>{if(!$('#ov')||$('#ov').style.display!=='flex')openSheep()},1200)}
+/* ---- おみくじ・お年玉 ---- */
+const OMI=[['大吉',10,300,{s2:1},'さいこうの 一年に なるよ！ 新しい 漢字に どんどん ちょうせんしよう'],['中吉',20,150,{f2:1},'こつこつ がんばると 大きな 力に なるよ'],['小吉',25,100,{},'にた字に 気をつけると もっと のびるよ'],['吉',25,80,{},'まいにち 少しずつ が いちばんの 近道'],['末吉',20,50,{},'「末」の 字が 入っているね。「未」と にているから 気をつけて！ あとから 大きく のびるよ']];
+function omikuji(){if(typeof clockBack==='function'&&clockBack())return toast('時計が もどっているみたい');
+ const done=S.omi===today();
+ openPanel('🎍 おみくじ',sheepHead('')+`<div style="text-align:center;padding:10px"><div id="omBox" style="display:inline-block;width:78px;height:118px;background:linear-gradient(90deg,#9a0c16,#e0303a 45%,#9a0c16);border:4px solid #ffcf3a;border-radius:10px 10px 6px 6px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.3);transform-origin:50% 90%"><div style="position:absolute;top:-16px;left:34px;width:10px;height:18px;background:#d9b46a;border-radius:2px"></div><div style="writing-mode:vertical-rl;color:#fff;font-weight:900;font-size:24px;letter-spacing:.15em;margin:14px auto 0;text-shadow:0 2px 0 #5a0000">おみくじ</div></div><div id="omRes" style="min-height:160px"></div>
+  <button class="pri" id="omGo" style="font-size:18px;min-width:10em">${done?'今日の けっかを 見る':'おみくじを 引く'}</button></div><style>@keyframes omShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}@keyframes omPop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}</style>`);
+ const show=(o,extra)=>{$('#omRes').innerHTML=`<div style="display:inline-block;margin-top:8px;background:#fffdf4;border:3px solid #d8202c;border-radius:6px;padding:10px 18px;animation:omPop .5s ease-out;box-shadow:0 4px 12px rgba(0,0,0,.25)"><div style="writing-mode:vertical-rl;font-size:44px;font-weight:900;color:#d8202c;margin:0 auto;letter-spacing:.1em">${o[0]}</div></div><p style="font-weight:700">${esc(o[4])}</p>${extra||''}`};
+ $('#omGo').onclick=()=>{const b=$('#omGo');b.disabled=true;
+  if(done){const o=OMI.find(x=>x[0]===S.omiR)||OMI[3];show(o,'<p class="muted">また あした 引けるよ</p>');return}
+  $('#omBox').style.animation='omShake .25s 5';try{sfx('coin')}catch(e){}
+  setTimeout(()=>{let r=Math.random()*100,o=OMI[OMI.length-1];for(const x of OMI){if(r<x[1]){o=x;break}r-=x[1]}
+   S.omi=today();S.omiR=o[0];const c=earn(o[2]);for(const id in o[3])giveItem(id,o[3][id]);let ex=`<p>🎁 ${c}漢${Object.keys(o[3]).length?'と '+itemsText(o[3]):''}</p>`;
+   if(!S.otoshi){S.otoshi=1;const c2=earn(500);ex+=`<p style="font-size:18px;color:#d8202c;font-weight:900">🧧 お年玉 ${c2}漢！</p>`}
+   save();hud();try{(o[0]==='大吉'?jingle('lvl'):sfx('ok'))}catch(e){}show(o,ex);b.textContent='また あした 引けるよ'},1300)}}
+/* ---- 入口：メニューの いちばん上に イベントボタン（期間中だけ）---- */
+function sheepUI(){const m=$('#mHome');if(!m)return;let b=$('#mSheep');const on=!!(S&&sheepOn());
+ if(!b){if(!on)return;b=document.createElement('button');b.id='mSheep';b.innerHTML='<span class="mi">🐑</span>ひつじ年';b.style.cssText='background:linear-gradient(90deg,#d8202c,#ff7a3a);color:#fff;border-color:#ffcf3a';b.onclick=()=>{if(S&&!inBattle&&!busy())openSheep()};m.parentNode.insertBefore(b,m)}
+ b.style.display=on?'':'none'}
+{const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{sheepUI()}catch(e){}return r}}
 const encId=id=>(isK(id)?3000+KI[id]:+id).toString(36).padStart(3,'0');
 const decId=t=>{const n=parseInt(t,36);return n>=3000?(KJ[n-3000]?KJ[n-3000].k:null):(SP[n]?n:null)};
 function friendCode(){const b=myParty().map(([sp,lv])=>encId(sp)+Math.min(1295,lv).toString(36).padStart(2,'0')).join('');const c=[...b].reduce((a,ch)=>a+ch.charCodeAt(0),0)%36;return(b+c.toString(36)).toUpperCase().match(/.{1,4}/g).join('-')}
@@ -6022,7 +6185,8 @@ function goHome(){
  try{sfx('heal')}catch(e){}toast('🏠 村に もどったよ');if(innerWidth<700){CFG.menu=0;saveCfg();applyMenu()}
 }
 /* ===== アップデートの おしらせ（タイトル画面）。「今後 表示しない」は タブレットごと ===== */
-const NEWS=[{id:'kyubi2',t:'新しい ぬし「九尾ぬし」が 登場！',img:()=>{try{return[previewNushi('火','kyubi'),previewNushi('水','orochi')]}catch(e){return['','']}},cap:['九尾ぬし','オロチぬし'],
+const NEWS=[{id:'hitsuji1',t:'🎍 ひつじ年 お正月イベント（1月1日〜15日）',img:()=>{try{return[preview(NU_SHEEP,20),previewNushi('土','hitsuji')]}catch(e){return['','']}},cap:['ミニひつじ','メェ王'],
+ L:[['🐑','期間限定の ぬし「メェ王」が 登場！ みんなで 協力しても、ひとりでも ちょうせん できるよ'],['🎁','たおすと 限定の 字霊「ミニひつじ」と 称号「メェ王を たおした字士」が もらえる。ミニひつじは レベル50で メェ王に 進化！'],['🔍','「にた字チャレンジ」：未と末、土と士 など 形の にた 字を 見ぬこう。全問 正解で 称号「にた字 見ぬき名人」'],['🎍','1日1回の おみくじ。はじめて 引くと お年玉 500漢！'],['📅','メニューの「🐑 ひつじ年」から 遊べるよ（1月15日まで）']]},{id:'kyubi2',t:'新しい ぬし「九尾ぬし」が 登場！',img:()=>{try{return[previewNushi('火','kyubi'),previewNushi('水','orochi')]}catch(e){return['','']}},cap:['九尾ぬし','オロチぬし'],
  L:[['🦊','九本の しっぽと 狐火を あやつる「九尾ぬし」が 新しく 登場！'],['🔁','「オロチぬし」と「九尾ぬし」が 毎週 交代で あらわれるよ'],['🎨','ぬしは 属性ごとに 色と すがたが ぜんぜん ちがう！'],['🎁','たおすと「ミニ九尾」や「ミニオロチ」が もらえる。レベル50で ぬしの すがたに 進化！'],['⚔️','読みの塔・書きの塔・部首の塔を 上るほど、ぬしへの ダメージが 上がる（最大1.5倍）'],['🏅','ぬしは 級ごとに ちがうよ。自分の 級の ぬしを みんなで たおそう'],['🏷️','称号は「オロチぬしを たおした字士」「九尾ぬしを たおした字士」。たおした 回数 5回で「ぬしハンター」、15回で「ぬしの 天敵」！'],['✍️','手書きで、にた 字（未と末 など）に 見えると 不正解に なるよ。線の 長さや つき出る ところに 気をつけよう']]}];
 const NEWS_ON=true;/* 見本 確認中：OKが 出たら true */
 function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
