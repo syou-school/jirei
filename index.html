@@ -272,18 +272,42 @@ body.easy #menu .mi{font-size:15px}
 #goal{max-width:min(46vw,460px);background:rgba(255,255,255,.93);border:2px solid #ffd23f;border-radius:14px;padding:6px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;text-align:left;line-height:1.4}#goal small{display:block;color:var(--mute);font-size:11px}#goal:empty{display:none}
 @media(max-width:700px){#goal{max-width:none;order:3;width:100%;font-size:13px}}
 
-.ttl{display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 6px;border-radius:999px;font-weight:800;font-size:13px;line-height:1.5;position:relative;color:#333;vertical-align:middle;white-space:nowrap}
-.ttl .ti{font-size:1.05em}.ttl.sm{font-size:11px;padding:1px 8px 1px 4px}
-.ttl.r1{background:linear-gradient(#fff,color-mix(in srgb,var(--c) 18%,#fff));border:2px solid #c98b55}
-.ttl.r2{background:linear-gradient(135deg,#fdfdfd,#d9dde3 55%,#f4f6f8);border:2px solid var(--c);box-shadow:inset 0 0 0 1px #fff}
-.ttl.r3{background:linear-gradient(135deg,#fff6c9,#f2c94c 45%,#fff1a8 60%,#e0a800);border:2px solid var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px #e0a800,0 2px 6px rgba(0,0,0,.2);color:#4a3500}
-.ttl.r4{background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff) 40%,var(--c) 60%,color-mix(in srgb,var(--c) 60%,#000));background-size:220% 100%;animation:tShine 3s linear infinite;color:#fff;border:2px solid #ffd54f;box-shadow:0 0 0 2px #fff,0 0 0 4px #ffd54f,0 0 10px color-mix(in srgb,var(--c) 60%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.ttl.r5{background:linear-gradient(90deg,#ff5f6d,#ffc371,#fff176,#69f0ae,#40c4ff,#b388ff,#ff5f6d);background-size:300% 100%;animation:tShine 4s linear infinite;color:#fff;border:2px solid #fff;box-shadow:0 0 0 3px var(--c),0 0 14px 3px #ffd54f;text-shadow:0 1px 3px rgba(0,0,0,.55);padding-right:18px}
-.ttl.r5 .sp{position:absolute;right:4px;top:-6px;color:#fff59d;font-size:14px;animation:tTw 1.4s ease-in-out infinite;text-shadow:0 0 6px #fff}
-.ttl.lock{background:#eee;border:2px dashed #bbb;color:#aaa;box-shadow:none;animation:none;text-shadow:none}
-@keyframes tShine{to{background-position:-300% 0}}@keyframes tTw{50%{transform:scale(1.5) rotate(30deg);opacity:.5}}
+.ttl{display:inline-flex;align-items:center;gap:5px;padding:2px 12px 2px 3px;border-radius:999px;font-weight:900;font-size:13px;line-height:1.5;position:relative;color:#333;vertical-align:middle;white-space:nowrap;isolation:isolate;letter-spacing:.02em}
+.ttl .ti{display:inline-flex;align-items:center;justify-content:center;width:1.65em;height:1.65em;border-radius:50%;font-size:.95em;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--c) 25%,#fff) 70%);box-shadow:inset 0 -1px 2px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.25)}
+.ttl .tn{position:relative;z-index:2}.ttl .ti{position:relative;z-index:2}
+.ttl.sm{font-size:11px;padding:1px 9px 1px 2px}
+.ttl .sh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:1}
+.ttl .sh::before{content:'';position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%)}
+/* 銅：ブロンズの 金属 */
+.ttl.r1{background:linear-gradient(135deg,#f6d2b4,#c98b55 40%,#8a5228 70%,#e0a878);border:2px solid #7a4520;color:#3a1e08;box-shadow:0 2px 0 #5a3012,0 3px 6px rgba(0,0,0,.25)}
+/* 銀：みがいた 銀 */
+.ttl.r2{background:linear-gradient(135deg,#ffffff,#cfd5dc 30%,#9aa3ad 50%,#eef1f4 70%,#b6bec7);border:2px solid var(--c);color:#26303a;box-shadow:0 0 0 2px #fff,0 0 0 3px #8d99a6,0 3px 6px rgba(0,0,0,.25)}
+/* 金：光が 流れる 金 */
+.ttl.r3{background:linear-gradient(135deg,#fff7c8,#f6cf4a 30%,#c99400 52%,#ffe680 70%,#d9a400);border:2px solid #fff3b0;color:#3e2a00;box-shadow:0 0 0 2px #b07d00,0 0 0 4px #ffe680,0 0 0 5px #b07d00,0 3px 8px rgba(0,0,0,.3);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.ttl.r3 .sh::after,.ttl.r4 .sh::after,.ttl.r5 .sh::after{content:'';position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:tSweep 3.2s ease-in-out infinite}
+/* 宝石：カット面＋光＋きらめき */
+.ttl.r4{background:repeating-linear-gradient(120deg,rgba(255,255,255,.18) 0 6px,rgba(255,255,255,0) 6px 14px,rgba(0,0,0,.12) 14px 18px,rgba(0,0,0,0) 18px 26px),linear-gradient(120deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 35%,color-mix(in srgb,var(--c) 40%,#fff) 55%,var(--c) 75%,color-mix(in srgb,var(--c) 60%,#000));color:#fff;border:2px solid #fff6c0;box-shadow:0 0 0 2px #c99400,0 0 0 4px #ffe680,0 0 0 5px #a07000,0 0 14px 2px color-mix(in srgb,var(--c) 70%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.55);animation:tGlow4 2.4s ease-in-out infinite;padding-right:16px}
+.ttl.r4 .sh::after{animation-duration:2.6s}
+.ttl.r4 .ti{background:radial-gradient(circle at 35% 30%,#fff,#ffe680 60%,#c99400)}
+/* 伝説：虹が 流れる＋金の わく＋光の つぶ */
+.ttl.r5{background:linear-gradient(90deg,#ff2d55,#ff8a00,#ffd000,#22c55e,#0ea5ff,#7c3aed,#ff2d55);background-size:300% 100%;animation:tShine 4s linear infinite,tGlow5 2s ease-in-out infinite;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #ffcf3a,0 0 0 4px #fff,0 0 0 5px #c99400,0 0 18px 4px #ffd54f;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 6px rgba(120,0,160,.5);padding-right:20px}
+.ttl.r5 .sh::after{animation-duration:2.2s}
+.ttl.r4 .sh::before,.ttl.r5 .sh::before{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 48%)}
+.ttl.r5 .ti{background:radial-gradient(circle at 35% 30%,#fff,#fff59d 55%,#ffb300);box-shadow:0 0 8px #fff59d,inset 0 -1px 2px rgba(0,0,0,.25)}
+.ttl .sp{position:absolute;z-index:3;color:#fffde0;font-size:15px;pointer-events:none;text-shadow:0 0 6px #fff,0 0 10px #ffd54f;animation:tTw 1.6s ease-in-out infinite}
+.ttl .sp.a{right:3px;top:-7px}.ttl .sp.b{left:18px;bottom:-8px;font-size:11px;animation-delay:.55s}.ttl .sp.c{right:38%;top:-9px;font-size:12px;animation-delay:1.05s}
+.ttl.r5 .sp.a{font-size:18px}.ttl.sm .sp{font-size:10px!important}
+.ttl .orb{position:absolute;inset:-5px;border-radius:inherit;pointer-events:none;z-index:0}
+.ttl .orb i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #ffe680;offset-path:inset(0 round 999px);animation:tOrb 3s linear infinite}
+.ttl .orb i:nth-child(2){animation-delay:-1.5s;background:#b3e5ff;box-shadow:0 0 6px 2px #40c4ff}
+@supports not (offset-path:inset(0 round 999px)){.ttl .orb{display:none}}
+.ttl.lock{background:#eee;border:2px dashed #bbb;color:#aaa;box-shadow:none;animation:none;text-shadow:none}.ttl.lock .sh,.ttl.lock .sp,.ttl.lock .orb{display:none}
+@keyframes tShine{to{background-position:-300% 0}}@keyframes tTw{0%,100%{transform:scale(.6) rotate(0);opacity:.35}50%{transform:scale(1.35) rotate(40deg);opacity:1}}
+@keyframes tSweep{0%{left:-60%}55%,100%{left:130%}}@keyframes tOrb{to{offset-distance:100%}}
+@keyframes tGlow4{50%{filter:brightness(1.12) saturate(1.15)}}@keyframes tGlow5{50%{filter:brightness(1.15)}}
 .rk{font-size:10px;padding:0 5px;border-radius:6px;color:#fff;vertical-align:middle}.rk.r1{background:#b07a4a}.rk.r2{background:#8d99a6}.rk.r3{background:#d4a000}.rk.r4{background:#7b1fa2}.rk.r5{background:linear-gradient(90deg,#ff5f6d,#40c4ff,#b388ff)}
-@media (prefers-reduced-motion:reduce){.ttl{animation:none!important}.ttl .sp{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ttl,.ttl .sp,.ttl .sh::after,.ttl .orb i{animation:none!important}}
+/* 軽量化モード：HUDの 称号は 光の 流れだけ 止める（パネルの 中は そのまま）*/body.liteUI #hud .ttl,body.liteUI #hud .ttl .sp,body.liteUI #hud .ttl .sh::after,body.liteUI #hud .ttl .orb i{animation:none!important}
 body.lite .ttl{animation:none}
 .xpb{display:grid;grid-template-columns:auto 1fr auto;gap:5px;align-items:center;font-size:11px;margin:2px 0}.xpb .bar{height:7px;margin:0}.xpb .bar.xp i{background:#3b82f6}.xpb small{color:var(--mute)}.pips .pl{font-size:11px;margin-right:3px}.pips .gl{font-size:12px;margin-left:6px}.pips .gl b{color:#e8542f;letter-spacing:1px}.ptr .bar.xp i{background:#3b82f6!important}
 #goal{position:relative;padding-right:26px}#goal .gx{position:absolute;right:4px;top:4px;border:0;background:none;font-size:15px;line-height:1;padding:2px 4px;color:#888;min-height:0;box-shadow:none}
@@ -1195,7 +1219,7 @@ const TMETA={
  '四字の賢者':{r:3,i:'🌟',c:'#fbc02d',fx:{yoji:5}},
  '五族の旅人':{r:3,i:'🧭',c:'#43a047',fx:{cap:3}},
  '連撃の剣士':{r:3,i:'⚔️',c:'#d32f2f',fx:{time:3}},
- '闘技場の覇者':{r:3,i:'🏟️',c:'#6d4c41',fx:{atk:3}},
+ '闘技場の覇者':{r:5,i:'🏟️',c:'#6d4c41',fx:{atk:5}},
  '合格圏の挑戦者':{r:3,i:'🎯',c:'#00897b',fx:{time:4}},
  'かくし図鑑の探検家':{r:3,i:'🗝️',c:'#546e7a',fx:{drop:3}},
  '大金持ち':{r:3,i:'💰',c:'#c0a000',fx:{coin:3}},
@@ -1222,7 +1246,7 @@ const TFXN={xp:'経験値',coin:'お金',cap:'仲間になりやすさ',time:'�
 const tMeta=n=>TMETA[n]||{r:1,i:'🏷️',c:'#888',fx:{}};
 const tFx=k=>S&&S.title&&TMETA[S.title]&&TMETA[S.title].fx[k]||0;
 const tFxText=n=>{const f=tMeta(n).fx;return Object.entries(f).map(([k,v])=>`${TFXN[k]} +${v}%`).join('・')||'なし'};
-function titleBadge(n,small){const m=tMeta(n);return`<span class="ttl r${m.r}${small?' sm':''}" style="--c:${m.c}"><span class="ti">${m.i}</span><span class="tn">${esc(n)}</span>${m.r>=5?'<span class="sp">✦</span>':''}</span>`}
+function titleBadge(n,small){const m=tMeta(n);const fx=m.r>=5?'<span class="orb"><i></i><i></i></span><span class="sp a">✦</span><span class="sp b">✦</span><span class="sp c">✧</span>':m.r>=4?'<span class="sp a">✦</span><span class="sp b">✧</span>':'';return`<span class="ttl r${m.r}${small?' sm':''}" style="--c:${m.c}">${fx}<span class="sh"></span><span class="ti">${m.i}</span><span class="tn">${esc(n)}</span></span>`}
 const TITLES=[
  {n:'見習い字士',d:'はじめから持っている',c:()=>true},
  {n:'読みの達人',d:'読みの問題に50問 正解',c:()=>S.st.read>=50},
@@ -4924,6 +4948,7 @@ function openAdmin(){
 }
 function applyLite(){
  try{envApply()}catch(e){}
+ document.body.classList.toggle('liteUI',!!CFG.lite);
  R.setPixelRatio(CFG.lite?1:Math.min(devicePixelRatio,2));R.shadowMap.enabled=!CFG.lite;sun.castShadow=!CFG.lite;PQ.lv=0;PQ.ups=0;PQ.good=0;
  [field,bsc].forEach(sc=>sc.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}));
  resize();if(SEA)applySeason();if(S&&!inBattle){while(wild.length>wildMax()){const w=wild.pop();field.remove(w.o)}while(wild.length<wildMax())spawnWild()}
