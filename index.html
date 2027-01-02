@@ -1837,9 +1837,9 @@ function handPad(host,word,opt){
  // opt: {strict, trace, onDone({miss,order,dir,gaveUp})}
  const ks=Array.from(word);let ki=0,miss=0,order=0,dir=0,gaveUp=false,fails=0,hintAll=!!opt.trace,done=false,prevBad=null,simW=null;
  const W=Math.max(180,Math.min(300,Math.floor(Math.min(innerWidth*.72,innerHeight*(innerHeight<760?.34:.42)))));
- host.innerHTML=`<div class="hpTop">${ks.map((c,i)=>`<span class="hpk" data-i="${i}">${i<ki?c:'？'}</span>`).join('')}</div><canvas class="hpad" width="${W*2}" height="${W*2}" style="width:${W}px;height:${W}px"></canvas><div class="hpMsg muted">マスの中に 1画ずつ 書いてね（${opt.strict?'書き順も チェック':'形を チェック'}）</div><div class="row" style="justify-content:center;gap:6px"><button class="ghost" id="hpGive">わからない（見本を なぞる）</button>${opt.sw?'<button class="ghost" id="hpSw">🔄 選ぶ問題に する</button>':''}</div>`;
+ host.innerHTML=`<div class="hpTop">${ks.map((c,i)=>`<span class="hpk" data-i="${i}">${i<ki?c:'？'}</span>`).join('')}</div><canvas class="hpad" width="${W*2}" height="${W*2}" style="width:${W}px;height:${W}px"></canvas><div class="hpMsg muted">マスの中に 1画ずつ 書いてね（${opt.strict?'書き順も チェック':'形を チェック'}）</div><div class="row" style="justify-content:center;gap:6px"><button class="ghost" id="hpGive">わからない（見本を なぞる）</button>${opt.sw?'<button class="ghost" id="hpSw">🔄 選ぶ問題に する</button>':''}${opt.trace?'':'<button class="ghost" id="hpRep" style="font-size:12px">🙋 正しく 書いたのに ×に なる</button>'}</div>`;
  const cv=host.querySelector('canvas'),g=cv.getContext('2d'),S2=cv.width,sc=S2/109,msg=host.querySelector('.hpMsg');
- let st,acc,cur=null,flash=null;
+ let st,acc,cur=null,flash=null;const HL=[];
  const lw=S2*.055;
  let pairs=[];
  function setK(){st=stkOf(ks[ki]);acc=st.map(()=>false);fails=0;pairs=[];prevBad=null;host.querySelectorAll('.hpk').forEach((e,i)=>{e.textContent=i<ki?ks[i]:'？';e.classList.toggle('on',i===ki)});draw()}
@@ -1878,6 +1878,7 @@ function handPad(host,word,opt){
  function judge(u){
   const e=nextIdx();if(e<0)return;
   const loose=!opt.strict,raw=u,prev=prevBad;prevBad=null;let res=HJ.judgeSeq(u,st,acc,pairs,e,loose,prev);
+  HL.push({k:ki,e,r:res,u:u.map(p=>[Math.round(p[0]),Math.round(p[1])])});if(HL.length>80)HL.shift();
   if(res==='joined'){miss=Math.max(0,miss-1);fails=0;flash=null;sfx('coin');say('いいね！（とちゅうで ペンが はなれても だいじょうぶ）','#2b8a44');return after()}
   if(res==='cont'){fails=0;flash=null;sfx('coin');say('いいね！（1画を とちゅうで 止めても つなげて 見るよ）','#2b8a44');return after()}
   if(res==='merged'){fails=0;sfx('coin');say('いいね！ 2画 まとめて 書けたよ。ほんとうは 1画ずつ はなして 書こう','#2b8a44');return after()}
@@ -1893,6 +1894,7 @@ function handPad(host,word,opt){
   if(ki<ks.length-1){ki++;setTimeout(()=>{setK();say(`つぎは ${ki+1}文字目`)},450);return}
   done=true;host.querySelector('#hpGive').disabled=true;setTimeout(()=>opt.onDone({miss,order,dir,gaveUp,simW}),350)}
  if(opt.sw){const b=host.querySelector('#hpSw');b.onclick=()=>{if(done)return;done=true;opt.sw()}}
+ {const rb=host.querySelector('#hpRep');if(rb)rb.onclick=()=>{rb.disabled=true;try{hrReport({w:word,i:ki,log:HL,strict:!!opt.strict,pt:ptype||'',pen,sim:simW||'',miss,done})}catch(e){console.error(e)}}}
  host.querySelector('#hpGive').onclick=()=>{if(done)return;gaveUp=true;hintAll=true;say('うすい 線を 赤い 点から なぞろう','#c77700');draw()};
  setK();
  return{hint(){hintAll=true;draw()}};
@@ -5046,12 +5048,14 @@ function openAdmin(){
  <h3>使える 機能</h3><div class="row"><label><input type="checkbox" id="adO" ${a.online?'checked':''}> オンライン対戦</label><label><input type="checkbox" id="adS" ${a.shop?'checked':''}> ショップ</label><label><input type="checkbox" id="adE" ${a.ev!==0?'checked':''}> 季節の イベント</label></div>
  <h3>全クリアの ゴールの 級</h3><div class="row"><select id="adG"><option value="" ${!a.goal?'selected':''}>学年に 合わせる（小1=10級 … 小6=5級）</option>${GRADES.map(g=>`<option value="${g}" ${a.goal===g?'selected':''}>${GN[g]}</option>`).join('')}</select><span class="muted">この級で 島の字王＋本番模試 合格 → 全クリア</span></div>
  <h3>ごほうびの量</h3><div class="row"><select id="adW">${[[.5,'少なめ（0.5倍）'],[1,'ふつう（1倍）'],[1.5,'多め（1.5倍）']].map(([v,l])=>`<option value="${v}" ${(a.rw||1)===v?'selected':''}>${l}</option>`).join('')}</select><span class="muted">バトルや クエストで もらえる お金の量</span></div>
+ <h3>手書きの 報告</h3><div class="row"><button class="sec" id="adHR">✍️ 手書きの 報告を 見る</button><span class="muted">子どもが 手書きで「🙋 正しく 書いたのに ×に なる」を おすと たまります</span></div>
  <h3>セーブデータ・学習レポート</h3>${KEYS.map((k,i)=>{const sv=i===SLOT&&S?S:loadSlot(i);return`<div class="q-l"><div><b>セーブ${i+1}</b><p>${sv?`${esc(sv.name)}　${GN[sv.grade]}　仲間${sv.mons.length}体　正解${sv.st.total}問`:'データなし'}</p></div>${sv?`<div class="row" style="gap:4px"><button class="sec" data-rep="${i}">学習レポート</button><button class="ghost" data-del="${i}">消す</button></div>`:''}</div>`}).join('')}
  ${csAdminHTML()}
  <h3>セーブデータの 数</h3><div class="row"><select id="adSl">${[1,2,3].map(v=>`<option value="${v}" ${(a.slots||1)===v?'selected':''}>${v}つ${v===1?'（1人1台の とき）':'（タブレットを 何人かで 使う とき）'}</option>`).join('')}</select><span class="muted">へらしても、データが ある セーブは 消えずに 表示されます。</span></div>
  <h3>やくそく</h3><div class="row"><span class="muted">${CFG.agreeV===PROM_V?'この 端末で やくそく済み（'+new Date(CFG.agreeT||0).toLocaleDateString('ja-JP')+'）':'まだ やくそく していません'}</span><button class="ghost" id="adProm">次の 起動で もう一度 出す</button></div>
  <p><button class="pri" id="adSave" style="width:100%">保存して とじる</button></p>`);
  csBind();$('#adProm').onclick=()=>{CFG.agreeV=0;saveCfg();toast('次に ひらいた とき、やくそくの 画面が 出ます');openAdmin()};
+ {const h=$('#adHR');if(h)h.onclick=()=>openHR()}
  $('#adR').onclick=()=>{CFG.pt={d:today(),s:0,x:0};saveCfg();toast('今日の 時間を 0に しました');openAdmin()};
  $('#adX').onclick=()=>{if(!CFG.pt||CFG.pt.d!==today())CFG.pt={d:today(),s:0,x:0};CFG.pt.x=(CFG.pt.x||0)+30;saveCfg();toast('30分 のばしました')};
  $('#pb').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openReport(+b.dataset.rep));
@@ -5732,6 +5736,39 @@ function meeField(){const on=!!(S&&sheepOn()&&typeof field!=='undefined'&&field)
  if(MEEF){MEEF.o.visible=MEEF.lb.visible=on;const i=SPOTS.indexOf(MEEF.sp);if(on&&i<0)SPOTS.push(MEEF.sp);if(!on&&i>=0)SPOTS.splice(i,1)}}
 {const _on=openNushi;openNushi=function(){const r=_on.apply(this,arguments);try{if(sheepOn()&&$('#ov')&&!$('#nuMee')){const pc=document.querySelector('#ov .pc')||document.querySelector('#ov .panel')||document.querySelector('#ov > div');const box=document.createElement('div');box.id='nuMee';box.innerHTML=`<div style="display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#b8121c,#7a0a12);border:3px solid #ffcf3a;border-radius:14px;padding:6px 10px;margin:4px 0 8px;color:#fff"><img src="${SHEEP_IMG()}" style="width:110px;border-radius:10px;background:radial-gradient(#5a1a2a,#1a0610)"><div style="flex:1;text-align:left"><div style="font-size:11px;color:#ffe98a">🎍 1月15日まで 期間限定</div><b style="font-size:17px">🐑 メェ王も 出現中！</b><div style="font-size:12px">たおすと 限定の 字霊「ミニひつじ」と 称号が もらえるよ</div></div><button class="pri" id="nuMeeGo">ちょうせん</button></div>`;
  const tgt=$('#ov').querySelector('.q-l');if(tgt&&tgt.parentNode){const hd=tgt.parentNode.firstElementChild;tgt.parentNode.insertBefore(box,hd)}$('#nuMeeGo').onclick=()=>{nuLiveOff();openMee()}}}catch(e){console.warn(e)}return r}}
+
+/* ===== 手書きの「正しく 書いたのに ×に なる」報告：先生の 画面と 開発の 見なおしに 使う（名前は 送らない）===== */
+const HR_KEY='jirei-hrq',HR_MAX=10;
+function hrQ(){try{return JSON.parse(localStorage.getItem(HR_KEY)||'[]')}catch(e){return[]}}
+function hrSave(q){try{localStorage.setItem(HR_KEY,JSON.stringify(q.slice(-30)))}catch(e){}}
+function hrReport(o){
+ const d=today();CFG.hrD=CFG.hrD&&CFG.hrD.d===d?CFG.hrD:{d,n:0};if(CFG.hrD.n>=HR_MAX){toast('今日は もう たくさん 送ってくれたよ。ありがとう！');return}
+ CFG.hrD.n++;saveCfg();
+ let log=o.log.slice();let j=JSON.stringify(log);while(j.length>11000&&log.length>1){log.shift();j=JSON.stringify(log)}
+ const r={k:String(o.w).slice(0,8),i:o.i|0,j,s:o.strict?1:0,m:o.miss|0,f:o.done?1:0,x:String(o.sim||'').slice(0,2),p:(o.pen?'pen':o.pt||'').slice(0,6),g:String(S&&S.grade||''),hj:HJ.v,sc:innerWidth+'x'+innerHeight,d:Date.now()};
+ const q=hrQ();q.push(r);hrSave(q);toast('📨 先生に つたえたよ！ ありがとう。なおすときの 手がかりに なるよ',true);hrFlush();
+}
+async function hrFlush(){const q=hrQ();if(!q.length||!window.FBCONF)return;
+ try{if(!FBX){await Promise.race([fbInit(),sleep(15000)])}if(!FBX)return;const left=[];
+  for(const r of q){try{const{d,...rest}=r;await FBX.db.ref('hr').push(Object.assign(rest,{c:d,t:firebase.database.ServerValue.TIMESTAMP}))}catch(e){left.push(r)}}
+  hrSave(left)}catch(e){}}
+setTimeout(()=>{try{hrFlush()}catch(e){}},8000);
+/* 先生の 画面：報告の 一覧（新しい 順）。線の 形も 見られる */
+async function openHR(){
+ openPanel('✍️ 手書きの 報告',`<p class="muted">子どもが「🙋 正しく 書いたのに ×に なる」を おした 記録です。名前は 入っていません。この 端末で まだ 送れていない 報告：${hrQ().length}件</p><div id="hrL">よみこみ中…</div>`,()=>openAdmin());
+ let list=[];
+ if(window.FBCONF){try{if(!FBX)await Promise.race([fbInit(),sleep(15000)]);if(FBX){const v=(await FBX.db.ref('hr').orderByChild('t').limitToLast(60).get()).val()||{};list=Object.values(v)}}catch(e){}}
+ list=list.concat(hrQ().map(r=>Object.assign({},r,{t:r.d,local:1}))).sort((a,b)=>(b.t||0)-(a.t||0));
+ const box=$('#hrL');if(!box)return;
+ if(!list.length){box.innerHTML='<p>まだ 報告は ありません。</p>';return}
+ const cnt={};list.forEach(r=>{const k=Array.from(r.k)[r.i]||r.k;cnt[k]=(cnt[k]||0)+1});
+ box.innerHTML=`<p><b>多い 字：</b>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`<span class="nf" style="font-size:18px">${esc(k)}</span>×${n}`).join('　')}</p>`+list.slice(0,40).map((r,ix)=>{const k=Array.from(r.k)[r.i]||r.k,dt=new Date(r.t||0);let L=[];try{L=JSON.parse(r.j)}catch(e){}
+  const bad=L.filter(x=>!['ok','merged','orderOk','dirOk','cont','joined'].includes(x.r)).length;
+  return`<div class="q-l"><canvas data-hr="${ix}" width="110" height="110" style="width:88px;height:88px;background:#fffdf4;border:1px solid #e6d8b0;border-radius:8px"></canvas><div style="flex:1;text-align:left;margin-left:8px"><b class="nf" style="font-size:20px">${esc(k)}</b> <small class="muted">${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,'0')}　${esc(r.g||'')}級　${r.p==='pen'?'ペン':r.p==='touch'?'指':esc(r.p||'')}${r.local?'　（未送信）':''}</small><p style="margin:2px 0;font-size:12px">${r.f?(r.x?`「${esc(r.x)}」に 見えると 判定`:'最後まで 書いた'):'とちゅうで おした'}　はじかれた 線 ${bad}本　${r.s?'きびしく':'ゆるく'}</p></div></div>`}).join('');
+ box.querySelectorAll('canvas[data-hr]').forEach(cv=>{const r=list[+cv.dataset.hr];let L=[];try{L=JSON.parse(r.j)}catch(e){}const k=Array.from(r.k)[r.i]||r.k,g=cv.getContext('2d'),st=stkOf(k)||[];
+  g.lineCap='round';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#e8dfcc';st.forEach(p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()});
+  g.lineWidth=3;L.filter(x=>x.k===r.i).forEach(x=>{g.strokeStyle=['ok','merged','orderOk','dirOk','cont','joined'].includes(x.r)?'#2b6ad8':'#e0302a';g.beginPath();x.u.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()})});
+}
 const encId=id=>(isK(id)?3000+KI[id]:+id).toString(36).padStart(3,'0');
 const decId=t=>{const n=parseInt(t,36);return n>=3000?(KJ[n-3000]?KJ[n-3000].k:null):(SP[n]?n:null)};
 function friendCode(){const b=myParty().map(([sp,lv])=>encId(sp)+Math.min(1295,lv).toString(36).padStart(2,'0')).join('');const c=[...b].reduce((a,ch)=>a+ch.charCodeAt(0),0)%36;return(b+c.toString(36)).toUpperCase().match(/.{1,4}/g).join('-')}
@@ -6243,7 +6280,7 @@ const NEWS=[{id:'hitsuji1',t:'🎍 ひつじ年 お正月イベント（1月1日
 const NEWS_ON=true;/* 見本 確認中：OKが 出たら true */
 /* これまでの アップデート（新しい 順・日付つき）*/
 const HIST=[
- ['2027-01-02','🐑 ミニひつじが もっと かわいく',['ミニひつじの 顔を 明るく、目を 大きく','あまり 聞かない むずかしい ことばの 問題を へらした（漢字識別・誤字訂正・自動で 作る 問題）','ぬしの HPの きめかたを 見なおし']],
+ ['2027-01-02','🐑 ミニひつじが もっと かわいく',['ミニひつじの 顔を 明るく、目を 大きく','あまり 聞かない むずかしい ことばの 問題を へらした（漢字識別・誤字訂正・自動で 作る 問題）','ぬしの HPの きめかたを 見なおし','手書きに「🙋 正しく 書いたのに ×に なる」ボタン。おすと 先生に 伝わって、なおす 手がかりに なるよ']],
  ['2027-01-01','🐑 ひつじ年 お正月イベント',['期間限定の ぬし「メェ王」（1月1日〜15日）','限定の 字霊「ミニひつじ」。レベル50で メェ王に 進化','にた字チャレンジ（称号「にた字 見ぬき名人」）','1日1回の おみくじと お年玉','問題が ふえた：筆順（何画目？）・10〜8級の 書き・4・3級の 誤字訂正と 漢字識別','手書き：人と入、犬と太 なども 見分ける','ミニ九尾が きつねらしく']],
  ['2026-12-31','🦊 新しい ぬし「九尾ぬし」が 登場！',['オロチぬしと 九尾ぬしが 毎週 交代','ぬしは 属性ごとに 色と すがたが ちがう','「ミニ九尾」が もらえる。レベル50で 九尾ぬしに 進化','称号「オロチぬしを たおした字士」「九尾ぬしを たおした字士」「ぬしハンター」「ぬしの 天敵」','手書き：にた 字（未と末 など）を 見分けるように なった']],
  ['2026-12-25','🐍 ミニオロチが 進化！',['ミニオロチを レベル50まで 育てると オロチぬしに 進化','ぬしは 級ごとに 別々に','イベントの かざりが ごうかに','ショップで 5こ まとめて 買えるように','手書きの 書き順は いつも 正しい 順で','設定は「がんばる級」だけに']],

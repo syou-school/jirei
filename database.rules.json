@@ -55,6 +55,16 @@
           }
         }
       }
+    },
+    "hr": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['k','j','t']) && newData.child('k').isString() && newData.child('k').val().length <= 8 && newData.child('j').isString() && newData.child('j').val().length <= 12000 && newData.child('t').val() === now"
+      },
+      ".indexOn": [
+        "t"
+      ]
     }
   }
 }
