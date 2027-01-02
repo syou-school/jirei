@@ -2072,7 +2072,7 @@ function genQ2(){
   if(Y>=7){const G=[],K=[],WS=new Map();
    for(const g0 in Q)for(const q of (Q[g0].read||[]).slice(0,Q[g0].read.n0||Q[g0].read.length)){const mm=q[0].match(/\[([一-鿿]{2})\]/);if(mm&&/^[ぁ-ゖ]+$/.test(q[1])&&!WS.has(mm[1]))WS.set(mm[1],{r:q[1],s:q[0]})}
    for(const w in JUKU)if(/^[一-鿿]{2}$/.test(w)&&!WS.has(w)&&FD.has(w))WS.set(w,{r:FD.get(w),s:null});
-   const isW=w=>WS.has(w)||JW2.has(w)||FD.has(w)||!!JUKU[w];const okG=c=>KI[c]!==undefined&&KJ[KI[c]].g<=7;
+   const GZS=new Set((GZBL0=>{const o=[];for(let i=0;i+1<GZBL0.length;i+=2)o.push(GZBL0.slice(i,i+2));return o})('先制公演化物口演営養好演小歌幾重批難持分時分未了果物桜色気重漢和焼石生理監護眼下硝石美妙薄手証歌詐偽貨物錯角附近霧中非難養護')),isW=w=>WS.has(w)||JW2.has(w)||FD.has(w)||!!JUKU[w]||GZS.has(w);const okG=c=>KI[c]!==undefined&&KJ[KI[c]].g<=7;
    // 誤字訂正：文の 中の 熟語の 1字が 同じ 音の 別の 字に なっている
    for(const[w,o]of WS){if(!o.s||!/[ぁ-ゖ]/.test(o.s.replace(/\[.*?\]/,'')))continue;const cs=Array.from(w);if(!cs.every(okG))continue;
     const i=Math.floor(seed()*2),x=KJ[KI[cs[i]]],on=x.on[0];if(!on)continue;
@@ -5517,8 +5517,8 @@ const nuGr=w=>{const n=+String(w).slice(1);return n>=10000?NU_GI[n%10]:'7'};
 /* 名前なしの 順位：自分だけ 色つきの 棒グラフ（名前は サーバーに 送らない）*/
 const nuRankHTML=st=>{if(!st.arr||!st.arr.length)return'';const top=st.arr[0][0]||1,show=st.arr.slice(0,12);if(st.rank>12)show.push(st.arr[st.rank-1]);
  return`<div style="margin:6px 0 2px;font-size:13px">${st.rank?`🏅 あなたは <b>${st.n}人中 ${st.rank}位</b>`:'まだ ダメージを あたえていないよ'}</div><div style="display:flex;flex-direction:column;gap:2px">${show.map(([x,me],i)=>{const r=me?st.rank:i+1;return`<div style="display:flex;align-items:center;gap:4px;font-size:11px"><span style="width:2.6em;text-align:right">${r}位</span><div style="flex:1;background:#eee;border-radius:4px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(3,x/top*100)}%;background:${me?'linear-gradient(90deg,#ff7a2a,#ffd23f)':'#b8a8d0'}"></i></div><span style="width:6.5em;white-space:nowrap;${me?'font-weight:900;color:#d0501a':''}">${x.toLocaleString()}${me?' あなた':''}</span></div>`}).join('')}${st.n>show.length?`<div class="muted" style="font-size:11px">ほか ${st.n-show.length}人</div>`:''}</div>`};
-/* みんなの ぬしの HP：参加人数 × 6000（最低 1万・最高 8万）。12/28より前の 週は 固定 */
-const NU_HPP=6000,NU_MIN=10000,NU_CAP=80000;
+/* みんなの ぬしの HP：参加人数 × 4000（最低 1万・最高 8万）。12/28より前の 週は 固定 */
+const NU_HPP=4000,NU_MIN=10000,NU_CAP=80000;
 /* その週の HP は 週の はじめに 決めて 途中で かえない（参加しても HPが ふえないので「入らないで」が おきない）。
    = 先週 その級に 参加した 人数 × 6000。級ごとに 分ける 前の 週（2974）は 7級 36000・ほかの級 10000 */
 const NU_PREV={};
@@ -6233,7 +6233,26 @@ const NEWS=[{id:'hitsuji1',t:'🎍 ひつじ年 お正月イベント（1月1日
  L:[['🐑','期間限定の ぬし「メェ王」が 登場！ みんなで 協力しても、ひとりでも ちょうせん できるよ'],['🎁','たおすと 限定の 字霊「ミニひつじ」と 称号「メェ王を たおした字士」が もらえる。ミニひつじは レベル50で メェ王に 進化！'],['🔍','「にた字チャレンジ」：未と末、土と士 など 形の にた 字を 見ぬこう。全問 正解で 称号「にた字 見ぬき名人」'],['🎍','1日1回の おみくじ。はじめて 引くと お年玉 500漢！'],['📅','メニューの「🐑 ひつじ年」から 遊べるよ（1月15日まで）'],['📝','問題が ふえたよ：「筆順（何画目？）」、10〜8級の「書き」、4・3級の「誤字訂正」「漢字識別」。模試にも 入ったよ'],['✍️','手書きで「人と入」「犬と太」なども 見分けるように なったよ'],['🦊','ミニ九尾が もっと きつねらしい すがたに']]},{id:'kyubi2',t:'新しい ぬし「九尾ぬし」が 登場！',img:()=>{try{return[previewNushi('火','kyubi'),previewNushi('水','orochi')]}catch(e){return['','']}},cap:['九尾ぬし','オロチぬし'],
  L:[['🦊','九本の しっぽと 狐火を あやつる「九尾ぬし」が 新しく 登場！'],['🔁','「オロチぬし」と「九尾ぬし」が 毎週 交代で あらわれるよ'],['🎨','ぬしは 属性ごとに 色と すがたが ぜんぜん ちがう！'],['🎁','たおすと「ミニ九尾」や「ミニオロチ」が もらえる。レベル50で ぬしの すがたに 進化！'],['⚔️','読みの塔・書きの塔・部首の塔を 上るほど、ぬしへの ダメージが 上がる（最大1.5倍）'],['🏅','ぬしは 級ごとに ちがうよ。自分の 級の ぬしを みんなで たおそう'],['🏷️','称号は「オロチぬしを たおした字士」「九尾ぬしを たおした字士」。たおした 回数 5回で「ぬしハンター」、15回で「ぬしの 天敵」！'],['✍️','手書きで、にた 字（未と末 など）に 見えると 不正解に なるよ。線の 長さや つき出る ところに 気をつけよう']]}];
 const NEWS_ON=true;/* 見本 確認中：OKが 出たら true */
-function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
+/* これまでの アップデート（新しい 順・日付つき）*/
+const HIST=[
+ ['2027-01-01','🐑 ひつじ年 お正月イベント',['期間限定の ぬし「メェ王」（1月1日〜15日）','限定の 字霊「ミニひつじ」。レベル50で メェ王に 進化','にた字チャレンジ（称号「にた字 見ぬき名人」）','1日1回の おみくじと お年玉','問題が ふえた：筆順（何画目？）・10〜8級の 書き・4・3級の 誤字訂正と 漢字識別','手書き：人と入、犬と太 なども 見分ける','ミニ九尾が きつねらしく']],
+ ['2026-12-31','🦊 新しい ぬし「九尾ぬし」が 登場！',['オロチぬしと 九尾ぬしが 毎週 交代','ぬしは 属性ごとに 色と すがたが ちがう','「ミニ九尾」が もらえる。レベル50で 九尾ぬしに 進化','称号「オロチぬしを たおした字士」「九尾ぬしを たおした字士」「ぬしハンター」「ぬしの 天敵」','手書き：にた 字（未と末 など）を 見分けるように なった']],
+ ['2026-12-25','🐍 ミニオロチが 進化！',['ミニオロチを レベル50まで 育てると オロチぬしに 進化','ぬしは 級ごとに 別々に','イベントの かざりが ごうかに','ショップで 5こ まとめて 買えるように','手書きの 書き順は いつも 正しい 順で','設定は「がんばる級」だけに']],
+ ['2026-12-24','👹 ぬしの塔が オープン！',['みんなで 力を 合わせて ぬしを たおそう','塔を 上るほど ぬしへの ダメージが 上がる','試験の塔に ぬしが まきついた','伝説の 字霊の ペット（10000漢）']],
+ ['2026-12-23','🎄 季節の セットと 乗り物',['8つの イベントに 季節の 服・ペット・乗り物','必殺わざが 強く なった','手書き：続けて 書いた 2画や 小さい 字も 正しく 見るように']],
+ ['2026-12-17','🐉 伝説の 字霊が 級ごとに',['師範と 伝説の すがたが 級ごとに ちがう','伝説の 字霊が 少し 強く、つかまえやすく','同音異字の 問題が 熟語まるごとの 形に','画数・部首の 問題の 字が 大きく']],
+ ['2026-12-16','🏝️ 字霊の島 スタート！',['オンライン対戦','クラウドセーブ（先生が 引き継ぎ番号を 管理）','級ごとに 別の ぼうけん','島の 全体地図','村の 建物を 作りなおし']]];
+const hDate=d=>{const[y,m,dd]=d.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,dd).getDay()];return`${m}月${dd}日（${w}）`};
+function openHist(){const ov=document.createElement('div');ov.id='histOv';ov.style.cssText='position:fixed;inset:0;z-index:61;background:rgba(10,4,20,.6);display:flex;align-items:center;justify-content:center;padding:12px';
+ ov.innerHTML=`<div style="width:min(480px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(#2a1238,#140820);color:#fff;border:3px solid #ffcf3a;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:12px 14px">
+  <h2 style="margin:2px 0 8px;font-size:20px;color:#ffe98a;text-align:center">📜 これまでの アップデート</h2>
+  ${HIST.map(([d,t,L],i)=>`<div style="background:rgba(255,255,255,${i?.05:.11});border:1px solid ${i?'#4a2a5a':'#ffcf3a'};border-radius:12px;padding:8px 10px;margin:8px 0">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:4px 6px;flex-wrap:wrap"><b style="font-size:15px;color:#ffe98a">${t}</b><span style="font-size:12px;background:${i?'#4a2a5a':'#ff4a6a'};border-radius:99px;padding:1px 8px;white-space:nowrap">${i?'':'🆕 '}${hDate(d)}</span></div>
+   <ul style="margin:4px 0 0;padding-left:20px;font-size:13px;line-height:1.5;text-align:left">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+  <div style="text-align:center;position:sticky;bottom:-12px;background:#140820;padding:8px 0 10px"><button class="pri" id="hsOk" style="min-width:8em">とじる</button></div></div>`;
+ document.body.appendChild(ov);$('#hsOk').onclick=()=>{ov.remove();try{sfx('ok')}catch(e){}}}
+function histBtn(){const f=$('#tFoot');if(!f||$('#tHist'))return;const b=document.createElement('button');b.id='tHist';b.className='ghost';b.style.cssText='display:block;margin:8px auto 0;font-size:13px;padding:4px 12px;background:rgba(255,255,255,.85)';b.textContent='📜 これまでの アップデート';b.onclick=openHist;f.appendChild(b)}
+function showNews(){try{histBtn()}catch(e){}if(!NEWS_ON&&!window.__newsTest)return;
  if(!$('#start')||$('#start').style.display==='none')return;CFG.newsOff=CFG.newsOff||{};const n=NEWS.find(x=>!CFG.newsOff[x.id]);if(!n||$('#newsOv'))return;
  const ov=document.createElement('div');ov.id='newsOv';
  ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(10,4,20,.55);display:flex;align-items:center;justify-content:center;padding:12px';
@@ -6242,10 +6261,10 @@ function showNews(){if(!NEWS_ON&&!window.__newsTest)return;
   <h2 style="margin:6px 0 4px;font-size:22px;color:#ffe98a;text-shadow:0 2px 0 #6a2a00">${n.t}</h2>
   ${(()=>{const im=n.img();return Array.isArray(im)?`<div style="display:flex;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412);padding:4px"><img src="${im[0]}" style="width:${n.cap?48:34}%"><span style="font-size:30px;color:#ffe98a">${n.cap?'＆':'➜'}</span><img src="${im[1]}" style="width:${n.cap?44:56}%"></div><div style="display:flex;justify-content:space-around;font-size:13px;color:#ffe98a"><span>${(n.cap||[])[0]||''}</span><span>${(n.cap||[])[1]||''}</span></div>`:`<img src="${im}" style="width:100%;max-width:340px;border-radius:12px;background:radial-gradient(#4a1a5a,#0c0412)">`})()}
   <div style="text-align:left;margin:8px 4px;font-size:14px;line-height:1.5">${n.L.map(([i,t])=>`<div style="display:flex;gap:8px;margin:4px 0"><span>${i}</span><span>${t}</span></div>`).join('')}</div>
-  <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;position:sticky;bottom:-14px;background:#140820;padding:8px 0 10px;border-top:1px solid #4a2a5a"><button class="pri" id="nwOk" style="min-width:8em;font-size:16px">とじる</button><button class="ghost" id="nwOff" style="font-size:14px">今後 表示しない</button></div></div>`;
+  <button class="ghost" id="nwHist" style="font-size:13px;margin-top:2px;background:none;color:#ffe98a;border:none;text-decoration:underline">📜 これまでの アップデートを 見る</button><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;position:sticky;bottom:-14px;background:#140820;padding:8px 0 10px;border-top:1px solid #4a2a5a"><button class="pri" id="nwOk" style="min-width:8em;font-size:16px">とじる</button><button class="ghost" id="nwOff" style="font-size:14px">今後 表示しない</button></div></div>`;
  document.body.appendChild(ov);
  const close=off=>{if(off){CFG.newsOff[n.id]=1;saveCfg()}ov.remove();try{sfx('ok')}catch(e){}};
- $('#nwOk').onclick=()=>close(0);$('#nwOff').onclick=()=>close(1);
+ $('#nwOk').onclick=()=>close(0);$('#nwHist').onclick=()=>openHist();$('#nwOff').onclick=()=>close(1);
 }
 
 boot();
